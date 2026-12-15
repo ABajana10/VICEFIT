@@ -1,4 +1,4 @@
-# Release audit — v13.55
+# Release audit — v13.56
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -74,3 +74,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - v13.54: removed superseded original Home renderer and its four unreachable wrappers. Flattened 5 live Home, 11 Coach and 9 Nutrition wrappers into named sequential stages, retaining stage-local early returns and Home date capture before render. Consolidated 10 late validation wrappers (126–137) into an ordered short-circuit pipeline; retained earlier compatibility scopes and exception handling. Static syntax verified; integrity hashes resealed. Full CI pending.
 
 - v13.54 verified: 2,484 source checks and Chromium/WebKit passed (49546505824). v13.55 consolidates eight Settings and seven Planner render wrappers into named sequential stages, preserving original bodies, local returns and execution order. Corrects stale More-screen version label using document.title. Both integrity hashes resealed; baseline hash verification and syntax parse passed. Added ordered pipeline and removed-alias source guards; expanded browser suite remains pending CI. No database schema or migration changes.
+
+- v13.55 passed 2,503 source checks and Chromium/WebKit (49547856274). v13.56 removes six migration aliases while preserving exact repair ordering, compatibility scopes and two XP repair passes. Cached static micronutrient limits per active field definition, single-pass direct-run link validation and latest weight selection, Set-based legacy removal, lazy draft cloning before first mutation, and removed duplicate tab visibility listeners (central tabs already updates all tagged children). Added migration order, nutrient boundaries, direct-link, draft preservation and weight oracle tests. Both integrity hashes resealed and scripts parse; CI pending. No physical-device speed claims or schema changes.
