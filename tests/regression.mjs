@@ -87,7 +87,7 @@ for(let i=0;i<160;i++){let before=stress176.get(),raw=store.get('vicefit.v1'),ac
 for(let name of ['destructive9','destruct10Base','recordsFor10','prEvents10','oldTargets8','targets121Base','prior121Base','targetExtra124'])check(!new RegExp('\\b'+name+'\\b').test(js),'retired helper remains removed: '+name);
 check((js.match(/exerciseTargets=function/g)||[]).length===1,'one active workout target override');check((js.match(/xp=function\(t\)/g)||[]).length===1,'one active XP override');
 return tests
-
+}
 async function serviceWorkerSuite(sw,html){
 const results=[],check=(ok,name)=>{if(!ok)throw Error(name);results.push(name)};
 class U{constructor(input,base){let x=typeof input==='string'?input:input.href;if(x.startsWith('https://'))this.href=x;else{let root=(typeof base==='string'?base:base.href).replace(/[^/]*$/,'');this.href=root+x.replace(/^\.\//,'')}let m=this.href.match(/^(https:\/\/[^/]+)(\/[^?#]*)?(?:[?#].*)?$/);this.origin=m[1];this.pathname=m[2]||'/'}}
