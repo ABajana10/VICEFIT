@@ -1,4 +1,4 @@
-# Release audit — v13.43
+# Release audit — v13.44
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -44,3 +44,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - v13.42: calendar export escapes CR/LF and control characters, uses safe event identifiers, folds UTF-8 lines; activity summary CSV exports one row per session with per-attribute minutes and XP; GPS draft recovery shares live limits and discard confirmation; non-streaming food lookup enforces byte limit. Added targeted regressions. CI pending.
 
 - v13.41: source and browser workflow passed. v13.43 based on latest v13.42 main: populated databases lacking valid positive revisions fail closed; invalid undo journal entries are ignored, primary records retained. Added six source checks plus real IndexedDB abort/rollback and missing revision corruption tests in both browser engines. CI pending. Recovery of a corrupt revision requires exporting data and clearing/restoring local database; no silent revision reset.
+
+- v13.43: CI passed 1,241 checks and Chromium/WebKit. v13.44 removes obsolete mirror-write/save and reset overrides plus duplicate recordGoals implementation; legacy recovery snapshots now use validated transactional restoration with stale-screen checks. Hardened invalid PFT selectors and sparse event arrays; added a 2-year journal round trip, 128 deterministic malformed storage-key cases, and browser legacy recovery/reload. PFT/CFT full event lookup tables still require official verification; raw estimates remain labeled. Physical iPhone, full accessibility, performance profiling and independent penetration testing remain open. CI pending.
