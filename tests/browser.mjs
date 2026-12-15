@@ -86,8 +86,8 @@ await navigate('home');await p.locator('#homeHydration181 [data-water123="8"]').
 assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),8,'home quick add updates hydration XP');
 await p.locator('#homeHydration181 [data-total123]').fill('8');await p.locator('#homeHydration181 [data-savewater123]').click();await settle(p);
 assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),4,'home manual correction updates hydration XP');
-await navigate('log');await p.locator('#type').selectOption('Focus');await p.locator('#minutes').fill('60');await p.locator('#workform button[type=submit]').click();await settle(p);
-assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),0,'full Focus activity takes priority over hydration');
+await navigate('log');await p.locator('#type').selectOption('Focus');await p.locator('#minutes').fill('60');assert.match(await p.locator('#manualXPPreview190').textContent(),/Hydration XP -4 · Net daily XP \+56/);await p.locator('#workform button[type=submit]').click();await settle(p);
+assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),0,'full Focus activity takes priority over hydration');assert.match(await p.locator('#toast').textContent(),/Net daily XP \+56/);
 await navigate('history');await p.locator('#history [data-tab122="records"]').click();
 let focusID190=await p.evaluate(()=>state.workouts.find(w=>w.type==='Focus').id);
 await p.locator('[data-edit124="'+focusID190+'"]').click();await p.locator('#editMinutes124').fill('58');await p.locator('#editActivity124 button[type=submit]').click();await settle(p);
