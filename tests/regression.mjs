@@ -87,6 +87,8 @@ for(let i=0;i<160;i++){let before=stress176.get(),raw=store.get('vicefit.v1'),ac
 for(let name of ['destructive9','destruct10Base','recordsFor10','prEvents10','oldTargets8','targets121Base','prior121Base','targetExtra124'])check(!new RegExp('\\b'+name+'\\b').test(js),'retired helper remains removed: '+name);
 for(let name of ['exerciseTargets','lastExercise','priorSet9','exerciseSeries','xp','todayXP'])check((js.match(new RegExp('\\bfunction '+name+'\\(', 'g'))||[]).length===1&&!new RegExp('\\b'+name+'\\s*=\\s*function').test(js),'single implementation: '+name);
 for(let name of ['memory121','oldSeries8','recalc'])check(!new RegExp('\\b'+name+'\\b').test(js),'obsolete implementation removed: '+name);
+for(let n of ['home','coach','body'])check((js.match(new RegExp('\\bfunction '+n+'\\(', 'g'))||[]).length===1&&!new RegExp('\\b'+n+'\\s*=\\s*function').test(js),'single screen entry: '+n);
+check(js.includes('validBefore177(s)&&validateStage126(s)&&validateStage127(s)&&validateStage128(s)&&validateStage129(s)&&validateStage130(s)&&validateStage131(s)&&validateStage133(s)&&validateStage134(s)&&validateStage135(s)&&validateStage137(s)'),'late validation stages retained in order');
 return tests
 }
 async function serviceWorkerSuite(sw,html){
