@@ -19,6 +19,14 @@ const navigate=async name=>{if(['log','history','coach','settings'].includes(nam
 const assertUniqueControls=async (section,ids)=>{for(const id of ids)assert.equal(await p.locator('#'+section+' #'+id).count(),1,section+' must contain exactly one '+id)};
 const settingsControls=['settingsform','export','restore7','storageStatus9','theme9','encryptedExport9','accent9','exportVerified10','editProfile122','carryDefault122','backupDays124'];
 for(let round=0;round<3;round++){await navigate('settings');await assertUniqueControls('settings',settingsControls);await p.locator('#settings [data-tab122="data"]').click();assert.equal(await p.locator('#backupDays124').isVisible(),true);await p.locator('#settings [data-tab122="profile"]').click();assert.equal(await p.locator('#backupDays124').isVisible(),false);assert.equal(await p.locator('#editProfile122').isVisible(),true);await navigate('home')}
+// Timers must not leave a polling loop running when idle, stopped or expired.
+assert.equal(await p.evaluate(()=>restTick===null),true);
+await p.evaluate(()=>startRestTimer(30));assert.equal(await p.evaluate(()=>restTick!==null),true);
+await p.locator('#addRest').click();assert.ok(await p.evaluate(()=>restEnd-Date.now()>40000));
+await p.locator('#stopRest').click();assert.equal(await p.evaluate(()=>restTick===null&&restEnd===0),true);
+await p.evaluate(()=>startRestTimer(1));await poll(()=>p.evaluate(()=>restEnd===0&&restTick===null&&restFinished),'rest timer expires without idle polling');await p.locator('#dismissRest').click();
+await p.evaluate(()=>{window.statusMutations180=0;window.statusObserver180=new MutationObserver(records=>{window.statusMutations180+=records.length});window.statusObserver180.observe($('globalStorage9'),{childList:true,subtree:true,characterData:true,attributes:true});for(let i=0;i<20;i++)status9()});assert.equal(await p.evaluate(()=>window.statusMutations180),0);await p.evaluate(()=>window.statusObserver180.disconnect());
+let unchanged180=await p.evaluate(()=>({rev:revision9,undo:JSON.stringify(undo9)}));await p.evaluate(()=>save());await settle(p);assert.deepEqual(await p.evaluate(()=>({rev:revision9,undo:JSON.stringify(undo9)})),unchanged180,'unchanged save preserves revision and undo');
 await navigate('log');await p.locator('#minutes').fill('25');await p.locator('#workform button[type=submit]').click();await settle(p);assert.equal(await p.evaluate(()=>state.workouts.length),1);
 await p.locator('.nav [data-page="body"]').click();await p.locator('#foodName').fill('Browser test food');await p.locator('#f-calories').fill('250');await p.locator('#f-protein').fill('20');await p.locator('#foodForm button[type=submit]').click();await settle(p);assert.equal(await p.evaluate(()=>foodTotals(state.days[day()]).calories),250);
 await p.locator('#body [data-water123="8"]:visible').click();await settle(p);assert.equal(await p.evaluate(()=>state.days[day()].water),8);
