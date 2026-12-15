@@ -1,4 +1,4 @@
-# Release audit — v13.32
+# Release audit — v13.33
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -20,3 +20,7 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 | Accessibility | Mobile layout check only; screen reader, keyboard, contrast and text scaling audits open. |
 | UX | Privacy disclosure updated; complete interaction review open. |
 | Final regression | Persistent suite added; release acceptance remains open until remaining tests pass. |
+
+## CI history
+- v13.32 GitHub Actions: 49/49 source regression checks passed, including AES-GCM. Browser installation failed because Ubuntu 26.04 was incompatible with Playwright 1.51.1. No browser tests executed.
+- v13.33: pinned Ubuntu 24.04; corrected hidden and relocated navigation selectors; added service-worker behavioral tests. Browser results pending verification.

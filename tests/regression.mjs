@@ -25,7 +25,26 @@ check(r.dateOK('2024-02-29')&&!r.dateOK('2026-02-29')&&r.shiftDate('2026-12-31',
 check(!r.encryptedShape154({format:'VICEFIT-encrypted-v1',salt:'A'.repeat(1000),iv:'A'.repeat(16),data:'A'.repeat(24)}),'malformed encryption parameters rejected');
 if(globalThis.crypto?.subtle&&typeof TextEncoder==='function'&&typeof btoa==='function'){let encrypted=await r.encryptBackup9(backup,'test-only-passphrase-123');check((await r.decryptBackup9(encrypted,'test-only-passphrase-123')).name===backup.name,'AES-GCM backup round trip');let refused=false;try{await r.decryptBackup9(encrypted,'incorrect-password')}catch{refused=true}check(refused,'wrong backup password rejected')}
 let data=Array.from({length:150000},(_,i)=>({date:r.day(),weight:i===500?9999:i%100}));let q=r.trendStats159(data,'weight');check(q.max===9999&&q.min===0&&q.points.length<=240,'bounded chart preserves extrema');let runs=r.runStats8(Array.from({length:100000},()=>({date:r.day(),miles:1,seconds:600})));check(runs.count===100000&&runs.bestPace===600,'100000-run statistics');
-check(html.includes('name="referrer" content="no-referrer"')&&html.includes("object-src 'none'"),'privacy policy present');check(!sw.includes("r.ok||r.type==='opaque'"),'opaque scanner cache rejected');
+check(html.includes('name="referrer" content="no-referrer"')&&html.includes("object-src 'none'"),'privacy policy present');check(sw.includes("r.ok&&r.type!=='opaque'"),'opaque scanner cache rejected');
 return tests
 }
-const tests=await runSuite(readFileSync(new URL('../index.html',import.meta.url),'utf8'),readFileSync(new URL('../sw.js',import.meta.url),'utf8'));for(const t of tests)console.log('PASS '+t);console.log(tests.length+' checks passed');
+async function serviceWorkerSuite(sw){
+const results=[],check=(ok,name)=>{if(!ok)throw Error(name);results.push(name)};
+class U{constructor(input,base){let x=typeof input==='string'?input:input.href;if(x.startsWith('https://'))this.href=x;else{let root=(typeof base==='string'?base:base.href).replace(/[^/]*$/,'');this.href=root+x.replace(/^\.\//,'')}let m=this.href.match(/^(https:\/\/[^/]+)(\/[^?#]*)?(?:[?#].*)?$/);this.origin=m[1];this.pathname=m[2]||'/'}}
+class R{constructor(body='',opts={}){this.body=body;this.status=opts.status||200;this.ok=this.status>=200&&this.status<300;this.type=opts.type||'basic'}clone(){return new R(this.body,{status:this.status,type:this.type})}async text(){return this.body}static error(){return new R('',{status:500})}}
+const title=sw.match(/RELEASE='([^']+)'/)[1],handlers={},db=new Map();let offline=false,failCache=false,wrong=false,opaque=false,claimed=0;
+const caches={async open(name){if(failCache)throw Error('cache denied');if(!db.has(name))db.set(name,new Map());let m=db.get(name);let key=x=>typeof x==='string'?x:x.url||x.href;return {match:async x=>m.get(key(x)),put:async(x,r)=>m.set(key(x),r),delete:async x=>m.delete(key(x))}},async keys(){return [...db.keys()]},async delete(k){return db.delete(k)}};
+const self={location:{href:'https://example.test/VICEFIT/sw.js'},addEventListener:(k,v)=>handlers[k]=v,clients:{claim:async()=>{claimed++}}};
+const fetch=async x=>{if(offline)throw Error('offline');let u=x.url||x.href;return new R(u.includes('index.html')||u.endsWith('/VICEFIT/')?(wrong?'<title>wrong</title>':title):'asset',{type:opaque?'opaque':'basic'})};
+new Function('self','caches','fetch','URL','Response',sw)(self,caches,fetch,U,R);
+function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
+function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
+await life('install');check([...db.values()][0].size===4,'SW installs all core assets');
+offline=true;check((await request('https://example.test/VICEFIT/')).body===title,'SW offline navigation uses matching cached HTML');offline=false;
+wrong=true;let rejected=false;try{await life('install')}catch{rejected=true}check(rejected&&[...db.values()][0].size===4,'failed prefetch preserves existing cache');wrong=false;
+failCache=true;check((await request('https://example.test/VICEFIT/')).body===title,'cache denial falls back to matching network HTML');wrong=true;check((await request('https://example.test/VICEFIT/')).status===503,'mismatched network release refused');wrong=false;offline=true;check((await request('https://example.test/VICEFIT/')).status===503,'offline cache failure provides recovery message');offline=false;failCache=false;
+const scanner='https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js';opaque=true;await request(scanner,'cors');check(db.get('vicefit-scanner-v1').size===0,'opaque scanner never cached');opaque=false;await request(scanner,'cors');offline=true;check((await request(scanner,'cors')).ok,'verified scanner response cached');offline=false;
+db.set('vicefit-v1000',new Map());await life('activate');check(!db.has('vicefit-v1000')&&claimed===1,'activation removes obsolete releases');check(request('https://example.test/api','cors','POST')===undefined,'non-GET requests untouched');
+return results}
+
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');const tests=[...await runSuite(html,sw),...await serviceWorkerSuite(sw)];for(const t of tests)console.log('PASS '+t);console.log(tests.length+' checks passed');
