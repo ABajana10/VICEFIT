@@ -1,4 +1,4 @@
-# Release audit — v13.46
+# Release audit — v13.47
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -50,3 +50,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - v13.45 replaces repeated historical goal sorting with single-pass lookup, full campaign calendar generation with direct date lookup for cycling, and full journal scans with seven-day weight lookup. Oracle tests compare repeated/explicit schedules, unsorted goal history, leap-day boundaries, and sparse weight records against prior algorithms. v13.44 source suite passed; browser and v13.45 CI pending. No physical-device timing benchmark claimed.
 
 - v13.45 CI passed source and browser job. v13.46 removes unsafe-inline from script CSP using exact application SHA-256 and script-src-attr none; preserves the single-file format. Run `node scripts/seal-csp.mjs` after EVERY index.html inline script edit, before regression and deployment. Legacy backup import rejects prototype-sensitive keys, cyclic/shared references and excessive nesting. Strict canonical Base64 and AES-GCM tampering tests added. Chromium production CSP startup test added. External ZXing CDN SRI not verified; no hash guessed, existing version-pinned fallback retained. CI pending.
+
+- v13.46 source and Chromium/WebKit passed. v13.47 pins complete HTML bytes in service worker, rejects tampered matching-title HTML and redirects, removes legacy third-party script cache and stops persisting unverified scanner scripts. Scanner SRI still unverified; native scanner/manual barcode remain available, external fallback requires network or browser cache. Added reset verification across primary DB, undo, legacy snapshot, GPS/rest localStorage and reload. Future HTML changes require both CSP resealing (if script changes) and refreshing HTML_SHA256 in sw.js. CI pending. Secure physical erasure and backups outside app scope are not guaranteed.
