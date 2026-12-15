@@ -364,6 +364,36 @@ for(const water of [0,8,61.24,100,140])for(const focus of [0,15,45,60,120]){
   const restored=r.prepareBackup146(n);check(r.valid(restored)&&r.progressionTotals190(restored).overall===total&&r.activityCounts190(restored).sessions===counts.sessions&&r.delta9(r.records9(restored),r.records9(r.prepareBackup146(restored))).length===0,'cross-feature backup roundtrip '+label);
 }
 }
+// Stage 14: abuse hydration history, dates and high-volume mixed progression.
+{const today=r.day(),future=r.shiftDate(today,1),s=r.prepareBackup146(r.defaults());
+const before=JSON.stringify(s);check(!r.manualHydration190(s,today,null)&&JSON.stringify(s)===before,'clearing an unrecorded day never creates an empty record');
+r.manualHydration190(s,today,80);const first=r.progressionTotals190(s).hydrationXP;
+for(let i=0;i<1500;i++){const n=i%2===0?500:1.24;check(r.manualHydration190(s,today,n),'bounded repeated water correction '+i);const p=r.progressionTotals190(s);check(p.hydrationXP===(i%2===0?50:.62)&&p.Focus<=60&&s.days[today].waterTrail124.length<=1000,'correction cannot accumulate XP '+i)}
+check(s.days[today].waterTrail124.length===1000,'water history bounded at 1000 records');
+for(let i=0;i<1000;i++){check(r.undoHydration190(s,today),'bounded water undo '+i);check(r.progressionTotals190(s).hydrationXP<=50,'undo cannot accumulate reward '+i)}
+check(!r.undoHydration190(s,today)&&s.days[today].waterTrail124.length===0&&s.workouts.length===0,'exhausted undo is harmless and no synthetic sessions');
+check(r.valid(r.prepareBackup146(s)),'abused diary remains recoverable');
+s.days[future]={water:100,hydrationFocusGoal190:100};s.workouts.push({id:'future-abuse',date:future,type:'Focus',activity:'Mobility',minutes:60,xp:60,notes:''});
+check(r.progressionTotals190(s,future,future).overall===0&&r.progressionTotals190(s,null,future).overall===r.progressionTotals190(s).overall,'future scope cannot bypass clock boundary');
+}
+{const today=r.day(),s=r.prepareBackup146(r.defaults()),days=1500;
+s.v9.hydrationFocusStart190=r.shiftDate(today,1-days);
+let expected={Strength:0,Cardio:0,Focus:0,hydrationXP:0,overall:0};
+for(let i=0;i<days;i++){const date=r.shiftDate(today,-i),water=(i*137%50000)/100,goal=50+i%151,activity=i%61;
+  s.days[date]={water,hydrationFocusGoal190:goal};
+  s.workouts.push({id:'large-focus-'+i,date,type:'Focus',activity:'Mobility',minutes:activity||1,xp:0,notes:''},{id:'large-rep-'+i,date,type:'Strength',activity:'Pull-ups',rep182:3,minutes:0,xp:0,notes:''});
+  const f=activity||1,w=Math.min(Math.floor(Math.min(water,goal)*50+1e-9),6000-f*100);
+  expected.Strength+=150;expected.Focus+=f*100+w;expected.hydrationXP+=w;
+}
+expected.overall=expected.Strength+expected.Focus;
+r.recalc123(s);const result=r.progressionTotals190(s),rows=r.progressionDays190(s),report=r.progressionReport190(s);
+check(Object.keys(expected).every(k=>result[k]===expected[k]/100),'1500-day mixed hydration and activity independent cent oracle');
+check(rows.length===days&&rows.every(x=>x.Focus<=60&&x.hydrationXP<=60&&x.Strength===1.5),'1500-day daily cap and rep isolation');
+check(report.overall===result.overall&&report.hydrationXP===result.hydrationXP&&report.focusXP===result.Focus,'large report reconciles lifetime progression');
+check(r.progressionCSV190(s).split('\r\n').length===days+1,'large progression export complete');
+const normalized=r.prepareBackup146(s),round=r.prepareBackup146(Object.fromEntries(r.records9(normalized)));
+check(r.delta9(r.records9(normalized),r.records9(round)).length===0&&r.progressionTotals190(round).overall===result.overall,'large mixed journal backup roundtrip');
+}
 // Final release stress: independently model fractional awards over a large mixed journal.
 {let seed=0x9e3779b9;const rand=n=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return Math.floor((seed>>>0)/4294967296*n)},types=['Strength','Cardio','Focus'],names=['Pull-ups','Push-ups','Plank','Squats'],dates=Array.from({length:30},(_,i)=>r.shiftDate(r.day(),-i));let make=i=>{let w={id:'final-stress-'+i,date:dates[rand(30)],notes:'',xp:0},k=rand(3);if(k===0)Object.assign(w,{type:'Strength',activity:names[rand(4)],rep182:[1,3,119,120,121,10000][rand(6)],minutes:0});else if(k===1){let p=Object.fromEntries(types.map(t=>[t,1+rand(80)]));Object.assign(w,{type:types.reduce((a,t)=>p[t]>p[a]?t:a,types[0]),activity:'Mixed',parts123:p,minutes:Object.values(p).reduce((a,b)=>a+b,0)})}else Object.assign(w,{type:types[rand(3)],activity:'Manual',minutes:1+rand(240)});return w};let verify=ws=>{let daily=new Map();for(let w of ws){let cap=daily.get(w.date)||[120,120,120];daily.set(w.date,cap);let demand=w.rep182!==undefined?[w.rep182,0,0]:w.parts123?types.map(t=>2*w.parts123[t]):types.map(t=>t===w.type?2*w.minutes:0);let total=0;for(let i=0;i<3;i++){let got=Math.min(cap[i],demand[i]);cap[i]-=got;total+=got;let actual=w.xpParts123?w.xpParts123[types[i]]:w.type===types[i]?w.xp:0;if(actual!==got/2)return false}if(w.xp!==total/2)return false}return true};let ws=Array.from({length:20000},(_,i)=>make(i));r.recalc123({workouts:ws});check(verify(ws),'20,000 mixed activities match integer half-point oracle');for(let i=0;i<25;i++){ws.splice(rand(ws.length),1);let w=ws[rand(ws.length)];if(w.rep182!==undefined)w.rep182=1+rand(10000);else if(!w.parts123)w.minutes=1+rand(240);ws.push(make(20000+i));r.recalc123({workouts:ws});check(verify(ws),'20,000-record journal edit/delete/reinsert cycle '+i)}let raw=JSON.stringify(ws);r.recalc123({workouts:ws});check(JSON.stringify(ws)===raw,'large mixed journal recalculation idempotent');for(let x of [null,undefined,{},[],{rep182:0},{rep182:1.5},{rep182:'1'},{rep182:Infinity}])check(!r.repOK182(x),'malformed rep shape '+String(x?.rep182));}
 return tests
