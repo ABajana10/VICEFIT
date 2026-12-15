@@ -1,7 +1,7 @@
 // Each offline HTML response must match the exact deployed release bytes.
 // Unverified third-party scripts are never persisted by this service worker.
-const CACHE='vicefit-v1352',CORE=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.52</title>',HTML_SHA256='0e46d19114a8cac7fae49f8cf23f2e03b1e35b7cb1cee88f95569146f00be2d8';
+const CACHE='vicefit-v1353',CORE=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.53</title>',HTML_SHA256='5fcf4e18be21615676d4e46ada43a6d12aef608ccaf141df8b5652fe90e0a818';
 function unavailable(){return new Response('VICEFIT offline files are unavailable or an update is incomplete. Reopen when online.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
 async function matchingHTML(r){if(!r?.ok||r.type==='opaque'||r.redirected)return false;try{let bytes=await r.clone().arrayBuffer();if(bytes.byteLength>2000000)return false;let digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')===HTML_SHA256}catch{return false}}
 self.addEventListener('install',e=>e.waitUntil((async()=>{let entries=await Promise.all(CORE.map(async path=>{let url=new URL(path,ROOT),r=await fetch(url,{cache:'reload',redirect:'error'});if(!r.ok||r.type==='opaque'||r.redirected)throw Error('Core asset unavailable: '+path);if(path==='./index.html'&&!await matchingHTML(r))throw Error('Release integrity mismatch');return [url,r]}));try{let c=await caches.open(CACHE);for(let [url,r] of entries)await c.put(url,r)}catch(err){await caches.delete(CACHE).catch(()=>{});throw err}})()));
