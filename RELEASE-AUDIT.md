@@ -1,4 +1,4 @@
-# Release audit — v13.48
+# Release audit — v13.49
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -60,3 +60,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - Everyday-use expansion on verified v13.47: 30-day persistent transaction simulation (120 activity sessions, daily nutrition/hydration, weekly reload, injected quota failures, independent XP oracle, date isolation); browser diary correction, water undo, unsaved input preservation, historical entry creation/deletion and reload. No application runtime or security policy changed. New CI pending.
 
 - v13.47 everyday-use suite passed 2,097 checks and both browser engines (49541513432). v13.48 rejects a positive persisted revision paired with zero records, preventing an emptied previously committed database from being treated as a new installation even without migration markers. Added real IndexedDB empty-record corruption test, persisted active timer/notes/checkmarks and draft reload/resume/commit while offline in Chromium (online WebKit). Both security hashes resealed; CI pending.
+
+- v13.49: expired/invalid interval recovery records cleared; active paused intervals remain recoverable; interval pause/resume rejects backwards clock changes; recovered GPS dates cannot be future dates; Home refresh checks date every 30 seconds while visible without disturbing other screens. Added interval recovery/date and exact unchanged-measurement round-trip tests across all unit combinations. Both integrity hashes resealed. v13.48 source passed; browser and v13.49 verification pending.
