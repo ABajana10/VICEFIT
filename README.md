@@ -2,7 +2,7 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.71  
+**Application version:** v13.72  
 **Web app:** https://abajana10.github.io/VICEFIT/
 
 ## Getting started on iPhone
@@ -20,6 +20,10 @@ A local-first fitness journal and RPG-style progression web application.
 - Nutrition, hydration, recovery, running, military fitness records, character progression and analytics.
 - Local data persistence and backup/restore; offline core application after successful caching.
 - Light and dark themes, text size preferences and high-contrast options.
+
+## v13.72: AI-assisted workout program creation
+
+Open Workout Plan → Portable workout routines → Copy ChatGPT prompt. The prompt contains a fitness assessment, the exact routine format, a sample JSON object, full 1–180 day programming rules, and validation instructions. Paste it into ChatGPT, answer the questions, download the resulting JSON, and import it on the same page. Review the start date, schedule, exercise targets and day notes before activating. The prompt is generated locally; no profile or history is transmitted automatically, and the app has no built-in AI service or API dependency. ChatGPT requires internet but imported programs work offline. Recommendations and compatibility of AI-generated files are not guaranteed; the app validates the import.
 
 ## v13.71: hydration and Focus XP
 
@@ -59,4 +63,4 @@ node tests/browser.mjs
 - Hydration goals and game XP are not medical recommendations.
 - Automated WebKit testing is not a substitute for testing the deployed app on an actual iPhone.
 
-After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.71 in More, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.72 in More, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.

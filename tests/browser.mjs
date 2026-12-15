@@ -17,6 +17,27 @@ if(await p.locator('#tourSkip122').isVisible()){assert.equal(await p.evaluate(()
 const navigate=async name=>{if(['log','history','coach','settings'].includes(name)){await p.locator('.nav [data-page="more"]').click();await p.locator('[data-more12="'+name+'"]').click()}else await p.locator('.nav [data-page="'+name+'"]').click();assert.equal(await p.evaluate(()=>page),name)};
 // Guard all live Settings stages against dropped panels and duplicate controls during refactoring.
 const assertUniqueControls=async (section,ids)=>{for(const id of ids)assert.equal(await p.locator('#'+section+' #'+id).count(),1,section+' must contain exactly one '+id)};
+// AI routine guide uses the actual importer and does not transmit or mutate stored data.
+await navigate('planner');
+await assertUniqueControls('planner',['copyAIRoutine191','aiRoutinePrompt191','aiRoutineDetails191','importRoutine8']);
+const prompt191=await p.locator('#aiRoutinePrompt191').inputValue(),example191=await p.evaluate(()=>aiRoutineExample191());
+assert.ok(prompt191.includes(JSON.stringify(example191,null,2)));assert.ok(prompt191.includes('programMode: true'));
+assert.equal(await p.locator('#aiRoutinePrompt191').getAttribute('readonly'),'');
+const original191=await p.evaluate(()=>JSON.stringify(state));
+await p.evaluate(()=>{window.clipboardOriginal191=Object.getOwnPropertyDescriptor(navigator,'clipboard');Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async v=>{window.copied191=v}}})});
+await p.locator('#copyAIRoutine191').click();await poll(()=>p.evaluate(()=>window.copied191===aiRoutinePrompt191()),'copy AI program prompt');
+assert.match(await p.locator('#aiRoutineStatus191').textContent(),/Copied/);
+await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('Clipboard unavailable')}}}));
+await p.locator('#copyAIRoutine191').click();await poll(()=>p.evaluate(()=>$('aiRoutineDetails191').open&&$('aiRoutineStatus191').textContent.includes('manually')),'manual copy fallback');
+assert.equal(await p.locator('#aiRoutinePrompt191').evaluate(el=>el.selectionStart===0&&el.selectionEnd===el.value.length),true);
+await p.evaluate(()=>{if(window.clipboardOriginal191)Object.defineProperty(navigator,'clipboard',window.clipboardOriginal191);else delete navigator.clipboard;delete window.clipboardOriginal191;delete window.copied191});
+for(const width of [320,390,430]){await p.setViewportSize({width,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'expanded AI guide mobile layout '+width)}
+await p.locator('#importRoutine8').setInputFiles({name:'VICEFIT-routine.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(example191))});
+await p.locator('#activate121').waitFor({state:'visible'});assert.equal(await p.locator('#name121').inputValue(),'Example only');
+await p.locator('#preview121').selectOption('2');assert.match(await p.locator('#previewBody121').textContent(),/Hamstring Stretch/);
+assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191,'AI import preview does not change stored state');
+await p.locator('#cancel121').click();await p.locator('#copyAIRoutine191').waitFor({state:'visible'});
+assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191,'cancel AI program review preserves state');
 // UI layout: primary navigation and section controls remain usable at narrow phone widths.
 for(const width of [320,390,430]){await p.setViewportSize({width,height:844});for(const screen of ['home','planner','body','settings']){await navigate(screen);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,screen+' horizontal overflow at '+width);assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.nav button:not([hidden])')].every(b=>b.getBoundingClientRect().height>=44)),true);}}
 await p.setViewportSize({width:390,height:844});await navigate('home');
