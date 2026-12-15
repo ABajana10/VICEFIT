@@ -1,4 +1,4 @@
-# Release audit — v13.39
+# Release audit — v13.40
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -36,3 +36,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - v13.38: fixed effective target snapshots after base goal edits; both cycling controls use atomic mutation/save; invalid derived basic cycling targets fall back to base; expired nutrition timelines no longer offer adaptive calorie adjustments. Added regression coverage. v13.37 and v13.38 CI results pending at commit time.
 
 - v13.38: source suite failed on first cycling regression; fixture reused a populated diary and overwrote food while leaving completion flag. v13.39 isolates the fixture, retains production validation, refreshes current effective goals when inserting recovery days or activating campaigns, snapshots past dates before campaign changes, and tests these transitions. CI pending.
+
+- v13.39: source and browser workflow passed. v13.40 passes the original prescription through the live-editor wrapper, protects recovery sessions and non-actionable recommendations from custom progression overrides, confirms prescribed-mode changes, and clears inherited effort/slot identity on new sets. Added eight source regressions and browser removal/re-addition of a prescribed exercise. CI pending.
