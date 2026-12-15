@@ -1,4 +1,4 @@
-# Release audit — v13.49
+# Release audit — v13.50
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -62,3 +62,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - v13.47 everyday-use suite passed 2,097 checks and both browser engines (49541513432). v13.48 rejects a positive persisted revision paired with zero records, preventing an emptied previously committed database from being treated as a new installation even without migration markers. Added real IndexedDB empty-record corruption test, persisted active timer/notes/checkmarks and draft reload/resume/commit while offline in Chromium (online WebKit). Both security hashes resealed; CI pending.
 
 - v13.49: expired/invalid interval recovery records cleared; active paused intervals remain recoverable; interval pause/resume rejects backwards clock changes; recovered GPS dates cannot be future dates; Home refresh checks date every 30 seconds while visible without disturbing other screens. Added interval recovery/date and exact unchanged-measurement round-trip tests across all unit combinations. Both integrity hashes resealed. v13.48 source passed; browser and v13.49 verification pending.
+
+- v13.50 screens routine imports for unsafe properties/excessive nesting before validation, and aligns routine file export/import limits at 16 MB (previously import 1 MB, potentially smaller than valid exported program). Existing viewport already permits zoom; added guard. New tests: 12 full 180-day routine cycles preserving schedule/notes/deload/tracking, seven malformed program cases, 12 alternating full/raw month-journal backup round trips, tour focus-trap behavior, and repeated offline hydration save/undo/reload in Chromium. Mocked setInterval in source harness to avoid hanging from live Home refresh intervals added in v13.49. Both integrity hashes resealed. v13.48 verified; v13.49 and v13.50 CI results pending. Physical iPhone/screen reader testing remains open.
