@@ -86,12 +86,22 @@ await navigate('home');await p.locator('#homeHydration181 [data-water123="8"]').
 assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),8,'home quick add updates hydration XP');
 await p.locator('#homeHydration181 [data-total123]').fill('8');await p.locator('#homeHydration181 [data-savewater123]').click();await settle(p);
 assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),4,'home manual correction updates hydration XP');
+await navigate('log');await p.locator('#type').selectOption('Focus');await p.locator('#minutes').fill('60');await p.locator('#workform button[type=submit]').click();await settle(p);
+assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),0,'full Focus activity takes priority over hydration');
+await navigate('history');await p.locator('#history [data-tab122="records"]').click();
+let focusID190=await p.evaluate(()=>state.workouts.find(w=>w.type==='Focus').id);
+await p.locator('[data-edit124="'+focusID190+'"]').click();await p.locator('#editMinutes124').fill('58');await p.locator('#editActivity124 button[type=submit]').click();await settle(p);
+assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),2,'Focus edit restores available hydration XP');
+await p.locator('[data-delete="'+focusID190+'"]').click();await settle(p);
+assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),4,'Focus deletion restores remaining hydration reward');
+assert.equal(await p.evaluate(()=>state.workouts.length),1,'no synthetic workouts after edits');
+
 await navigate('body');await p.locator('#body [data-tab122="diary"]').click();
 
 // Everyday diary: edit in place, undo hydration, preserve unsaved input, and isolate dates.
 await p.locator('#body [data-editfood]:visible').first().click();await p.locator('#f-calories').fill('310');await p.locator('#foodForm button[type=submit]').click();await settle(p);assert.equal(await p.evaluate(()=>foodTotals(state.days[day()]).calories),310);assert.equal(await p.evaluate(()=>state.days[day()].foods.length),1);
 await p.locator('#body [data-editfood]:visible').first().click();await p.locator('#f-calories').fill('250');await p.locator('#foodForm button[type=submit]').click();await settle(p);
-await p.locator('#foodName').fill('Unsaved meal');await p.locator('#body [data-water123="16"]:visible').click();await settle(p);assert.equal(await p.evaluate(()=>state.days[day()].water),24);assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),12);assert.equal(await p.locator('#foodName').inputValue(),'Unsaved meal');await p.locator('#body [data-undowater124]').evaluate(e=>e.closest('details').open=true);await p.locator('#body [data-undowater124]:visible').click();await settle(p);assert.equal(await p.evaluate(()=>state.days[day()].water),8);assert.equal(await p.locator('#foodName').inputValue(),'Unsaved meal');
+await p.locator('#foodName').fill('Unsaved meal');await p.locator('#body [data-water123="16"]:visible').click();await settle(p);assert.equal(await p.evaluate(()=>state.days[day()].water),24);assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),12);assert.equal(await p.locator('#foodName').inputValue(),'Unsaved meal');await p.locator('#body [data-undowater124]').evaluate(e=>e.closest('details').open=true);await p.locator('#body [data-undowater124]:visible').click();await settle(p);assert.equal(await p.evaluate(()=>state.days[day()].water),8);assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),4,'water undo restores derived reward');assert.equal(await p.locator('#foodName').inputValue(),'Unsaved meal');
 let yesterday173=await p.evaluate(()=>shiftDate(day(),-1));await p.locator('#nutritionDate').fill(yesterday173);await settle(p);await p.locator('#foodName').fill('Yesterday meal');await p.locator('#f-calories').fill('450');await p.locator('#foodForm button[type=submit]').click();await settle(p);assert.equal(await p.evaluate(d=>foodTotals(state.days[d]).calories,yesterday173),450);assert.equal(await p.evaluate(()=>foodTotals(state.days[day()]).calories),250);
 await p.locator('#body [data-removefood]:visible').first().click();await settle(p);assert.equal(await p.evaluate(d=>state.days[d].foods.length,yesterday173),0);await p.locator('#todayNutrition').click();await settle(p);assert.equal(await p.evaluate(()=>foodTotals(state.days[day()]).calories),250);
 
