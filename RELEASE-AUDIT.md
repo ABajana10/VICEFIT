@@ -1,4 +1,4 @@
-# Release audit — v13.35
+# Release audit — v13.36
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -28,3 +28,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - v13.33: source tests passed in GitHub Actions. Chromium real browser smoke suite passed including IndexedDB stale-writer handling, mobile viewport and offline reload. WebKit runner failed because Playwright evaluation was blocked by CSP. v13.34 uses a test-only WebKit CSP bypass; production policy unchanged. Added standalone run correction/deletion regressions and improved recovery dashboard.
 
 - v13.34: GitHub source suite passed 69 checks; browser test failed at Playwright waitForFunction CSP evaluation before completing any engine. v13.35 switches to host-side polling and test-only CSP bypass in both engines, adds run CRUD browser interactions, Health hydration history, and antimeridian route tests. Browser run not yet verified.
+
+- v13.35: GitHub Actions regression and browser job completed successfully, including Chromium and WebKit. v13.36 adds explicit run XP correction, duplicate-activity confirmation, and seeded XP and plate-calculator oracle tests. New regression/browser results pending.
