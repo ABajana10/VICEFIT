@@ -1,4 +1,4 @@
-# Release audit — v13.50
+# Release audit — v13.51
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -64,3 +64,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - v13.49: expired/invalid interval recovery records cleared; active paused intervals remain recoverable; interval pause/resume rejects backwards clock changes; recovered GPS dates cannot be future dates; Home refresh checks date every 30 seconds while visible without disturbing other screens. Added interval recovery/date and exact unchanged-measurement round-trip tests across all unit combinations. Both integrity hashes resealed. v13.48 source passed; browser and v13.49 verification pending.
 
 - v13.50 screens routine imports for unsafe properties/excessive nesting before validation, and aligns routine file export/import limits at 16 MB (previously import 1 MB, potentially smaller than valid exported program). Existing viewport already permits zoom; added guard. New tests: 12 full 180-day routine cycles preserving schedule/notes/deload/tracking, seven malformed program cases, 12 alternating full/raw month-journal backup round trips, tour focus-trap behavior, and repeated offline hydration save/undo/reload in Chromium. Mocked setInterval in source harness to avoid hanging from live Home refresh intervals added in v13.49. Both integrity hashes resealed. v13.48 verified; v13.49 and v13.50 CI results pending. Physical iPhone/screen reader testing remains open.
+
+- v13.50 passed 2,152 checks and Chromium/WebKit (49543397337). v13.51 validates the revision/record-count relationship inside the same readwrite transaction, preventing writes to inconsistent stores even after a prior valid read. New browser tests race two writers at one revision and reject stale writes to missing-revision or emptied databases. New stress tests: 10,000 workouts/1,000 days round-trip, 160 seeded add/edit/delete/hydration attempts with injected write failures, independent XP/data oracle and intermittent restarts. Both integrity hashes resealed. CI pending; real-device performance not measured.
