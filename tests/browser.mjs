@@ -163,5 +163,37 @@ await p.locator('#healthFile').setInputFiles(healthFile190);await poll(async()=>
  await p.reload();await settle(p);
  assert.deepEqual(await p.evaluate(()=>({water:state.days[day()].water,goal:state.days[day()].hydrationFocusGoal190,start:state.v9.hydrationFocusStart190,xp:progressionTotals190(state).hydrationXP,trail:state.days[day()].waterTrail124,workouts:state.workouts.length})),persistedHydration190,'real IndexedDB restart preserves hydration provenance and XP');
  assert.equal(await p.evaluate(async()=>{const snapshot=structuredClone(state),encrypted=await encryptBackup9(snapshot,'browser-hydration-test-190'),decoded=await decryptBackup9(encrypted,'browser-hydration-test-190');return delta9(records9(snapshot),records9(decoded)).length}),0,'browser encrypted hydration backup round trips every record');
+ // Stage 15: mobile reflow, touch targets and canonical XP across display units.
+ for(const width of [320,390,430]){
+   await p.setViewportSize({width,height:568});await navigate('home');
+   assert.equal(await p.locator('#homeHydration181 [data-water-xp190]').textContent(),'40');
+   assert.ok(await p.locator('#homeHydration181 [data-water123]').evaluateAll(bs=>bs.every(b=>{const r=b.getBoundingClientRect();return r.height>=44&&r.width>=44})), 'hydration quick-add targets at '+width);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'hydration home reflow '+width);
+   await navigate('body');await p.locator('#body [data-tab122="diary"]').click();
+   assert.equal(await p.locator('#body [data-water-xp190]').textContent(),'40');
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'hydration diary reflow '+width);
+ }
+ await p.setViewportSize({width:390,height:844});
+ if(engine===chromium){
+   await p.evaluate(async()=>{await navigator.serviceWorker.ready});await poll(()=>p.evaluate(()=>!!navigator.serviceWorker.controller),'hydration offline service worker control');
+   await context.setOffline(true);
+   try{
+     await p.reload();await settle(p);await navigate('home');
+     assert.equal(await p.locator('#homeHydration181 [data-water-xp190]').textContent(),'40');
+     await p.locator('#homeHydration181 [data-water123="8"]').click();await settle(p);
+     assert.equal(await p.locator('#homeHydration181 [data-water-xp190]').textContent(),'44');
+     await navigate('settings');await p.locator('#settings [data-tab122="profile"]').click();await p.locator('#u-water').selectOption('ml');await settle(p);
+     await navigate('home');assert.equal(await p.locator('#homeHydration181 [data-water-xp190]').textContent(),'44');
+     assert.equal(await p.evaluate(()=>state.days[day()].water),88);
+     await p.locator('#homeHydration181 [data-savewater123]').click();await settle(p);
+     assert.equal(await p.evaluate(()=>state.days[day()].water),88,'offline unchanged metric input preserves canonical water');
+     const reopened=await context.newPage();try{await reopened.goto(url);await settle(reopened);assert.equal(await reopened.evaluate(()=>state.units.water),'ml');assert.equal(await reopened.evaluate(()=>progressionTotals190(state).hydrationXP),44);assert.equal(await reopened.evaluate(()=>state.workouts.length),0)}finally{await reopened.close()}
+     await p.locator('#homeHydration181 [data-undowater124]').evaluate(e=>e.closest('details').open=true);
+     await p.locator('#homeHydration181 [data-undowater124]').click();await settle(p);
+     await p.reload();await settle(p);
+     assert.equal(await p.evaluate(()=>state.days[day()].water),80);assert.equal(await p.evaluate(()=>progressionTotals190(state).hydrationXP),40);
+   }finally{await context.setOffline(false)}
+ }
+ console.log('PASS '+engine.name()+' mobile hydration controls and reflow'+(engine===chromium?' plus offline hydration XP, unit conversion, reopen and undo':''));
  assert.deepEqual(errors,[]);await context.close();console.log('PASS '+engine.name()+' UI, run CRUD, linked XP, IndexedDB concurrency, persistence and mobile viewport');
 }finally{await browser.close()}}}finally{server.close()}
