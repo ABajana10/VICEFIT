@@ -78,6 +78,16 @@ await p.locator('#body [data-total123]:visible').fill('20');await p.locator('#bo
 assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),10,'manual total updates hydration reward');
 await p.locator('#body [data-total123]:visible').fill('8');await p.locator('#body [data-savewater123]:visible').click();await settle(p);
 assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),4,'water correction updates derived XP');
+await p.locator('#body [data-tab122="profile"]').click();
+await p.locator('#b-water').fill('12');await p.locator('#bodyform button[type=submit]').click();await settle(p);
+assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),6,'body measurement form updates hydration XP');
+await p.locator('#b-water').fill('8');await p.locator('#bodyform button[type=submit]').click();await settle(p);
+await navigate('home');await p.locator('#homeHydration181 [data-water123="8"]').click();await settle(p);
+assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),8,'home quick add updates hydration XP');
+await p.locator('#homeHydration181 [data-total123]').fill('8');await p.locator('#homeHydration181 [data-savewater123]').click();await settle(p);
+assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),4,'home manual correction updates hydration XP');
+await navigate('body');await p.locator('#body [data-tab122="diary"]').click();
+
 // Everyday diary: edit in place, undo hydration, preserve unsaved input, and isolate dates.
 await p.locator('#body [data-editfood]:visible').first().click();await p.locator('#f-calories').fill('310');await p.locator('#foodForm button[type=submit]').click();await settle(p);assert.equal(await p.evaluate(()=>foodTotals(state.days[day()]).calories),310);assert.equal(await p.evaluate(()=>state.days[day()].foods.length),1);
 await p.locator('#body [data-editfood]:visible').first().click();await p.locator('#f-calories').fill('250');await p.locator('#foodForm button[type=submit]').click();await settle(p);
