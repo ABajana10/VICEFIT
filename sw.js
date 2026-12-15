@@ -1,6 +1,6 @@
 // Keep each installed release internally consistent. Activate only after old clients close.
-const CACHE='vicefit-v1336',SCAN='vicefit-scanner-v1',CORE=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.36</title>';
+const CACHE='vicefit-v1337',SCAN='vicefit-scanner-v1',CORE=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.37</title>';
 function unavailable(){return new Response('VICEFIT offline files are unavailable or an update is incomplete. Reopen when online.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
 async function matchingHTML(r){return r.ok&&(await r.clone().text()).includes(RELEASE)}
 self.addEventListener('install',e=>e.waitUntil((async()=>{let entries=await Promise.all(CORE.map(async path=>{let url=new URL(path,ROOT),r=await fetch(url,{cache:'reload'});if(!r.ok||r.type==='opaque')throw Error('Core asset unavailable: '+path);if(path==='./index.html'&&!await matchingHTML(r))throw Error('Release mismatch');return [url,r]}));try{let c=await caches.open(CACHE);for(let [url,r] of entries)await c.put(url,r)}catch(err){await caches.delete(CACHE).catch(()=>{});throw err}})()));

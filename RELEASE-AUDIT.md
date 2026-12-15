@@ -1,4 +1,4 @@
-# Release audit — v13.36
+# Release audit — v13.37
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -30,3 +30,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - v13.34: GitHub source suite passed 69 checks; browser test failed at Playwright waitForFunction CSP evaluation before completing any engine. v13.35 switches to host-side polling and test-only CSP bypass in both engines, adds run CRUD browser interactions, Health hydration history, and antimeridian route tests. Browser run not yet verified.
 
 - v13.35: GitHub Actions regression and browser job completed successfully, including Chromium and WebKit. v13.36 adds explicit run XP correction, duplicate-activity confirmation, and seeded XP and plate-calculator oracle tests. New regression/browser results pending.
+
+- v13.36: GitHub Actions source suite and Chromium/WebKit browser suite passed. v13.37 adds paginated Apple Health workout history, individual removal, explicit malformed JSON and duplicate reporting, and regression/browser tests. New CI results pending.
