@@ -1,4 +1,4 @@
-# Release audit — v13.52
+# Release audit — v13.55
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -72,3 +72,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - v13.52 passed 2,473 checks and both browser engines (49545463633). v13.53 consolidates six superseded function chains into single declarations retaining current bodies, eliminates obsolete memory alias and unused recalc, and adds one-definition regression guards. No intentional behavior changes; security hashes resealed. CI pending.
 
 - v13.54: removed superseded original Home renderer and its four unreachable wrappers. Flattened 5 live Home, 11 Coach and 9 Nutrition wrappers into named sequential stages, retaining stage-local early returns and Home date capture before render. Consolidated 10 late validation wrappers (126–137) into an ordered short-circuit pipeline; retained earlier compatibility scopes and exception handling. Static syntax verified; integrity hashes resealed. Full CI pending.
+
+- v13.54 verified: 2,484 source checks and Chromium/WebKit passed (49546505824). v13.55 consolidates eight Settings and seven Planner render wrappers into named sequential stages, preserving original bodies, local returns and execution order. Corrects stale More-screen version label using document.title. Both integrity hashes resealed; baseline hash verification and syntax parse passed. Added ordered pipeline and removed-alias source guards; expanded browser suite remains pending CI. No database schema or migration changes.
