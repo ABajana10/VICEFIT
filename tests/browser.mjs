@@ -36,6 +36,26 @@ await p.locator('#body [data-editfood]:visible').first().click();await p.locator
 await p.locator('#foodName').fill('Unsaved meal');await p.locator('#body [data-water123="16"]:visible').click();await settle(p);assert.equal(await p.evaluate(()=>state.days[day()].water),24);assert.equal(await p.locator('#foodName').inputValue(),'Unsaved meal');await p.locator('#body [data-undowater124]').evaluate(e=>e.closest('details').open=true);await p.locator('#body [data-undowater124]:visible').click();await settle(p);assert.equal(await p.evaluate(()=>state.days[day()].water),8);assert.equal(await p.locator('#foodName').inputValue(),'Unsaved meal');
 let yesterday173=await p.evaluate(()=>shiftDate(day(),-1));await p.locator('#nutritionDate').fill(yesterday173);await settle(p);await p.locator('#foodName').fill('Yesterday meal');await p.locator('#f-calories').fill('450');await p.locator('#foodForm button[type=submit]').click();await settle(p);assert.equal(await p.evaluate(d=>foodTotals(state.days[d]).calories,yesterday173),450);assert.equal(await p.evaluate(()=>foodTotals(state.days[day()]).calories),250);
 await p.locator('#body [data-removefood]:visible').first().click();await settle(p);assert.equal(await p.evaluate(d=>state.days[d].foods.length,yesterday173),0);await p.locator('#todayNutrition').click();await settle(p);assert.equal(await p.evaluate(()=>foodTotals(state.days[day()]).calories),250);
+
+ // Pre-UI cross-feature acceptance: a delayed lookup cannot overwrite a newer input.
+ await p.evaluate(()=>{window.originalFetch181=fetchFood;fetchFood=()=>new Promise(resolve=>{window.resolveFood181=resolve});lastFoodSearch=0});
+ await p.locator('#foodQuery').fill('Pending lookup fixture');
+ await p.evaluate(()=>{window.pendingFood181=searchFood()});
+ await p.locator('#foodQuery').fill('New query');
+ await p.evaluate(async()=>{window.resolveFood181({products:[{product_name:'STALE RESPONSE 181',nutriments:{'energy-kcal_100g':100,proteins_100g:5,carbohydrates_100g:10,fat_100g:2,fiber_100g:1}}]});await window.pendingFood181;fetchFood=window.originalFetch181;delete window.originalFetch181;delete window.pendingFood181;delete window.resolveFood181});
+ assert.ok(!(await p.locator('#foodResults').textContent()).includes('STALE RESPONSE 181'));
+ // A real imported custom food must retain scaled micros through the planned-meal and diary paths.
+ await p.locator('#body [data-tab122="meals"]').click();
+ const food181={id:'fixture181',name:'Acceptance imported food',meal:'Lunch',time:'12:00',grams:100,calories:200,protein:10,carbs:25,fat:6,fiber:2,micros:{sodium:100,iron:2},partialMicros137:['iron']};
+ await p.locator('#importFoods9').setInputFiles({name:'acceptance-food.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'VICEFIT-food-v1',foods:[food181]}))});
+ await poll(()=>p.evaluate(()=>Object.values(state.v9.customFoods).some(f=>f.name==='Acceptance imported food')),'custom food import');await settle(p);
+ const foodId181=await p.evaluate(()=>Object.values(state.v9.customFoods).find(f=>f.name==='Acceptance imported food').id);
+ await p.locator('#chooseCustom9').selectOption(foodId181);await p.locator('#portion9').fill('150');await p.locator('#portionUnit9').selectOption('g');await p.locator('#mealPlanDate9').fill(yesterday173);await p.locator('#addPlanned9').click();await settle(p);
+ assert.deepEqual(await p.evaluate(d=>{let f=state.v9.mealPlans[d][0];return [f.calories,f.micros.sodium,f.micros.iron,f.partialMicros137[0]]},yesterday173),[300,150,3,'iron']);
+ await p.locator('#body [data-eat9]:visible').first().click();await settle(p);
+ assert.deepEqual(await p.evaluate(d=>{let f=state.days[d].foods[0];return [f.calories,f.micros.sodium,f.micros.iron,(state.v9.mealPlans[d]||[]).length]},yesterday173),[300,150,3,0]);
+ await p.locator('#body [data-tab122="diary"]').click();await p.locator('#nutritionDate').fill(yesterday173);await settle(p);await p.locator('#body [data-removefood]:visible').first().click();await settle(p);await p.locator('#todayNutrition').click();await settle(p);assert.equal(await p.evaluate(()=>foodTotals(state.days[day()]).calories),250);
+
 await p.reload();await settle(p);assert.equal(await p.evaluate(()=>state.workouts.length),1);assert.equal(await p.evaluate(()=>state.days[day()].water),8);
 await p.evaluate(()=>mutation124(()=>{let q=preset('custom');q.start=day();q.duration=3;q.templates[0].exercises=[mkEx('Bench Press'),mkEx('Squat')];activateRoutine139(q)},null,'test campaign'));await settle(p);await navigate('planner');
 // Verify active-campaign stages before entering the session. Repeated navigation must not duplicate panels.
