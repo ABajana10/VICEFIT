@@ -1,4 +1,4 @@
-# Release audit — v13.47
+# Release audit — v13.48
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -58,3 +58,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - v13.47 second hotfix: run 49540131380 passed source checks but Chromium timed out at the sensitive reset test because the preceding legacy backup legitimately had no walkthrough preference. Added an explicit assertion and normal Skip interaction after legacy restoration/reload, preserving the actual UI flow and all reset/security checks. Retest pending.
 
 - Everyday-use expansion on verified v13.47: 30-day persistent transaction simulation (120 activity sessions, daily nutrition/hydration, weekly reload, injected quota failures, independent XP oracle, date isolation); browser diary correction, water undo, unsaved input preservation, historical entry creation/deletion and reload. No application runtime or security policy changed. New CI pending.
+
+- v13.47 everyday-use suite passed 2,097 checks and both browser engines (49541513432). v13.48 rejects a positive persisted revision paired with zero records, preventing an emptied previously committed database from being treated as a new installation even without migration markers. Added real IndexedDB empty-record corruption test, persisted active timer/notes/checkmarks and draft reload/resume/commit while offline in Chromium (online WebKit). Both security hashes resealed; CI pending.
