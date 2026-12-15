@@ -94,6 +94,7 @@ await p.locator('[data-edit124="'+focusID190+'"]').click();await p.locator('#edi
 assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),2,'Focus edit restores available hydration XP');
 await p.locator('[data-delete="'+focusID190+'"]').click();await settle(p);
 assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),4,'Focus deletion restores remaining hydration reward');
+await navigate('history');await p.locator('#history [data-tab122="records"]').click();assert.equal(await p.locator('#historyWaterXP190').textContent(),'4');assert.equal(await p.locator('#csvProgression190').isVisible(),true);await p.locator('#history [data-tab122="analytics"]').click();await p.locator('#chartMetric').selectOption('hydrationXP');assert.equal(await p.locator('#chartMetric').inputValue(),'hydrationXP');assert.equal(await p.evaluate(()=>chartData('hydrationXP',7).at(-1).val),4);
 assert.equal(await p.evaluate(()=>state.workouts.length),1,'no synthetic workouts after edits');
 assert.equal(await p.evaluate(()=>metrics11().focusDays),0,'hydration does not count as Focus practice');
 await navigate('character');await p.locator('#character [data-tab122="skills"]').click();
