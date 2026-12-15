@@ -1,4 +1,4 @@
-# Release audit — v13.42
+# Release audit — v13.43
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -42,3 +42,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - v13.40: GitHub source and Chromium/WebKit browser suite passed. v13.41: cumulative timer for resumed partial workouts, clock rollback protection, transactional draft discard, unified archive/new-plan activation and explicit routine tracking modes. Added seven source checks and browser reload/partial-save/resume/discard coverage. CI pending.
 
 - v13.42: calendar export escapes CR/LF and control characters, uses safe event identifiers, folds UTF-8 lines; activity summary CSV exports one row per session with per-attribute minutes and XP; GPS draft recovery shares live limits and discard confirmation; non-streaming food lookup enforces byte limit. Added targeted regressions. CI pending.
+
+- v13.41: source and browser workflow passed. v13.43 based on latest v13.42 main: populated databases lacking valid positive revisions fail closed; invalid undo journal entries are ignored, primary records retained. Added six source checks plus real IndexedDB abort/rollback and missing revision corruption tests in both browser engines. CI pending. Recovery of a corrupt revision requires exporting data and clearing/restoring local database; no silent revision reset.
