@@ -95,6 +95,10 @@ assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP)
 await p.locator('[data-delete="'+focusID190+'"]').click();await settle(p);
 assert.equal(await p.evaluate(()=>progressionTotals190(state,day()).hydrationXP),4,'Focus deletion restores remaining hydration reward');
 assert.equal(await p.evaluate(()=>state.workouts.length),1,'no synthetic workouts after edits');
+assert.equal(await p.evaluate(()=>metrics11().focusDays),0,'hydration does not count as Focus practice');
+await navigate('character');await p.locator('#character [data-tab122="skills"]').click();
+assert.equal(await p.evaluate(()=>tree11().find(x=>x.id==='focus').count),0,'hydration does not unlock Focus skill nodes');
+await p.locator('#character [data-tab122="overview"]').click();
 
 await navigate('body');await p.locator('#body [data-tab122="diary"]').click();
 
