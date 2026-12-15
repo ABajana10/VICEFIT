@@ -415,7 +415,7 @@ const title=sw.match(/RELEASE='([^']+)'/)[1],handlers={},db=new Map();let offlin
 const caches={async open(name){if(failCache)throw Error('cache denied');if(!db.has(name))db.set(name,new Map());let m=db.get(name);let key=x=>typeof x==='string'?x:x.url||x.href;return {match:async x=>m.get(key(x)),put:async(x,r)=>{if(failPut)throw Error('cache write denied');m.set(key(x),r)},delete:async x=>m.delete(key(x))}},async keys(){return [...db.keys()]},async delete(k){return db.delete(k)}};
 const self={location:{href:'https://example.test/VICEFIT/sw.js'},addEventListener:(k,v)=>handlers[k]=v,clients:{claim:async()=>{claimed++}}};
 const fetch=async x=>{if(offline)throw Error('offline');let u=x.url||x.href;return new R(u.includes('index.html')||u.endsWith('/VICEFIT/')?(wrong?html+'<!-- modified -->':html):'asset',{type:opaque?'opaque':'basic'})};
-new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);check(sw.includes("HTML_SHA256='"+createHash('sha256').update(html).digest('hex')+"'"),'SW pins exact application bytes');
+new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);check(sw.includes("HTML_SHA256='"+createHash('sha256').update(html).digest('hex')+"'"),'SW pins exact application bytes');check(title==='<title>VICEFIT v13.71</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v1371-'+HTML_SHA256;"),'release title and offline namespace agree');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
 await life('install');check([...db.values()][0].size===4,'SW installs all core assets');
