@@ -1,4 +1,4 @@
-# Release audit — v13.56
+# Release audit — v13.57
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -76,3 +76,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - v13.54 verified: 2,484 source checks and Chromium/WebKit passed (49546505824). v13.55 consolidates eight Settings and seven Planner render wrappers into named sequential stages, preserving original bodies, local returns and execution order. Corrects stale More-screen version label using document.title. Both integrity hashes resealed; baseline hash verification and syntax parse passed. Added ordered pipeline and removed-alias source guards; expanded browser suite remains pending CI. No database schema or migration changes.
 
 - v13.55 passed 2,503 source checks and Chromium/WebKit (49547856274). v13.56 removes six migration aliases while preserving exact repair ordering, compatibility scopes and two XP repair passes. Cached static micronutrient limits per active field definition, single-pass direct-run link validation and latest weight selection, Set-based legacy removal, lazy draft cloning before first mutation, and removed duplicate tab visibility listeners (central tabs already updates all tagged children). Added migration order, nutrient boundaries, direct-link, draft preservation and weight oracle tests. Both integrity hashes resealed and scripts parse; CI pending. No physical-device speed claims or schema changes.
+
+- v13.56 passed 2,665 checks and both browser engines (49549488285). v13.57 reuses computed IndexedDB deltas, skips unchanged synchronous fallback writes while retaining stale-writer checks, avoids unchanged status/timer text updates and progress-summary DOM rebuilds, and stops rest-timer polling when idle, stopped or expired. Rollback snapshots, migration compatibility and revision safeguards retained. Added no-op/quota/stale-writer tests and real-browser rest timer, status mutation and revision/undo checks. Both hashes resealed, syntax checked; full CI pending. UI layout unchanged; physical-device profiling remains unverified.
