@@ -297,6 +297,31 @@ for(const field of ['hydrationFocusSuspended190','focusEligibleBefore190']){
 }
 const clean=r.prepareBackup146(base);check(r.progressionTotals190(clean).hydrationXP===40&&clean.days[d].water===80,'healthy hydration backup retains valid reward');
 }
+// Stage 11: exercise full persistence with fractional hydration, meals and actual workouts.
+{const savedStore=new Map(store);try{
+  store.clear();let h=harness();await h.boot9();const d=h.day();
+  check(await h.nutrition()&&await h.manual('Focus',15)&&await h.repAdd183('Pull-ups',3,d),'mixed journal fixture persists');
+  check(await h.hydrationEdit190(d,61.24),'fractional hydration transaction commits');
+  const baseline=h.get(),raw=store.get('vicefit.v1'),xp=h.progressionTotals190(baseline);
+  check(xp.hydrationXP===30.62&&xp.Focus===45.62&&xp.Strength===1.5&&baseline.workouts.length===2&&h.totals().calories===400,'mixed persisted XP and nutrition exact');
+  failWrite=true;let failed;try{failed=await h.hydrationEdit190(d,80)}finally{failWrite=false}
+  check(!failed&&store.get('vicefit.v1')===raw&&JSON.stringify(h.get())===JSON.stringify(baseline)&&!h.status().locked,'failed manual hydration save rolls back XP, history, and activation');
+  h=harness();await h.boot9();
+  check(h.progressionTotals190(h.get()).hydrationXP===30.62&&h.get().days[d].water===61.24&&h.totals().calories===400,'restart preserves exact water, XP and food');
+  check(await h.hydrationEdit190(d,100)&&h.progressionTotals190(h.get()).hydrationXP===45,'retry commits with shared Focus cap');
+  await h.undoLast9();check(h.progressionTotals190(h.get()).hydrationXP===30.62&&h.get().days[d].water===61.24,'global undo restores fractional hydration');
+  await h.undoLast9();check(h.progressionTotals190(h.get()).hydrationXP===45&&h.get().days[d].water===100,'global redo restores shared cap');
+  const rawBackup=Object.fromEntries(h.records9(baseline)),round=h.prepareBackup146(rawBackup);
+  check(h.delta9(h.records9(baseline),h.records9(round)).length===0,'raw backup round-trips every record exactly');
+  if(globalThis.crypto?.subtle&&typeof btoa==='function'){
+    const encrypted=await h.encryptBackup9(baseline,'hydration-test-passphrase-190'),decoded=await h.decryptBackup9(encrypted,'hydration-test-passphrase-190');
+    check(h.delta9(h.records9(baseline),h.records9(decoded)).length===0,'encrypted mixed backup preserves every hydration and workout record');
+    const tampered={...encrypted,data:(encrypted.data[0]==='A'?'B':'A')+encrypted.data.slice(1)};
+    let refused=false;try{await h.decryptBackup9(tampered,'hydration-test-passphrase-190')}catch{refused=true}
+    check(refused,'tampered hydration encrypted backup rejected');
+    check(await h.restoreBackup147(decoded)&&h.progressionTotals190(h.get()).hydrationXP===30.62&&h.totals().calories===400,'encrypted backup replacement preserves fractional XP and nutrition');
+  }
+}finally{failWrite=false;store.clear();for(const [k,v] of savedStore)store.set(k,v)}}
 // Final release stress: independently model fractional awards over a large mixed journal.
 {let seed=0x9e3779b9;const rand=n=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return Math.floor((seed>>>0)/4294967296*n)},types=['Strength','Cardio','Focus'],names=['Pull-ups','Push-ups','Plank','Squats'],dates=Array.from({length:30},(_,i)=>r.shiftDate(r.day(),-i));let make=i=>{let w={id:'final-stress-'+i,date:dates[rand(30)],notes:'',xp:0},k=rand(3);if(k===0)Object.assign(w,{type:'Strength',activity:names[rand(4)],rep182:[1,3,119,120,121,10000][rand(6)],minutes:0});else if(k===1){let p=Object.fromEntries(types.map(t=>[t,1+rand(80)]));Object.assign(w,{type:types.reduce((a,t)=>p[t]>p[a]?t:a,types[0]),activity:'Mixed',parts123:p,minutes:Object.values(p).reduce((a,b)=>a+b,0)})}else Object.assign(w,{type:types[rand(3)],activity:'Manual',minutes:1+rand(240)});return w};let verify=ws=>{let daily=new Map();for(let w of ws){let cap=daily.get(w.date)||[120,120,120];daily.set(w.date,cap);let demand=w.rep182!==undefined?[w.rep182,0,0]:w.parts123?types.map(t=>2*w.parts123[t]):types.map(t=>t===w.type?2*w.minutes:0);let total=0;for(let i=0;i<3;i++){let got=Math.min(cap[i],demand[i]);cap[i]-=got;total+=got;let actual=w.xpParts123?w.xpParts123[types[i]]:w.type===types[i]?w.xp:0;if(actual!==got/2)return false}if(w.xp!==total/2)return false}return true};let ws=Array.from({length:20000},(_,i)=>make(i));r.recalc123({workouts:ws});check(verify(ws),'20,000 mixed activities match integer half-point oracle');for(let i=0;i<25;i++){ws.splice(rand(ws.length),1);let w=ws[rand(ws.length)];if(w.rep182!==undefined)w.rep182=1+rand(10000);else if(!w.parts123)w.minutes=1+rand(240);ws.push(make(20000+i));r.recalc123({workouts:ws});check(verify(ws),'20,000-record journal edit/delete/reinsert cycle '+i)}let raw=JSON.stringify(ws);r.recalc123({workouts:ws});check(JSON.stringify(ws)===raw,'large mixed journal recalculation idempotent');for(let x of [null,undefined,{},[],{rep182:0},{rep182:1.5},{rep182:'1'},{rep182:Infinity}])check(!r.repOK182(x),'malformed rep shape '+String(x?.rep182));}
 return tests
