@@ -1,4 +1,4 @@
-# Release audit — v13.41
+# Release audit — v13.42
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
@@ -40,3 +40,5 @@ Living acceptance checklist, not a certification. Run `node tests/regression.mjs
 - v13.39: source and browser workflow passed. v13.40 passes the original prescription through the live-editor wrapper, protects recovery sessions and non-actionable recommendations from custom progression overrides, confirms prescribed-mode changes, and clears inherited effort/slot identity on new sets. Added eight source regressions and browser removal/re-addition of a prescribed exercise. CI pending.
 
 - v13.40: GitHub source and Chromium/WebKit browser suite passed. v13.41: cumulative timer for resumed partial workouts, clock rollback protection, transactional draft discard, unified archive/new-plan activation and explicit routine tracking modes. Added seven source checks and browser reload/partial-save/resume/discard coverage. CI pending.
+
+- v13.42: calendar export escapes CR/LF and control characters, uses safe event identifiers, folds UTF-8 lines; activity summary CSV exports one row per session with per-attribute minutes and XP; GPS draft recovery shares live limits and discard confirmation; non-streaming food lookup enforces byte limit. Added targeted regressions. CI pending.
