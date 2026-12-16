@@ -940,6 +940,51 @@ try{
  await pick('workspaceGoalsBack224').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by goal changes');
  await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'goal sample disposed');
+ // Stage 20E3a2b: separate synthetic sample, explicit estimate and approval.
+ await q.evaluate(async()=>{
+  const workspace=await trackingWorkspace218({today:day(),library:exerciseLibrary()});window.workspaceFixture218=workspace;
+  await trackingMountWorkspace218(document.getElementById('workspaceFixturePanel218'),workspace);
+ });
+ await pick('workspaceTitle218').waitFor({state:'visible'});
+ const before225=await q.evaluate(()=>window.workspaceFixture218.root.snapshot());
+ await pick('workspaceGoals224').click();await pick('workspaceGoalsTitle224').waitFor({state:'visible'});
+ const ef225=pick('workspaceMaintenanceForm225');
+ assert.equal(await ef225.locator('[name=water]').inputValue(),'');assert.equal(await ef225.locator('[name=sleep]').inputValue(),'');
+ await ef225.locator('button[type=submit]').click();await waitStatus('workspaceGoalsStatus224',/eligibility/);
+ const enter225=async()=>{await ef225.locator('[name=eligible]').check();await ef225.locator('[name=current]').check();if(await ef225.locator('[name=water]').count()){await ef225.locator('[name=water]').fill('110.123456789');await ef225.locator('[name=sleep]').fill('8')}};
+ await enter225();await ef225.locator('button[type=submit]').click();await waitStatus('workspaceGoalsStatus224',/complete, current adult profile/);
+ assert.equal(await pick('workspaceGoalsReview224').count(),0);
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().revision),before225.revision);
+ await pick('workspaceGoalsBack224').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await pick('workspaceSettings223').click();await pick('workspaceSettingsTitle223').waitFor({state:'visible'});
+ const pf225=pick('workspaceProfileForm223');
+ await pf225.locator('[name=configured]').check();
+ for(const [key,val] of [['name','Synthetic estimate sample'],['initial','170'],['target','165'],['height','70'],['age','30'],['duration','90']])await pf225.locator('[name='+key+']').fill(val);
+ await pf225.locator('[name=sex]').selectOption('male');await pf225.locator('[name=activity]').selectOption('1.55');
+ await pf225.locator('button[type=submit]').click();await pick('workspaceSettingsReview223').waitFor({state:'visible'});await pick('workspaceSettingsConfirm223').click();await waitStatus('workspaceSettingsStatus223',/saved and acknowledged/);
+ await pick('workspaceSettingsBack223').click();await pick('workspaceTitle218').waitFor({state:'visible'});await pick('workspaceGoals224').click();await pick('workspaceGoalsTitle224').waitFor({state:'visible'});
+ await enter225();await ef225.locator('button[type=submit]').click();await waitStatus('workspaceGoalsStatus224',/weight maintenance only/);
+ await pick('workspaceGoalsBack224').click();await pick('workspaceTitle218').waitFor({state:'visible'});await pick('workspaceSettings223').click();await pick('workspaceSettingsTitle223').waitFor({state:'visible'});
+ await pf225.locator('[name=target]').fill('170');await pf225.locator('button[type=submit]').click();await pick('workspaceSettingsReview223').waitFor({state:'visible'});await pick('workspaceSettingsConfirm223').click();await waitStatus('workspaceSettingsStatus223',/saved and acknowledged/);
+ const complete225=await q.evaluate(()=>window.workspaceFixture218.root.snapshot());assert.deepEqual(complete225.state.goals,before225.state.goals);
+ await pick('workspaceSettingsBack223').click();await pick('workspaceTitle218').waitFor({state:'visible'});await pick('workspaceGoals224').click();await pick('workspaceGoalsTitle224').waitFor({state:'visible'});
+ await enter225();await ef225.locator('button[type=submit]').click();await pick('workspaceGoalsReview224').waitFor({state:'visible'});
+ assert.match(await pick('workspaceGoalsReview224').textContent(),/maintenance reference/);
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().revision),complete225.revision);
+ await pick('workspaceGoalsCancel224').click();await waitStatus('workspaceGoalsStatus224',/cancelled/);
+ await enter225();await ef225.locator('button[type=submit]').click();await pick('workspaceGoalsReview224').waitFor({state:'visible'});
+ await pick('workspaceGoalsConfirm224').click();await waitStatus('workspaceGoalsStatus224',/saved and acknowledged/);
+ const confirmed225=await q.evaluate(()=>window.workspaceFixture218.root.snapshot());
+ assert.equal(confirmed225.revision,complete225.revision+1);assert.equal(confirmed225.state.goals.water,110.123456789);assert.deepEqual(confirmed225.state.nutrition,complete225.state.nutrition);
+ assert.deepEqual(confirmed225.state.workouts,before225.state.workouts);assert.equal(await ef225.locator('[name=water]').count(),0);
+ assert.equal(await ef225.locator('[name=eligible]').isChecked(),false);
+ await enter225();await ef225.locator('button[type=submit]').click();await pick('workspaceGoalsReview224').waitFor({state:'visible'});await pick('workspaceGoalsConfirm224').click();await waitStatus('workspaceGoalsStatus224',/no write/);
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().revision),confirmed225.revision);
+ for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'maintenance settings reflow '+width)}
+ await pick('workspaceGoalsBack224').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by maintenance estimate');
+ await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'maintenance sample disposed');
+
 
  assert.deepEqual(errs,[]);
 }finally{await workspaceContext218.close()}
