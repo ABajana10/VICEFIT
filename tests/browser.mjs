@@ -30,6 +30,34 @@ assert.match(await p.locator('#aiRoutineStatus191').textContent(),/Copied/);
 await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('Clipboard unavailable')}}}));
 await p.locator('#copyAIRoutine191').click();await poll(()=>p.evaluate(()=>$('aiRoutineDetails191').open&&$('aiRoutineStatus191').textContent.includes('manually')),'manual copy fallback');
 assert.equal(await p.locator('#aiRoutinePrompt191').evaluate(el=>el.selectionStart===0&&el.selectionEnd===el.value.length),true);
+// Version 2 is staged, but its exact copyable guide uses the same real controls and importer model.
+assert.match(await p.locator('#aiRoutineFormat207').textContent(),/version 1/);
+let chatGPTRequests207=0;const observe207=req=>{if(/(^|\.)chatgpt\.com$/.test(new URL(req.url()).hostname))chatGPTRequests207++};
+p.on('request',observe207);
+await p.evaluate(()=>{bindAIProgram191(2);Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async v=>{window.copied207=v}}})});
+assert.match(await p.locator('#aiRoutineFormat207').textContent(),/Preview only: version 2/);
+assert.equal(await p.locator('#aiRoutinePrompt191').getAttribute('data-routine-version207'),'2');
+const stagedGuide207=await p.evaluate(()=>{
+ const prompt=$('aiRoutinePrompt191').value,guide=aiRoutineGuide207(2),raw=prompt.split('EXAMPLE (structure and values only; not a recommended workout or target for me. Replace all sample values and dates with my reviewed program):\n\n')[1].split('\n\nEXACT VERSION 2 FILE CONTRACT:')[0];
+ const before=JSON.stringify(state),review=trackingRoutinePreview206(state,raw,{today:day(),id:'guide-browser207'},exerciseLibrary()),practice=trackingRoutineDay206(state,review,2,'kg',exerciseLibrary()),next=JSON.parse(trackingRoutineActivate206(state,review,{today:day(),confirmed:true},exerciseLibrary()).next);
+ return {promptMatches:prompt===guide.prompt,version:review.sourceVersion,practice:practice.exercises[0].rows.map(x=>[x.load,x.reps,x.seconds]),registered:next.v9.trackingModes['ammo-can lifts (timed-reps)'],unchanged:JSON.stringify(state)===before};
+});
+assert.deepEqual(stagedGuide207,{promptMatches:true,version:2,practice:[[13.608,12,15],[13.608,null,120]],registered:'timed-reps',unchanged:true});
+await p.locator('#copyAIRoutine191').click();await poll(()=>p.evaluate(()=>window.copied207===$('aiRoutinePrompt191').value&&$('aiRoutineStatus191').textContent.includes('Copied')),'copy exact version 2 guide');
+await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined}));
+await p.locator('#copyAIRoutine191').click();await poll(()=>p.evaluate(()=>$('aiRoutineDetails191').open&&$('aiRoutineStatus191').textContent.includes('manually')),'version 2 clipboard absent fallback');
+assert.equal(await p.locator('#aiRoutinePrompt191').evaluate(el=>el.selectionStart===0&&el.selectionEnd===el.value.length),true);
+for(const width of [320,390,430]){await p.setViewportSize({width,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'expanded version 2 guide mobile layout '+width)}
+// A pending copy from an earlier format may not announce success/failure or select the replacement guide.
+for(const result of ['resolve','reject']){
+ await p.evaluate(()=>{bindAIProgram191(2);window.pendingCopy207=null;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>new Promise((resolve,reject)=>{window.pendingCopy207={resolve,reject}})}})});
+ await p.locator('#copyAIRoutine191').click();await poll(()=>p.evaluate(()=>!!window.pendingCopy207),'pending guide copy');
+ await p.evaluate(result=>{bindAIProgram191(1);$('aiRoutineDetails191').open=false;window.pendingCopy207[result](result==='reject'?Error('Clipboard lost'):undefined)},result);
+ await p.evaluate(()=>Promise.resolve());assert.equal(await p.locator('#aiRoutineStatus191').textContent(),'');assert.equal(await p.locator('#aiRoutineDetails191').evaluate(e=>e.open),false);
+}
+assert.equal(await p.locator('#aiRoutinePrompt191').inputValue(),prompt191);assert.match(await p.locator('#aiRoutineFormat207').textContent(),/version 1/);
+assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191);assert.equal(chatGPTRequests207,0);p.off('request',observe207);
+await p.evaluate(()=>{delete window.copied207;delete window.pendingCopy207});
 await p.evaluate(()=>{if(window.clipboardOriginal191)Object.defineProperty(navigator,'clipboard',window.clipboardOriginal191);else delete navigator.clipboard;delete window.clipboardOriginal191;delete window.copied191});
 for(const width of [320,390,430]){await p.setViewportSize({width,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'expanded AI guide mobile layout '+width)}
 // Duplicate keys must fail in the actual file picker, even if the last value is valid.
