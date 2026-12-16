@@ -1125,6 +1125,38 @@ try{
  for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'meal planning reflow '+width)}
  await pick('mealPlanBack230').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by meal planning');
+ await pick('workspaceFood228').click();await pick('workspaceFoodTitle228').waitFor({state:'visible'});await pick('workspaceFoodLibrary229').click();await pick('sourceTitle229').waitFor({state:'visible'});
+ let catalogRequests231=0;
+ await q.route('https://world.openfoodfacts.org/**',route=>{
+  catalogRequests231++;const u=new URL(route.request().url());
+  assert.equal(route.request().method(),'GET');
+  const product={code:'0123456789012',product_name:'Browser label drink',nutriments:{'energy-kcal_100g':48,proteins_100g:2,carbohydrates_100g:9,fat_100g:0}};
+  if(u.pathname==='/cgi/search.pl')assert.equal(u.searchParams.get('search_terms'),'label drink');
+  else assert.equal(u.pathname,'/api/v2/product/0123456789012.json');
+  return route.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:JSON.stringify(u.pathname==='/cgi/search.pl'?{products:[product,product]}:{product})})
+ });
+ await pick('sourceCatalog231').click();await pick('catalogTitle231').waitFor({state:'visible'});
+ await pick('catalogQuery231').fill('chicken breast');await pick('catalogLocal231').click();await waitStatus('catalogStatus231',/Local results shown/);
+ assert.equal(catalogRequests231,0);assert.match(await pick('catalogResults231').textContent(),/Chicken breast, cooked/);
+ await panel.locator('[data-catalog231]').first().click();const catalogForm231=pick('catalogReviewForm231');await catalogForm231.locator('[name=verified]').check();await catalogForm231.locator('button[type=submit]').click();await confirm229();
+ assert.match(await pick('sourceSelect229').locator('option:checked').textContent(),/Chicken breast/);
+ await pick('sourceCatalog231').click();await pick('catalogTitle231').waitFor({state:'visible'});
+ await pick('catalogQuery231').fill('label drink');await pick('catalogOnline231').click();await waitStatus('catalogStatus231',/Online products found/);assert.equal(await panel.locator('[data-catalog231]').count(),1);
+ await pick('catalogBarcode231').fill('0123456789012');await pick('catalogLookup231').click();await waitStatus('catalogStatus231',/Online products found/);
+ await panel.locator('[data-catalog231]').first().click();await catalogForm231.locator('[name=basis]').selectOption('ml');await catalogForm231.locator('[name=fiber]').fill('0');await catalogForm231.locator('[name=verified]').check();await catalogForm231.locator('button[type=submit]').click();await confirm229();
+ const sourceBrowser231=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.favorites.at(-1));
+ assert.equal(sourceBrowser231.catalog231.basis,'ml');assert.equal(sourceBrowser231.fiber,0);assert.ok(!Object.hasOwn(sourceBrowser231,'grams'));
+ await pick('sourceCatalog231').click();await pick('catalogTitle231').waitFor({state:'visible'});
+ await pick('catalogBarcode231').fill('0123456789012');await pick('catalogLookup231').click();await waitStatus('catalogStatus231',/Local results shown/);
+ assert.equal(catalogRequests231,2);await panel.locator('[data-catalog231]').first().click();await pick('sourceTitle229').waitFor({state:'visible'});await waitStatus('sourceStatus229',/Saved source selected/);
+ assert.equal(await pick('sourceSelect229').inputValue(),JSON.stringify(['favorite',sourceBrowser231.id]));
+ await logForm229.locator('[name=amount]').fill('2');await logForm229.locator('button[type=submit]').click();await confirm229();
+ const sourceActual231=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.days[day()].foods.at(-1));assert.equal(sourceActual231.calories,96);assert.ok(!Object.hasOwn(sourceActual231,'grams'));assert.equal(sourceActual231.source229.items[0].catalog231.key,'0123456789012');
+ await pick('sourceCatalog231').click();await pick('catalogTitle231').waitFor({state:'visible'});
+ for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'catalog reflow '+width)}
+ await pick('catalogBack231').click();await pick('sourceTitle229').waitFor({state:'visible'});await pick('sourceBack229').click();await pick('workspaceFoodTitle228').waitFor({state:'visible'});await pick('workspaceFoodBack228').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by catalog lookups and imports');
+ await q.unroute('https://world.openfoodfacts.org/**');
  await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'body, food and reusable source sample disposed');
 
 
