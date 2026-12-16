@@ -142,7 +142,7 @@ await p.locator('#resultsExercise213').selectOption({label:'Ammo-can lifts (time
 await p.locator('#resultsMetric213').selectOption('timedReps');
 assert.equal(await p.locator('[data-results-date213] strong').textContent(),'0');
 await p.locator('#resultsMetric213').selectOption('timedSeconds');assert.equal(await p.locator('[data-results-date213] strong').textContent(),'15');
-await p.locator('[data-results-tab213="records"]').click();assert.match(await p.locator('.tracking-results213').textContent(),/No qualifying records/);
+await p.locator('[data-results-tab213="records"]').click();assert.match(await p.locator('.tracking-results213').textContent(),/No qualifying records/);await p.locator('#resultsPRExercise213').selectOption({label:'Ammo-can lifts (timed-reps) — Timed repetitions'});
 await p.locator('[data-results-tab213="rewards"]').click();assert.equal(await p.locator('[data-reward-total213="Total XP"]').textContent(),'20');
 await p.locator('[data-results-tab213="military"]').click();assert.match(await p.locator('[data-cft-attempt213]').textContent(),/No official points or test count/);assert.equal(await p.locator('[data-cft-best213]').textContent(),'None');
 await p.locator('#resultsUnit213').selectOption('kg');await p.locator('[data-results-tab213="history"]').click();
@@ -151,7 +151,12 @@ for(const width of [320,390,430]){await p.setViewportSize({width,height:844});fo
 await p.setViewportSize({width:390,height:844});await p.locator('[data-results-tab213="export"]').click();const [csv213]=await Promise.all([p.waitForEvent('download'),p.locator('#resultsCSV213').click()]);
 assert.equal(csv213.suggestedFilename(),'VICEFIT-practice-workouts.csv');const csvText213=await readFile(await csv213.path(),'utf8');assert.match(csvText213,/"weight_lb","reps","type","RPE","tracking_mode","assistance_lb","seconds"/);assert.match(csvText213,/,"30","0","normal","8","timed-reps","","15",/);
 await p.locator('[data-results-tab213="history"]').click();await p.locator('[data-results-delete213]').click();await poll(async()=>/Practice record deleted/.test(await p.locator('#resultsStatus213').textContent()),'practice deletion acknowledged');
-assert.equal(await p.locator('[data-history-workout213]').count(),0);await p.locator('[data-results-tab213="rewards"]').click();assert.equal(await p.locator('[data-reward-total213="Total XP"]').textContent(),'0');
+assert.equal(await p.locator('[data-history-workout213]').count(),0);
+assert.match(await p.locator('.tracking-results213').textContent(),/No saved workouts/);
+assert.equal(await p.locator('#resultsUnit213').inputValue(),'kg');
+await p.locator('[data-results-tab213="analytics"]').click();assert.equal(await p.locator('#resultsExercise213').inputValue(),'');assert.equal(await p.locator('#resultsExercise213 option').count(),1);
+await p.locator('[data-results-tab213="records"]').click();assert.equal(await p.locator('#resultsPRExercise213').inputValue(),'');assert.match(await p.locator('.tracking-results213').textContent(),/No qualifying records/);
+await p.locator('[data-results-tab213="rewards"]').click();assert.equal(await p.locator('[data-reward-total213="Total XP"]').textContent(),'0');
 assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191,'sample history, records, export and delete never change real primary data');
 await p.locator('#resultsBack213').click();await p.locator('#sessionTitle212').waitFor({state:'visible'});
 
