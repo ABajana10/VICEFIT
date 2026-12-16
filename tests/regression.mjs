@@ -1849,6 +1849,18 @@ let r=harness();await r.boot9();
  clock++;const c=await start(today);enter(c,15);await c.saveWorkout({confirmed:true,id:'second215'});const saved=c.snapshot(),notices=c.takeNotices(),receipts=saved.state.v9.trackingReceipts208;
  ck(notices.some(n=>n.kind==='personal-record')&&notices.some(n=>n.kind==='level'),'baseline delivery for later restore');
  ck(receipts.some(id=>id.includes('pr-evidence215')),'new PR receipt includes historical delivered performance');
+ // Reuse a known nonempty delivered PR/level ledger for the independent
+ // account root, including a campaign replacement between backup and restore.
+ const rc220=await r.trackingRootController216(r.trackingSessionMemory212(saved.state,today,lib),{today,library:lib});
+ await rc220.activateRoutine(await rc220.reviewRoutine(JSON.stringify(r.aiRoutineExample207(today)),{id:'receipt-account220',start:today}),true);
+ ck(rc220.snapshot().state.plan.id==='receipt-account220','account recovery fixture switched campaign');
+ const recovery220=await rc220.reviewRecovery('restore',older);
+ ck(recovery220.preservedReceipts>0&&recovery220.after.activePlanId===initial.plan.id,'account restore reviews older plan and newer receipts');
+ const restore220=await rc220.confirmRecovery(recovery220,{confirmed:true,priorExported:true});
+ ck(receipts.every(id=>restore220.state.v9.trackingReceipts208.includes(id)),'account cross-plan restore does not revoke delivered PR/level receipts');
+ const undo220=await rc220.confirmRecovery(await rc220.reviewRecovery('undo'),{confirmed:true,priorExported:true});
+ ck(undo220.state.plan.id==='receipt-account220'&&receipts.every(id=>undo220.state.v9.trackingReceipts208.includes(id)),'account cross-plan undo retains delivered receipts');
+
  ck((await c.recoveryStatus()).undo,'memory adapter has exact inverse');
  const pass='sample-backup-key-215',encrypted=await c.backup(pass),decoded=await r.trackingBackupDecode209(encrypted,{today,library:lib,password:pass});
  eq(decoded.state,saved.state,'encrypted export decoded exactly');await bad(()=>c.backup('too-short'),'short encryption password rejected');
@@ -2076,6 +2088,79 @@ let r=harness();await r.boot9();
  await a219.militaryTest({action:'delete',id:req.id,expectedRevision:1,confirmed:true});
  ck219(r.trackingMilitaryLedger204(a219.snapshot().state).records.length===0,'independent test deletion acknowledged');
  await bad(()=>r.trackingArchiveSwap219({...saved,sessionDrafts:{bad:{}}},'root-campaign216',today,lib),'legacy draft blocks archive exchange');
+
+ // Account recovery is independent of a session and can replace the entire
+ // active/archive/draft collection; only receipts and concurrency tokens are monotonic.
+ const ck220=(v,l)=>check(v,'stage 20E2b2b1 account recovery '+l),eq220=(a,b,l)=>ck220(JSON.stringify(a)===JSON.stringify(b),l);
+ const recAdapter=r.trackingSessionMemory212(saved,today,lib),rec=await r.trackingRootController216(recAdapter,opts),staleRec=await r.trackingRootController216(recAdapter,opts);
+ const initialRec=rec.snapshot(),oldBackup=await rec.backup(),decodedOld=await r.trackingBackupDecode209(oldBackup,{today,library:lib});
+ eq220(decodedOld.state,initialRec.state,'verified export retains all saved fields and archive drafts');
+ ck220(!(await rec.recoveryStatus()).undo,'unmodified seed has no undo');
+ await bad(()=>rec.reviewRecovery('undo'),'missing undo rejected');
+ const newBackup=await r.trackingBackup209(r.trackingPack208(two,today,lib),{today,library:lib});
+ const staleRestore=await staleRec.reviewRecovery('restore',newBackup);
+ const restore=await rec.reviewRecovery('restore',newBackup);
+ ck220(restore.changed&&restore.before.activePlanId===saved.plan.id&&restore.after.activePlanId==='extra219','cross-campaign review identifies exact plan IDs');
+ ck220(restore.before.workouts===1&&restore.after.workouts===2&&restore.after.drafts===1,'account preview includes workouts and stored drafts');
+ eq220(rec.snapshot(),initialRec,'review is read only');
+ eq220((await r.trackingBackupDecode209(restore.priorBackup,{today,library:lib})).state,initialRec.state,'review includes verified prior account');
+ await bad(()=>rec.confirmRecovery({...restore},{confirmed:true,priorExported:true}),'forged account recovery rejected');
+ await bad(()=>rec.confirmRecovery(restore,{confirmed:true}),'prior download attestation required');
+ await bad(()=>rec.confirmRecovery(restore,{priorExported:true}),'explicit confirmation required');
+ const recovered=await rec.confirmRecovery(restore,{confirmed:true,priorExported:true});
+ ck220(recovered.revision===initialRec.revision+1&&!recovered.busy&&!recovered.sessionOpen,'account restore acknowledged once without session');
+ eq220(recovered.state.plan,two.plan,'cross-plan restore exact active prescription');
+ eq220(recovered.state.v9.archives,two.v9.archives,'all archived prescriptions restored');
+ eq220(recovered.state.workouts,two.workouts,'same-day actual records restored independently');
+ eq220(recovered.state.v9.trackingJournal199.drafts,two.v9.trackingJournal199.drafts,'stored draft bytes restored');
+ ck220(r.trackingReward205(recovered.state,{today}).totals.overall===30,'restored XP recomputed');
+ await bad(()=>rec.confirmRecovery(restore,{confirmed:true,priorExported:true}),'cannot replay account recovery');
+ await bad(()=>staleRec.confirmRecovery(staleRestore,{confirmed:true,priorExported:true}),'competing root stale recovery rejected');
+ ck220(staleRec.snapshot().blocked,'stale root fenced');
+ ck220((await rec.recoveryStatus()).undo,'account undo available');
+ const encrypted=await rec.backup('account-backup-password-220');
+ const encryptedDecoded=await r.trackingBackupDecode209(encrypted,{today,library:lib,password:'account-backup-password-220'});
+ eq220(encryptedDecoded.state,recovered.state,'encrypted verified account backup exact');
+ await bad(()=>rec.reviewRecovery('restore',encrypted,'incorrect'),'wrong encryption password rejected');
+ await bad(()=>rec.reviewRecovery('restore','{"format":"bad"}'),'malformed account backup rejected');
+ await bad(()=>rec.reviewRecovery('restore',JSON.stringify(base)),'legacy backup cannot activate a new primary through root');
+ const noOp=await rec.reviewRecovery('restore',encrypted,'account-backup-password-220');
+ ck220(noOp.encrypted&&!noOp.changed,'matching encrypted account backup no-op');
+ const noChange=await rec.confirmRecovery(noOp,{confirmed:true,priorExported:true});
+ eq220(noChange,recovered,'no-op cannot increment revision');
+ const activeSession=await rec.openSession(today);
+ await bad(()=>rec.backup(),'account backup blocked while session is leased');
+ await bad(()=>rec.reviewRecovery('undo'),'account recovery blocked while session is leased');
+ await rec.closeSession(activeSession);
+ const undo=await rec.reviewRecovery('undo'),undone=await rec.confirmRecovery(undo,{confirmed:true,priorExported:true});
+ eq220(undone.state.plan,saved.plan,'undo restores prior active plan');
+ eq220(undone.state.workouts,saved.workouts,'undo restores prior actual history');
+ eq220(undone.state.v9.trackingJournal199.drafts,saved.v9.trackingJournal199.drafts,'undo retains prior archived draft');
+ ck220(undone.revision>recovered.revision&&undone.state.v9.trackingJournal199.revision>recovered.state.v9.trackingJournal199.revision,'undo never revives old revision');
+ const redo=await rec.reviewRecovery('undo'),redone=await rec.confirmRecovery(redo,{confirmed:true,priorExported:true});
+ eq220(redone.state.workouts,two.workouts,'redo restores both actual records');
+ eq220(redone.state.plan,two.plan,'redo restores extra campaign');
+ ck220(redone.revision===undone.revision+1,'redo acknowledges distinct revision');
+ const oldReview=await rec.reviewRecovery('restore',oldBackup),oldRestored=await rec.confirmRecovery(oldReview,{confirmed:true,priorExported:true});
+ eq220(oldRestored.state.plan,saved.plan,'older backup replacement crosses campaign boundary');
+ eq220(oldRestored.state.days,saved.days,'older backup retains diary measurements');
+ ck220((redone.state.v9.trackingReceipts208??[]).every(id=>(oldRestored.state.v9.trackingReceipts208??[]).includes(id)),'old restore retains delivered notification evidence');
+ ck220((await rec.reviewRecovery('restore',oldBackup)).changed===false,'repeat old restore idempotent');
+ eq220((await recAdapter.read()).state,oldRestored.state,'root publishes exact acknowledged storage');
+ const legacySeed=structuredClone(oldDiary);
+ legacySeed.sessionDrafts[oldPlan.id+'|'+today]={names:['Bench Press'],rows:[[{weight:30,reps:7,done:true}]],minutes:'15',notes:'Legacy actual draft'};
+ const legacyRoot=await r.trackingRootController216(r.trackingSessionMemory212(legacySeed,today,lib),opts);
+ const legacyBackup=await legacyRoot.backup(),legacyDecoded=await r.trackingBackupDecode209(legacyBackup,{today,library:lib});
+ eq220(legacyDecoded.state.sessionDrafts,legacySeed.sessionDrafts,'legacy draft bytes exported without guessing duration');
+ const byId220=a=>structuredClone(a).sort((x,y)=>x.id.localeCompare(y.id));
+ eq220(byId220(legacyDecoded.state.workouts),byId220(legacySeed.workouts),'legacy workout evidence exported without conversion');
+ await bad(()=>legacyRoot.reviewRoutine(raw,{id:'blocked-legacy220',start:today}),'legacy protection remains until dedicated resolution');
+ const legacyReview=await rec.reviewRecovery('restore',legacyBackup);
+ const legacyRestored=await rec.confirmRecovery(legacyReview,{confirmed:true,priorExported:true});
+ eq220(legacyRestored.state.sessionDrafts,legacySeed.sessionDrafts,'legacy draft remains exact after cross-plan restoration');
+ eq220(byId220(legacyRestored.state.workouts),byId220(legacySeed.workouts),'legacy workout remains exact after cross-plan restoration');
+ await bad(()=>rec.openSession(today),'restored legacy slot remains protected');
+
 
 
 }

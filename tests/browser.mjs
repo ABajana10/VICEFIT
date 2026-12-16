@@ -765,6 +765,12 @@ try{
  await pick('workspaceArchiveConfirm219').click();await waitStatus('workspaceStatus218',/Original archived program resumed/);
  assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.plan.id),firstId);
  assert.match(await pick('workspaceDayStatus218').textContent(),/Completed workout/);
+ // Stage 20E2b2b1: standalone account backup before switching to another campaign.
+ await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});
+ await panel.locator('[data-results-tab213="recovery"]').click();
+ const [accountBackup220]=await Promise.all([q.waitForEvent('download'),pick('recoveryPlain215').click()]);
+ const accountBytes220=await readFile(await accountBackup220.path());
+ await pick('resultsBack213').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  await pick('workspaceAdditional219').click();await pick('workspaceReviewSummary218').waitFor({state:'visible'});
  assert.match(await panel.textContent(),/separate same-day campaign/);
  await pick('workspaceActivate218').click();await waitStatus('workspaceStatus218',/activated and acknowledged/);
@@ -790,6 +796,25 @@ try{
  await panel.locator('[data-results-tab213="military"]').click();await panel.locator('[data-military-delete214]').click();await waitStatus('resultsStatus213',/Sample CFT deleted/);
  assert.equal(await panel.locator('[data-military-record214]').count(),0);
  assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().sessionOpen),false);
+ await panel.locator('[data-results-tab213="recovery"]').click();
+ const select220=async bytes=>pick('recoveryFile215').setInputFiles({name:'isolated-account.json',mimeType:'application/json',buffer:bytes});
+ const unissued220=await q.evaluate(()=>window.workspaceFixture218.root.backup());
+ await select220(Buffer.from(unissued220));await pick('recoveryReview215').click();await waitStatus('recoveryStatus215',/created by this isolated account/);
+ await select220(accountBytes220);await pick('recoveryReview215').click();await pick('recoveryPrior215').waitFor({state:'visible'});
+ assert.match(await panel.textContent(),new RegExp(firstId));assert.match(await panel.textContent(),new RegExp(extraId));
+ assert.equal(await pick('recoveryConfirm215').isDisabled(),true);assert.equal(await pick('recoveryKeep215').isDisabled(),true);
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.workouts.length),0);
+ const confirm220=async()=>{
+  const [prior]=await Promise.all([q.waitForEvent('download'),pick('recoveryPrior215').click()]);assert.equal(prior.suggestedFilename(),'VICEFIT-practice-before-recovery-v2.json');
+  await pick('recoveryKeep215').check();await pick('recoveryConfirm215').click();await waitStatus('resultsStatus213',/Sample recovery applied/);
+ };
+ await confirm220();
+ assert.ok(await q.evaluate(({firstId,ids})=>{const {state:s,sessionOpen}=window.workspaceFixture218.root.snapshot();return !sessionOpen&&s.plan.id===firstId&&s.workouts.length===1&&s.workouts[0].id===ids[1]&&trackingMilitaryLedger204(s).records.length===1},{firstId,ids:recordIds.ids}));
+ await panel.locator('[data-results-tab213="rewards"]').click();assert.equal(await panel.locator('[data-reward-total213="Total XP"]').textContent(),'20');
+ await panel.locator('[data-results-tab213="recovery"]').click();await pick('recoveryUndo215').click();await pick('recoveryPrior215').waitFor({state:'visible'});await confirm220();
+ assert.ok(await q.evaluate(id=>{const {state:s,sessionOpen}=window.workspaceFixture218.root.snapshot();return !sessionOpen&&s.plan.id===id&&s.workouts.length===0&&trackingMilitaryLedger204(s).records.length===0},extraId));
+ await pick('recoveryUndo215').click();await pick('recoveryPrior215').waitFor({state:'visible'});await confirm220();
+ assert.ok(await q.evaluate(id=>{const {state:s,sessionOpen}=window.workspaceFixture218.root.snapshot();return !sessionOpen&&s.plan.id===id&&s.workouts.length===1},firstId));
  await pick('resultsBack213').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by isolated durable UI');
  await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'isolated database disposed');
