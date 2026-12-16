@@ -703,6 +703,71 @@ try{
  assert.deepEqual(errs,[]);
 }finally{await accountContext217.close()}
 
+// Stage 20E2b1: complete UI transaction route in an isolated durable workspace.
+// Mount the same renderer in a dedicated browser fixture, never the primary app.
+const workspaceContext218=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
+try{
+ const q=await workspaceContext218.newPage(),errs=[];q.on('pageerror',e=>errs.push(e.message));q.on('dialog',d=>d.accept());await q.goto(url);await settle(q);
+ if(await q.locator('#tourSkip122').isVisible()){await q.locator('#tourSkip122').click();await settle(q)}
+ const primary=await q.evaluate(async()=>{
+  const before=await read9(db9),today=day(),workspace=await trackingWorkspace218({today,library:exerciseLibrary()});window.workspaceFixture218=workspace;
+  const el=document.createElement('div');el.id='workspaceFixturePanel218';document.querySelector('main').prepend(el);
+  document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));
+  await trackingMountWorkspace218(el,workspace,{raw:JSON.stringify(aiRoutineExample207(today))});
+  return {map:JSON.stringify([...before.map]),revision:before.revision,start:shiftDate(today,-2),today}
+ });
+ const panel=q.locator('#workspaceFixturePanel218'),pick=id=>panel.locator('#'+id),waitStatus=(id,re)=>poll(async()=>re.test(await pick(id).textContent()),id+' '+re);
+ await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.match(await panel.textContent(),/Separate sample database only/);
+ await pick('workspaceStart218').fill(primary.start);await pick('workspaceReview218').click();await pick('workspaceReviewSummary218').waitFor({state:'visible'});
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.plan),null);
+ await pick('workspaceCancel218').click();await waitStatus('workspaceStatus218',/Review cancelled/);
+ await pick('workspaceReview218').click();await pick('workspaceReviewSummary218').waitFor({state:'visible'});
+ await pick('workspaceActivate218').click();await waitStatus('workspaceStatus218',/activated and acknowledged/);
+ assert.match(await pick('workspaceDayStatus218').textContent(),/Not logged/);
+ const firstId=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.plan.id);
+ for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'workspace planner reflow '+width)}
+ await pick('workspaceDay218').selectOption('1');await waitStatus('workspaceDayStatus218',/Recovery day/);assert.equal(await pick('workspaceSession218').count(),0);
+ await pick('workspaceDay218').selectOption('2');await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
+ assert.match(await pick('sessionTitle212').textContent(),/Isolated account workout/);
+ const set=(i,j)=>panel.locator('[data-session-set212="'+i+','+j+'"]');
+ await set(0,0).locator('input[name=weight]').fill('30');await set(0,0).locator('input[name=reps]').fill('0');await set(0,0).locator('input[name=seconds]').fill('15');await set(0,0).locator('input[name=done]').check();await set(0,0).locator('button[type=submit]').click();
+ await pick('sessionMeta212').locator('input[name=minutes]').fill('20');await pick('sessionMeta212').locator('textarea').fill('Durable sample');await pick('sessionMeta212').locator('button[type=submit]').click();
+ await pick('sessionSaveDraft212').click();await waitStatus('sessionStatus212',/Practice draft saved/);
+ await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.match(await pick('workspaceDayStatus218').textContent(),/Saved draft/);
+ await pick('workspaceReview218').click();await waitStatus('workspaceStatus218',/Resolve stored workout drafts/);
+ await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
+ assert.equal(await pick('session212-0-0-reps').inputValue(),'0');assert.equal(await pick('session212-0-0-seconds').inputValue(),'15');
+ await pick('sessionSaveWorkout212').click();await waitStatus('sessionStatus212',/Partial practice workout saved/);
+ await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.match(await pick('workspaceDayStatus218').textContent(),/Partial workout/);assert.match(await panel.textContent(),/20 sample XP/);
+ await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
+ await set(0,1).locator('input[name=weight]').fill('30');await set(0,1).locator('input[name=reps]').fill('115');await set(0,1).locator('input[name=seconds]').fill('120');await set(0,1).locator('input[name=done]').check();await set(0,1).locator('button[type=submit]').click();
+ await pick('sessionSaveWorkout212').click();await waitStatus('sessionStatus212',/Complete practice workout saved/);
+ await pick('sessionResults213').click();await pick('resultsTitle213').waitFor({state:'visible'});
+ assert.match(await panel.locator('[data-history-workout213]').textContent(),/complete/);assert.match(await panel.locator('[data-history-workout213]').textContent(),/0 reps · 15 sec/);
+ await panel.locator('[data-results-tab213="military"]').click();await pick('militaryAdd214').click();
+ const f=pick('militaryForm214'),field=n=>f.locator('[name="'+n+'"]');await field('age').fill('21');await field('sex').selectOption('male');await field('mtc').fill('158');await field('ammo').fill('115');await field('manuf').fill('124');await field('confirmFull').check();
+ await f.locator('button[type=submit]').click();await waitStatus('resultsStatus213',/Sample CFT saved/);
+ assert.equal(await panel.locator('[data-military-record214]').count(),1);
+ await pick('resultsBack213').click();await pick('sessionTitle212').waitFor({state:'visible'});
+ await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.match(await pick('workspaceDayStatus218').textContent(),/Completed workout/);
+ await pick('workspaceStart218').fill(primary.today);await pick('workspaceReview218').click();await pick('workspaceReviewSummary218').waitFor({state:'visible'});await pick('workspaceActivate218').click();await waitStatus('workspaceStatus218',/activated and acknowledged/);
+ assert.ok(await q.evaluate(id=>{const s=window.workspaceFixture218.root.snapshot().state;return s.plan.id!==id&&s.v9.archives[id]&&s.workouts.length===1&&s.workouts[0].planId===id&&trackingMilitaryLedger204(s).records.length===1},firstId));
+ await pick('workspacePlan218').selectOption(firstId);await poll(async()=>/Completed workout/.test(await pick('workspaceDayStatus218').textContent()),'archived completed record shown');assert.equal(await pick('workspaceSession218').count(),0);
+ await pick('workspacePlan218').selectOption(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.plan.id));await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
+ await pick('sessionResults213').click();await pick('resultsTitle213').waitFor({state:'visible'});await panel.locator('[data-results-delete213]').click();await waitStatus('resultsStatus213',/Practice record deleted/);
+ assert.equal(await panel.locator('[data-history-workout213]').count(),0);
+ await panel.locator('[data-results-tab213="rewards"]').click();assert.equal(await panel.locator('[data-reward-total213="Total XP"]').textContent(),'0');
+ await pick('resultsBack213').click();await pick('sessionTitle212').waitFor({state:'visible'});await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by isolated durable UI');
+ await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'isolated database disposed');
+ assert.ok(await q.evaluate(async()=>{try{await window.workspaceFixture218.root.readVerified();return false}catch{return true}}),'disposed database cannot write/read through root');
+ assert.deepEqual(errs,[]);
+}finally{await workspaceContext218.close()}
+
 // A previously migrated app with inaccessible IndexedDB must not boot stale localStorage.
 const unavailable211=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',bypassCSP:true});
 try{
