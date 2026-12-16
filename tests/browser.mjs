@@ -105,6 +105,35 @@ assert.deepEqual(exported210.plan.templates.find(t=>t.id==='practice').exercises
 assert.equal(exported210.plan.dayNotes[1],'Recovery & <img src=x onerror=alert(1)>');
 assert.ok(await p.evaluate(input=>trackingRoutineValidate206(state,input,exerciseLibrary()).version===2,exported210));
 assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191,'v2 editing/export does not change active state');
+// Stage 20C: the live planner opens the same mode-aware renderer in an isolated practice diary.
+await p.locator('#reviewPractice212').click();await p.locator('#sessionTitle212').waitFor({state:'visible'});
+assert.match(await p.locator('.tracking-session212 [role=note]').first().textContent(),/Practice only/);
+assert.equal(await p.locator('#session212-0-0-weight').inputValue(),'');assert.equal(await p.locator('#session212-0-0-reps').inputValue(),'');assert.equal(await p.locator('#session212-0-0-seconds').inputValue(),'');
+assert.equal(await p.locator('#session212-0-0-reps').getAttribute('min'),'0');
+await p.locator('#sessionRestSeconds212').fill('7');await p.locator('#sessionRestStart212').click();assert.notEqual(await p.locator('#sessionRestTime212').textContent(),'Not running');await p.locator('#sessionRestStop212').click();assert.equal(await p.locator('#sessionRestTime212').textContent(),'Not running');
+const custom212=p.locator('[data-session-set212="2,0"]');await custom212.locator('details summary').click();await custom212.locator('input[name="target-seconds"]').fill('25');await custom212.locator('[data-session-target212]').click();assert.equal(await p.locator('#session212-2-0-seconds').inputValue(),'');assert.ok(await p.evaluate(()=>trackingSessionUI212.controller.snapshot().session.model.exercises[2].targets[0].seconds===25));
+
+assert.equal(await p.locator('#session212-1-0-seconds').isVisible(),true);assert.equal(await p.locator('#session212-1-0-reps,#session212-1-0-weight').count(),0);
+const set212=p.locator('[data-session-set212="0,0"]');
+await set212.locator('input[name=done]').check();await set212.locator('button[type=submit]').click();assert.match(await p.locator('#sessionStatus212').textContent(),/Complete all actual measurements/);
+await set212.locator('input[name=done]').uncheck();await set212.locator('input[name=weight]').fill('30');await set212.locator('input[name=reps]').fill('0');
+await p.locator('#sessionSaveDraft212').click();assert.match(await p.locator('#sessionStatus212').textContent(),/Apply the edited set/);
+await set212.locator('button[type=submit]').click();await p.locator('[data-session-timer212="0,0"]').click();await p.locator('#sessionStopInterval212').waitFor({state:'visible'});await p.waitForTimeout(1150);await p.locator('#sessionStopInterval212').click();await p.locator('#sessionApplyInterval212').click();
+assert.ok(Number(await p.locator('#session212-0-0-seconds').inputValue())>=1);assert.equal(await set212.locator('input[name=done]').isChecked(),false);assert.equal(await p.locator('#session212-0-0-reps').inputValue(),'0');
+await p.locator('#session212-0-0-seconds').fill('15');await set212.locator('select[name=rpe]').selectOption('8');await set212.locator('input[name=done]').check();await set212.locator('button[type=submit]').click();assert.match(await p.locator('#sessionCoverage212').textContent(),/1 \/ /);
+await p.locator('#sessionUnit212').selectOption('kg');assert.equal(await p.locator('#session212-0-0-weight').inputValue(),'13.608');await p.locator('#sessionUnit212').selectOption('lb');assert.equal(await p.locator('#session212-0-0-weight').inputValue(),'30');
+await p.locator('#sessionMeta212 input[name=minutes]').fill('20');await p.locator('#sessionMeta212 textarea').fill('Practice only & <img src=x onerror=alert(1)>');await p.locator('#sessionMeta212 button[type=submit]').click();
+assert.equal(await p.locator('.tracking-session212 img').count(),0);
+await p.locator('#sessionSaveDraft212').click();await poll(async()=>/Practice draft saved/.test(await p.locator('#sessionStatus212').textContent()),'practice draft acknowledged');
+await p.locator('#sessionReopen212').click();await poll(async()=>/Saved practice reopened/.test(await p.locator('#sessionStatus212').textContent()),'practice reopen acknowledged');
+assert.equal(await p.locator('#session212-0-0-seconds').inputValue(),'15');assert.equal(await p.locator('#session212-0-0-reps').inputValue(),'0');assert.equal(await set212.locator('input[name=done]').isChecked(),true);
+await p.locator('#sessionSaveWorkout212').click();await poll(async()=>/Partial practice workout saved/.test(await p.locator('#sessionStatus212').textContent()),'practice partial commit');
+assert.deepEqual(await p.evaluate(()=>{const x=trackingSessionUI212.controller.snapshot().state.workouts[0];return [x.status124,x.minutes,x.exercises[0].weight,x.exercises[0].reps,x.exercises[0].seconds,x.xp]}),['partial',20,30,0,15,20]);
+assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191,'practice cannot change actual diary');
+for(const width of [320,390,430]){await p.setViewportSize({width,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'practice session mobile layout '+width);assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.tracking-session212 button')].filter(b=>b.getBoundingClientRect().height>0).every(b=>b.getBoundingClientRect().height>=44)),'practice touch targets '+width)}
+await p.setViewportSize({width:390,height:844});await p.locator('#sessionBack212').click();await p.locator('#reviewTitle210').waitFor({state:'visible'});
+assert.equal(await p.evaluate(()=>trackingSessionUI212),null);assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191);
+
 await p.locator('#reviewClose210').click();await p.locator('#newTracking210').waitFor({state:'visible'});
 await p.locator('#newTracking210').click();await p.locator('#reviewTitle210').waitFor({state:'visible'});
 await p.locator('#reviewMeta210 input[name=name]').fill('Manual repeating draft');
@@ -407,6 +436,31 @@ const backup209=await p.evaluate(async()=>{
  }finally{a.close();b.close();indexedDB.deleteDatabase(name)}
 });
 for(const [test,passed] of Object.entries(backup209))assert.equal(passed,true,'Stage 19 IndexedDB '+test);
+// Stage 20C uses the identical controller against real version-2 IndexedDB transactions.
+const storage212=await p.evaluate(async()=>{
+ const name='vicefit-stage20c-'+Date.now(),today=day(),lib=exerciseLibrary(),open=()=>new Promise((resolve,reject)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{r.result.createObjectStore('records');r.result.createObjectStore('control')};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+ const a=await open(),b=await open(),out={},fail=async f=>{try{await f();return false}catch{return true}};let n=0,time=Date.now();
+ try{
+  const base=prepareBackup146(defaults()),map=records9(base);await commit9(a,delta9(new Map(),map),0,null);
+  let seed=await trackingStorageRead208(a,today,lib);seed=await trackingStorageWrite208(a,seed.ticket,null,{today,library:lib,confirmed:true,migrate:true});
+  const review=trackingReviewOpen210(base,JSON.stringify(aiRoutineExample207(today)),{today,id:'controller-stage212',start:today},lib),practice=trackingPracticeState212(base,review,2,today,lib);
+  await trackingStorageWrite208(a,seed.ticket,JSON.stringify(practice),{today,library:lib,confirmed:true});
+  const opts={date:today,today,library:lib,now:()=>time,newToken:()=>('durable-session212-'+(++n))};
+  const first=await trackingSessionController212(trackingSessionDurable212(a,today,lib),{...opts,token:'durable-a212'}),stale=await trackingSessionController212(trackingSessionDurable212(b,today,lib),{...opts,token:'durable-b212'});
+  first.change({action:'set',i:0,j:0,changes:{weight:'30',reps:'0',seconds:'15',rpe:'8'},unit:'lb',done:true});first.change({action:'meta',values:{minutes:20,notes:'Durable partial'}});
+  await first.saveDraft();stale.change({action:'meta',values:{notes:'Stale'}});out.stale=await fail(()=>stale.saveDraft())&&stale.snapshot().blocked;
+  await stale.reopen(true);out.resume=stale.snapshot().session.model.exercises[0].rows[0].reps===0&&stale.snapshot().session.meta.notes==='Durable partial';
+  const diskBefore=await read9(a);out.rejectPartial=await fail(()=>stale.saveWorkout({id:'durable-record212',confirmed:true}));out.unchanged=(await read9(a)).revision===diskBefore.revision;
+  time++;await stale.saveWorkout({id:'durable-record212',confirmed:true,allowPartial:true});
+  const reopened=await trackingSessionController212(trackingSessionDurable212(a,today,lib),{...opts,token:'durable-reload212'});out.partial=reopened.snapshot().session.source==='partial'&&reopened.snapshot().state.workouts[0].exercises[0].reps===0&&reopened.snapshot().state.workouts[0].xp===20;
+  reopened.change({action:'set',i:0,j:1,changes:{weight:'30',reps:'12',seconds:'120'},unit:'lb',done:true});time++;await reopened.saveWorkout({id:'durable-record212',confirmed:true});
+  const final=await trackingStorageRead208(b,today,lib),raw=await read9(b);out.complete=final.ok&&final.state.workouts.length===1&&final.state.workouts[0].status124==='complete'&&final.state.workouts[0].recordRevision199===2&&final.state.workouts[0].xp===20&&Object.keys(final.state.v9.trackingJournal199.drafts).length===0;
+  out.undo=!!raw.undo208&&raw.undo===null;
+  return out
+ }finally{a.close();b.close();indexedDB.deleteDatabase(name)}
+});
+for(const [key,passed] of Object.entries(storage212))assert.equal(passed,true,'Stage 20C durable controller '+key);
+
 // Stage 20B: exercise the real primary database and startup in an isolated browser context.
 const isolated211=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
 try{
