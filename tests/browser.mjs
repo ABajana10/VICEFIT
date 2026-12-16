@@ -1178,6 +1178,26 @@ try{
  await pick('nutritionExtraBack232').click();await pick('workspaceFoodTitle228').waitFor({state:'visible'});await pick('workspaceFoodBack228').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by nutrition detail imports and photos');
 
+ await pick('workspaceActivity233').click();await pick('activityTitle233').waitFor({state:'visible'});
+ const confirm233=async()=>{await pick('activityReview233').waitFor({state:'visible'});await pick('activityConfirm233').click();await waitStatus('activityStatus233',/saved and acknowledged/)};
+ const form233=pick('activityForm233'),check233=pick('activityCheckin233'),mission233=pick('activityMission233');
+ const beforeActivity233=await q.evaluate(()=>trackingReward205(window.workspaceFixture218.root.snapshot().state,{today:day()}).days.find(x=>x.date===day())?.Strength??0);
+ await form233.locator('[name=activity]').selectOption('Pull-ups');await form233.locator('[name=count]').fill('11');await form233.locator('button[type=submit]').click();await confirm233();
+ const repBrowser233=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.workouts.at(-1));assert.equal(repBrowser233.rep182,11);assert.equal(repBrowser233.xp,Math.min(5.5,60-beforeActivity233));
+ await panel.locator('[data-activity-edit233="'+repBrowser233.id+'"]').click();await waitStatus('activityStatus233',/Activity selected/);await form233.locator('[name=count]').fill('13');await form233.locator('button[type=submit]').click();await confirm233();
+ assert.equal(await q.evaluate(id=>window.workspaceFixture218.root.snapshot().state.workouts.find(w=>w.id===id).rep182,repBrowser233.id),13);
+ await panel.locator('[data-activity-delete233="'+repBrowser233.id+'"]').click();await confirm233();
+ await pick('activityKind233').selectOption('minutes');await waitStatus('activityStatus233',/Activity type selected/);await form233.locator('[name=type]').selectOption('Focus');await form233.locator('[name=activity]').fill('Breathing practice');await form233.locator('[name=count]').fill('5');await form233.locator('button[type=submit]').click();await confirm233();
+ const focusBrowser233=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.workouts.at(-1));assert.equal(focusBrowser233.minutes,5);assert.equal(focusBrowser233.type,'Focus');
+ await check233.locator('[name=energy]').fill('2');await check233.locator('[name=soreness]').fill('4');await check233.locator('button[type=submit]').click();await confirm233();
+ await mission233.locator('[name=name]').fill('Browser recovery mission');await mission233.locator('[name=kind]').selectOption('recovery');await mission233.locator('[name=target]').fill('1');await mission233.locator('button[type=submit]').click();await confirm233();
+ assert.match(await panel.textContent(),/Browser recovery mission · Recovery check-ins · 1\/1 · Complete/);
+ await pick('activityCheckinClear233').click();await confirm233();assert.match(await panel.textContent(),/Browser recovery mission · Recovery check-ins · 0\/1/);
+ const beforeRest233=await q.evaluate(()=>!!window.workspaceFixture218.root.snapshot().state.days[day()]?.rest);
+ await pick('activityRest233').click();await confirm233();assert.equal(await q.evaluate(()=>!!window.workspaceFixture218.root.snapshot().state.days[day()]?.rest),!beforeRest233);
+ for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'activity/recovery reflow '+width)}
+ await pick('activityBack233').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by standalone rewards and missions');
  await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'body, food and reusable source sample disposed');
 
 
