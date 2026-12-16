@@ -158,6 +158,32 @@ await p.locator('[data-results-tab213="analytics"]').click();assert.equal(await 
 await p.locator('[data-results-tab213="records"]').click();assert.equal(await p.locator('#resultsPRExercise213').inputValue(),'');assert.match(await p.locator('.tracking-results213').textContent(),/No qualifying records/);
 await p.locator('[data-results-tab213="rewards"]').click();assert.equal(await p.locator('[data-reward-total213="Total XP"]').textContent(),'0');
 assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191,'sample history, records, export and delete never change real primary data');
+// Stage 20D2a: manual full CFT practice, official attestation and exact ledger deletion.
+await p.locator('[data-results-tab213="military"]').click();await p.locator('#militaryAdd214').click();
+const form214=p.locator('#militaryForm214'),field214=name=>form214.locator('[name="'+name+'"]');
+assert.equal(await field214('kind').inputValue(),'full-practice');assert.equal(await p.locator('#militaryOfficial214').isVisible(),false);
+await p.locator('#militaryReview214').click();assert.match(await p.locator('#militaryAssessment214').textContent(),/Enter/);
+await field214('age').fill('21');await field214('sex').selectOption('male');await field214('mtc').fill('158');await field214('ammo').fill('115');await field214('manuf').fill('124');
+await p.locator('#militaryReview214').click();assert.match(await p.locator('#militaryAssessment214').textContent(),/Confirm actual completion/);
+await field214('confirmFull').check();await p.locator('#militaryReview214').click();assert.match(await p.locator('#militaryAssessment214').textContent(),/Training calculation \/ estimate.*300 total/);
+for(const width of [320,390,430]){await p.setViewportSize({width,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'manual CFT form width '+width)}
+await p.setViewportSize({width:390,height:844});
+await form214.locator('button[type=submit]').click();await poll(()=>p.evaluate(()=>$('resultsStatus213')?.textContent.includes('Sample CFT saved')),'full practice saved');
+assert.equal(await p.locator('[data-military-record214]').count(),1);assert.match(await p.locator('[data-military-record214]').textContent(),/full-practice/);
+assert.match(await p.locator('.tracking-results213').textContent(),/0 confirmed full CFT\(s\) · 0 user-attested official/);
+await p.locator('[data-military-edit214]').click();assert.equal(await field214('ammo').inputValue(),'115');assert.equal(await field214('confirmFull').isChecked(),false);
+await field214('kind').selectOption('official-points');assert.equal(await p.locator('#militaryOfficial214').isVisible(),true);
+await field214('officialSource').selectOption('navmc-11622');for(const key of ['mtcPoints','ammoPoints','manufPoints'])await field214(key).fill('100');
+await field214('confirmFull').check();await p.locator('#militaryReview214').click();assert.match(await p.locator('#militaryAssessment214').textContent(),/Confirm official points/);
+await field214('confirmOfficial').check();await p.locator('#militaryReview214').click();assert.match(await p.locator('#militaryAssessment214').textContent(),/User-attested official points \(not independently verified\).*300 total/);
+await form214.locator('button[type=submit]').click();await poll(()=>p.evaluate(()=>$('resultsStatus213')?.textContent.includes('Sample CFT saved')),'official sample edit saved');
+assert.equal(await p.locator('[data-military-record214]').count(),1);assert.match(await p.locator('[data-military-record214]').textContent(),/user-attested; not independently verified/);
+assert.match(await p.locator('.tracking-results213').textContent(),/1 confirmed full CFT\(s\) · 1 user-attested official/);
+await p.locator('[data-results-tab213="rewards"]').click();assert.equal(await p.locator('[data-reward-total213="Total XP"]').textContent(),'0');
+await p.locator('[data-results-tab213="military"]').click();await p.locator('[data-military-delete214]').click();await poll(()=>p.evaluate(()=>$('resultsStatus213')?.textContent.includes('Sample CFT deleted')),'manual test deleted');
+assert.equal(await p.locator('[data-military-record214]').count(),0);assert.match(await p.locator('.tracking-results213').textContent(),/0 confirmed full CFT\(s\) · 0 user-attested official/);
+assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191,'manual sample ledger is isolated from real diary');
+
 await p.locator('#resultsBack213').click();await p.locator('#sessionTitle212').waitFor({state:'visible'});
 
 for(const width of [320,390,430]){await p.setViewportSize({width,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'practice session mobile layout '+width);assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.tracking-session212 button')].filter(b=>b.getBoundingClientRect().height>0).every(b=>b.getBoundingClientRect().height>=44)),'practice touch targets '+width)}
@@ -486,6 +512,13 @@ const storage212=await p.evaluate(async()=>{
   reopened.change({action:'set',i:0,j:1,changes:{weight:'30',reps:'12',seconds:'120'},unit:'lb',done:true});time++;await reopened.saveWorkout({id:'durable-record212',confirmed:true});
   const final=await trackingStorageRead208(b,today,lib),raw=await read9(b);out.complete=final.ok&&final.state.workouts.length===1&&final.state.workouts[0].status124==='complete'&&final.state.workouts[0].recordRevision199===2&&final.state.workouts[0].xp===20&&Object.keys(final.state.v9.trackingJournal199.drafts).length===0;
   out.undo=!!raw.undo208&&raw.undo===null;out.receipts=Array.isArray(final.state.v9.trackingReceipts208)&&final.state.v9.trackingReceipts208.length>0&&reopened.takeNotices().length===0;
+  const military=trackingCFTForm214({date:today,kind:'full-practice',age:'21',sex:'male',altitude:false,recruit:false,grenade:'adjusted',mtc:'158',ammo:'115',manuf:'124',confirmFull:true,confirmOfficial:false},today);
+  const record={action:'create',id:'durable-cft214',expectedRevision:0,confirmed:true,record:military.record,confirmFull:true,confirmOfficial:false};
+  await reopened.militaryTest(record);const savedMil=await trackingStorageRead208(b,today,lib);
+  out.militaryDurable=trackingMilitaryLedger204(savedMil.state).records.length===1&&savedMil.state.workouts.length===1&&savedMil.state.workouts[0].xp===20&&JSON.stringify(savedMil.state.v9.trackingReceipts208)===JSON.stringify(final.state.v9.trackingReceipts208);
+  await reopened.militaryTest({action:'delete',id:'durable-cft214',expectedRevision:1,confirmed:true});const deletedMil=await trackingStorageRead208(b,today,lib);
+  out.militaryDeleted=trackingMilitaryLedger204(deletedMil.state).revision===2&&trackingMilitaryLedger204(deletedMil.state).records.length===0&&deletedMil.state.workouts.length===1;
+
   return out
  }finally{a.close();b.close();indexedDB.deleteDatabase(name)}
 });
@@ -526,7 +559,7 @@ try{
  assert.equal(await q.locator('#recoverFile9').count(),0);assert.equal(await q.locator('#trackingRaw211').isVisible(),true);
  assert.ok(await q.evaluate(()=>loadBlocked9&&!dbReady9&&trackingReadOnly211&&storageMode9==='readonly'&&document.querySelector('.nav').inert));
  await q.locator('#trackingResultsOpen213').click();await q.locator('#resultsTitle213').waitFor({state:'visible'});assert.match(await q.locator('#resultsTitle213').textContent(),/Read-only saved database snapshot/);
- assert.equal(await q.locator('[data-results-delete213]').count(),0);await q.locator('[data-results-tab213="rewards"]').click();assert.ok(await q.locator('[data-reward-total213="Total XP"]').isVisible());
+ assert.equal(await q.locator('[data-results-delete213]').count(),0);await q.locator('[data-results-tab213="military"]').click();assert.equal(await q.locator('#militaryAdd214').count(),0);await q.locator('[data-results-tab213="rewards"]').click();assert.ok(await q.locator('[data-reward-total213="Total XP"]').isVisible());
  await q.locator('[data-results-tab213="history"]').click();assert.match(await q.locator('.tracking-results213').textContent(),/No saved workouts/);await q.locator('#resultsBack213').click();assert.equal(await q.locator('#resultsTitle213').count(),0);
  assert.ok(await q.evaluate(async({revision,records})=>{const disk=await read9(db9);return disk.revision===revision&&!delta9(disk.map,new Map(JSON.parse(records))).length},migration),'read-only results leave database exactly unchanged');
 
