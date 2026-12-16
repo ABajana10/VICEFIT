@@ -2515,8 +2515,35 @@ let r=harness();await r.boot9();
  const first226=await root226.confirmAccountSettings(review226,true),fs=first226.state,fd=fs.days[today];
  ck226(first226.revision===origin226.revision+1&&fd.water===42.25&&fd.weight===170.123456&&fd.sleep===7.25,'canonical actuals one acknowledged transaction');
  ck226(fs.v9.hydrationFocusStart190===today&&fd.hydrationFocusGoal190===100&&fd.waterTrail124.length===1&&fd.waterTrail124[0].focusEligibleBefore190===false,'first current positive log freezes ceiling');
- await bad(()=>root226.reviewRecovery('undo'),'whole-account first-activation undo cannot remove frozen provenance');
- await bad(()=>root226.reviewRecovery('restore',preHydrationBackup226),'older backup cannot discard frozen provenance');
+ // Stage 20E3b1b: first-activation account undo/redo; old backups retain
+ // the frozen cap but never restore eligibility for unmarked water.
+ const ck227=(v,l)=>check(v,'stage 20E3b1b hydration recovery '+l);
+ const reviewUndo227=await root226.reviewRecovery('undo');
+ ck227(reviewUndo227.hydrationBefore.xp===21.12&&reviewUndo227.hydrationAfter.xp===0&&reviewUndo227.hydrationAfter.suspended===1&&reviewUndo227.hydrationAfter.activation===today,'review explicitly shows suspended cap and XP removal');
+ await bad(()=>root226.confirmRecovery(reviewUndo227,{confirmed:true,priorExported:false}),'prior backup required');
+ await bad(()=>root226.confirmRecovery({...reviewUndo227},accepted),'forged recovery review rejected');
+ const undone227=await root226.confirmRecovery(reviewUndo227,accepted),tomb227=undone227.state.days[today];
+ ck227(undone227.revision===first226.revision+1&&tomb227.hydrationFocusGoal190===100&&tomb227.hydrationFocusSuspended190===true,'missing day retains suspended original cap');
+ ck227(tomb227.water===undefined&&tomb227.weight===undefined&&tomb227.sleep===undefined&&tomb227.waterTrail124===undefined,'original absent actuals remain absent');
+ ck227(r.trackingBodyView226(undone227.state,today,today).hydrationXP===0,'undo removes only first hydration reward');
+ eq226(undone227.state.workouts,fs.workouts,'undo leaves activity reward evidence intact');
+ await bad(()=>root226.confirmRecovery(reviewUndo227,accepted),'recovery replay rejected');
+ const redo227=await root226.confirmRecovery(await root226.reviewRecovery('undo'),accepted);
+ eq226(redo227.state.days,fs.days,'redo restores exact first diary and trail');
+ ck227(r.trackingBodyView226(redo227.state,today,today).hydrationXP===21.12,'redo recomputes fractional XP once');
+ const activeBackup227=await root226.backup();
+ const back227=await root226.confirmRecovery(await root226.reviewRecovery('restore',preHydrationBackup226),accepted);
+ ck227(back227.state.v9.hydrationFocusStart190===today&&back227.state.days[today].hydrationFocusGoal190===100&&back227.state.days[today].hydrationFocusSuspended190===true,'older verified backup keeps activation plus suspended cap');
+ ck227(r.trackingBodyView226(back227.state,today,today).hydrationXP===0,'older backup has no retroactive XP');
+ const repeat227=await root226.confirmRecovery(await root226.reviewRecovery('restore',preHydrationBackup226),accepted);
+ ck227(repeat227.revision===back227.revision,'repeated older restore is a no-op');
+ const undoRestore227=await root226.confirmRecovery(await root226.reviewRecovery('undo'),accepted);
+ eq226(undoRestore227.state.days,fs.days,'undo older restore restores exact positive water evidence');
+ const redoRestore227=await root226.confirmRecovery(await root226.reviewRecovery('undo'),accepted);
+ ck227(redoRestore227.state.days[today].hydrationFocusSuspended190===true&&r.trackingBodyView226(redoRestore227.state,today,today).hydrationXP===0,'redo older restore suspends again');
+ const restoredActive227=await root226.confirmRecovery(await root226.reviewRecovery('restore',activeBackup227),accepted);
+ eq226(restoredActive227.state.days,fs.days,'verified post-activation backup restores eligibility exactly');
+ const afterRecoveryRevision227=restoredActive227.revision;
  eq226(fd.targetSnapshot,r.trackingRoutineGoal206(origin226.state,today),'day receives original effective dated target');
  eq226(fs.workouts,origin226.state.workouts,'workout measurements and activity XP unchanged');
  eq226(fs.goalHistory,origin226.state.goalHistory,'goal history unchanged');
@@ -2526,7 +2553,7 @@ let r=harness();await r.boot9();
  await bad(()=>comp226.confirmAccountSettings(other226,true),'competing stale review fenced');
  await bad(()=>root226.confirmAccountSettings(review226,true),'review cannot replay');
  const exact226=await root226.confirmAccountSettings(await root226.reviewAccountSettings('body',req226),true);
- ck226(exact226.revision===first226.revision&&exact226.state.days[today].waterTrail124.length===1,'same water total is no-op, no duplicate XP');
+ ck226(exact226.revision===afterRecoveryRevision227&&exact226.state.days[today].waterTrail124.length===1,'same water total is no-op, no duplicate XP');
  const secondReq226={...req226,values:{...req226.values,water:'101.5',sleep:'0'}};
  const second226=await root226.confirmAccountSettings(await root226.reviewAccountSettings('body',secondReq226),true);
  ck226(second226.state.days[today].hydrationFocusGoal190===100&&r.trackingBodyView226(second226.state,today,today).hydrationXP===40&&r.trackingBodyView226(second226.state,today,today).focusXP===60,'original hydration ceiling and combined activity cap');
@@ -2568,7 +2595,7 @@ let r=harness();await r.boot9();
  ck226(!r.delta9(decoded226.map,r.trackingPack208(root226.snapshot().state,today,lib)).length,'backup exact body diary and water trail');
  // Existing eligible, unmarked and suspended historical records after activation.
  const hist226=structuredClone(seed226),dayA226=r.shiftDate(today,-3),dayB226=r.shiftDate(today,-2),dayC226=r.shiftDate(today,-1);
- hist226.v9.hydrationFocusStart190=dayA226;
+ hist226.v9.hydrationFocusStart190=dayA226;hist226.v9.trackingReceipts208=['new-hydration-recovery-receipt227'];
  hist226.goalHistory.unshift({date:dayA226,goals:{...hist226.goals,water:90},configured189:true});
  hist226.days[dayA226]={water:50,hydrationFocusGoal190:90};
  hist226.days[dayB226]={water:40};
@@ -2585,6 +2612,50 @@ let r=harness();await r.boot9();
  ck226(histDone226.days[dayB226].targetSnapshot.water===90,'historical cycle/base target frozen from dated history');
  const histUndo226=await histRoot226.confirmAccountSettings(await histRoot226.reviewAccountSettings('body',{...undoWater226,date:dayA226}),true);
  ck226(histUndo226.state.days[dayA226].water===50&&r.trackingBodyView226(histUndo226.state,dayA226,today).hydrationXP===25,'historic water undo reconciles prior eligible value');
+ // An older backup can contain actual water before reward activation and
+ // several dates whose caps were subsequently established.
+ const prev227=structuredClone(hist226);delete prev227.v9.hydrationFocusStart190;prev227.v9.trackingReceipts208=['older-hydration-recovery-receipt227'];
+ prev227.days[dayA226]={water:12,weight:155,waterTrail124:[{at:dayA226+'T12:00:00.000Z',before:null,after:12}]};
+ prev227.days[dayB226]={water:40};delete prev227.days[dayC226];
+ const oldRoot227=await r.trackingRootController216(r.trackingSessionMemory212(prev227,today,lib),opts);
+ const oldBackup227=await oldRoot227.backup();
+ const oldReview227=await histRoot226.reviewRecovery('restore',oldBackup227);
+ ck227(oldReview227.hydrationAfter.frozen===2&&oldReview227.hydrationAfter.suspended===2&&oldReview227.hydrationAfter.xp===0,'multiple missing caps retained suspended');
+ const oldRestore227=await histRoot226.confirmRecovery(oldReview227,accepted),oldDay227=oldRestore227.state.days[dayA226];
+ eq226(oldDay227.waterTrail124,prev227.days[dayA226].waterTrail124,'older actuals and unmarked trail preserved exactly');
+ eq226(oldRestore227.state.v9.trackingReceipts208,['older-hydration-recovery-receipt227','new-hydration-recovery-receipt227'],'older restore preserves both old and newer verified receipts');
+ ck227(oldDay227.water===12&&oldDay227.weight===155&&oldDay227.hydrationFocusGoal190===90&&oldDay227.hydrationFocusSuspended190===true,'older actuals separate from retained ceiling');
+ ck227(!r.trackingBodyView226(oldRestore227.state,dayA226,today).canUndo,'ambiguous legacy water-only undo fenced rather than inventing eligibility');
+ ck227(oldRestore227.state.days[dayC226].hydrationFocusGoal190===90&&oldRestore227.state.days[dayC226].hydrationFocusSuspended190===true&&!Object.hasOwn(oldRestore227.state.days[dayC226],'water'),'missing historical day remains metadata-only');
+ const historicalEdit227=await histRoot226.confirmAccountSettings(await histRoot226.reviewAccountSettings('body',{...req226,date:dayA226,values:{water:'120',weight:'155',sleep:null}}),true);
+ ck227(r.trackingBodyView226(historicalEdit227.state,dayA226,today).hydrationXP===0&&historicalEdit227.state.days[dayA226].hydrationFocusGoal190===90,'historical correction cannot activate suspended restored day');
+ const oldPlain227=await oldRoot227.backup(),oldEncrypted227=await oldRoot227.backup('synthetic-backup-password-227');
+ const encryptedReview227=await histRoot226.reviewRecovery('restore',oldEncrypted227,'synthetic-backup-password-227');
+ ck227(encryptedReview227.encrypted&&encryptedReview227.hydrationAfter.suspended===2&&encryptedReview227.hydrationAfter.xp===0,'encrypted older backup follows same rules');
+ await histRoot226.confirmRecovery(encryptedReview227,accepted);
+ const repeatedOld227=await histRoot226.reviewRecovery('restore',oldPlain227);
+ ck227(!repeatedOld227.changed,'plain and encrypted older recovery are idempotent');
+ eq226(histRoot226.snapshot().state.v9.trackingReceipts208,oldRestore227.state.v9.trackingReceipts208,'repeated restores never duplicate notification receipts');
+ // Conflicting verified caps and activation dates must not be silently overwritten.
+ for(const [field,mutate] of [
+  ['cap',x=>x.days[dayA226].hydrationFocusGoal190=95],
+  ['activation',x=>x.v9.hydrationFocusStart190=r.shiftDate(dayA226,-1)],
+  ['ambiguous eligible trail',x=>{delete x.days[dayA226].hydrationFocusGoal190;x.days[dayA226].waterTrail124=[{at:dayA226+'T12:00:00.000Z',before:null,after:50,focusEligibleBefore190:true}]}]
+ ]){
+  const conflict=structuredClone(hist226);mutate(conflict);
+  const conflictRoot=await r.trackingRootController216(r.trackingSessionMemory212(conflict,today,lib),opts);
+  const raw=await conflictRoot.backup(),before=histRoot226.snapshot();
+  await bad(()=>histRoot226.reviewRecovery('restore',raw),'reject conflicting '+field);
+  eq226(histRoot226.snapshot(),before,'conflicting '+field+' leaves durable state unchanged');
+ }
+ const relogRoot227=await r.trackingRootController216(r.trackingSessionMemory212(redoRestore227.state,today,lib),opts);
+ const raised227=await relogRoot227.confirmAccountSettings(await relogRoot227.reviewAccountSettings('goals',{...req224,targets:{...req224.targets,water:'150'}}),true);
+ const reactivated227=await relogRoot227.confirmAccountSettings(await relogRoot227.reviewAccountSettings('body',{...req226,values:{water:'150',sleep:null,weight:null}}),true);
+ ck227(raised227.state.days[today].hydrationFocusGoal190===100&&reactivated227.state.days[today].hydrationFocusGoal190===100&&!reactivated227.state.days[today].hydrationFocusSuspended190,'current re-log reuses original cap after restore and goal increase');
+ ck227(r.trackingBodyView226(reactivated227.state,today,today).hydrationXP===40&&r.trackingBodyView226(reactivated227.state,today,today).focusXP===60,'re-log shares exact activity-first cap');
+ const relogWaterUndo227=await relogRoot227.confirmAccountSettings(await relogRoot227.reviewAccountSettings('body',undoWater226),true);
+ ck227(relogWaterUndo227.state.days[today].hydrationFocusSuspended190===true&&r.trackingBodyView226(relogWaterUndo227.state,today,today).hydrationXP===0,'water-only undo cannot revive pre-activation reward');
+
 
 
 

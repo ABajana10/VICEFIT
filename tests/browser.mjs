@@ -990,6 +990,12 @@ try{
   await trackingMountWorkspace218(document.getElementById('workspaceFixturePanel218'),workspace);
  });
  await pick('workspaceTitle218').waitFor({state:'visible'});const bodyBefore226=await q.evaluate(()=>window.workspaceFixture218.root.snapshot());
+ // Stage 20E3b1b: issue the older backup through the actual workbench UI.
+ await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});
+ await panel.locator('[data-results-tab213="recovery"]').click();
+ const [oldDownload227]=await Promise.all([q.waitForEvent('download'),pick('recoveryPlain215').click()]);
+ const oldBytes227=await readFile(await oldDownload227.path());
+ await pick('resultsBack213').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  await pick('workspaceBody226').click();await pick('workspaceBodyTitle226').waitFor({state:'visible'});
  const f226=pick('workspaceBodyForm226'),fill226=async values=>{for(const [k,v] of Object.entries(values))await f226.locator('[name='+k+']').fill(v)};
  await fill226({water:'501',weight:'170',sleep:'7'});await f226.locator('button[type=submit]').click();await waitStatus('workspaceBodyStatus226',/supported limits/);
@@ -999,6 +1005,28 @@ try{
  await fill226({water:'42.25',weight:'170.123456',sleep:'7.25'});await f226.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await waitStatus('workspaceBodyStatus226',/saved and acknowledged/);
  const firstBody226=await q.evaluate(()=>{const x=window.workspaceFixture218.root.snapshot();return {revision:x.revision,day:x.state.days[day()],view:trackingBodyView226(x.state,day(),day())}});
  assert.equal(firstBody226.day.water,42.25);assert.equal(firstBody226.day.weight,170.123456);assert.equal(firstBody226.view.hydrationXP,21.12);
+ await pick('workspaceBodyBack226').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});
+ await panel.locator('[data-results-tab213="recovery"]').click();
+ const confirm227=async()=>{
+  await pick('recoveryPrior215').waitFor({state:'visible'});
+  assert.equal(await pick('recoveryConfirm215').isDisabled(),true);
+  const [prior]=await Promise.all([q.waitForEvent('download'),pick('recoveryPrior215').click()]);
+  assert.equal(prior.suggestedFilename(),'VICEFIT-practice-before-recovery-v2.json');
+  await pick('recoveryKeep215').check();await pick('recoveryConfirm215').click();await waitStatus('resultsStatus213',/Sample recovery applied/);
+ };
+ const body227=()=>q.evaluate(()=>{const s=window.workspaceFixture218.root.snapshot().state;return {actual:s.days[day()],view:trackingBodyView226(s,day(),day())}});
+ await pick('recoveryUndo215').click();await pick('recoveryPrior215').waitFor({state:'visible'});
+ assert.match(await panel.textContent(),/Suspended days: 1/);assert.match(await panel.textContent(),/Hydration XP: 0/);
+ await pick('recoveryCancel215').click();assert.equal((await body227()).view.hydrationXP,21.12);
+ await pick('recoveryUndo215').click();await confirm227();
+ const suspended227=await body227();assert.equal(suspended227.view.hydrationXP,0);assert.equal(suspended227.view.frozenWater,100);assert.equal(suspended227.view.suspended,true);assert.equal(suspended227.view.values.water,null);
+ await pick('recoveryUndo215').click();await confirm227();assert.deepEqual((await body227()).actual,firstBody226.day);
+ await pick('recoveryFile215').setInputFiles({name:'older-sample.json',mimeType:'application/json',buffer:oldBytes227});
+ await pick('recoveryReview215').click();await confirm227();assert.equal((await body227()).view.hydrationXP,0);assert.equal((await body227()).view.suspended,true);
+ await pick('recoveryUndo215').click();await confirm227();assert.deepEqual((await body227()).actual,firstBody226.day);
+ await pick('resultsBack213').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await pick('workspaceBody226').click();await pick('workspaceBodyTitle226').waitFor({state:'visible'});
  await f226.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await waitStatus('workspaceBodyStatus226',/no write/);
  await fill226({water:'80',sleep:'0'});await f226.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await waitStatus('workspaceBodyStatus226',/saved and acknowledged/);
  await pick('workspaceWaterUndo226').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await waitStatus('workspaceBodyStatus226',/saved and acknowledged/);
