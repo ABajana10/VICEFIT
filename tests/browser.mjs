@@ -819,6 +819,35 @@ try{
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by isolated durable UI');
  await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'isolated database disposed');
  assert.ok(await q.evaluate(async()=>{try{await window.workspaceFixture218.root.readVerified();return false}catch{return true}}),'disposed database cannot write/read through root');
+ // Stage 20E2b2b2a: synthetic legacy account only, using the same real durable adapter.
+ const legacyBefore221=await q.evaluate(async()=>{
+  const workspace=await trackingWorkspace218({today:day(),library:exerciseLibrary(),legacyFixture:true});window.workspaceFixture218=workspace;
+  await trackingMountWorkspace218(document.getElementById('workspaceFixturePanel218'),workspace);
+  const {state:s}=workspace.root.snapshot();return {drafts:s.sessionDrafts,workouts:s.workouts,key:s.plan.id+'|'+day(),conflict:s.plan.id+'|'+shiftDate(day(),-1)}
+ });
+ await pick('workspaceTitle218').waitFor({state:'visible'});assert.match(await pick('workspaceDayStatus218').textContent(),/Legacy draft/);
+ await pick('workspaceLegacyKey221').selectOption(legacyBefore221.key);await pick('workspaceLegacyReview221').click();await pick('workspaceLegacySummary221').waitFor({state:'visible'});
+ assert.match(await pick('workspaceLegacySummary221').textContent(),/Compatible exact draft/);assert.equal(await pick('workspaceLegacyResume221').isDisabled(),true);
+ assert.equal(await pick('workspaceLegacyKeep221').isDisabled(),true);
+ await pick('workspaceLegacyCancel221').click();await waitStatus('workspaceStatus218',/Legacy review cancelled/);
+ await pick('workspaceLegacyKey221').selectOption(legacyBefore221.key);await pick('workspaceLegacyReview221').click();await pick('workspaceLegacySummary221').waitFor({state:'visible'});
+ const savePrior221=async()=>{
+  const [prior]=await Promise.all([q.waitForEvent('download'),pick('workspaceLegacyBackup221').click()]);assert.equal(prior.suggestedFilename(),'VICEFIT-practice-before-legacy-recovery-v2.json');
+  await pick('workspaceLegacyKeep221').check();
+ };
+ await savePrior221();await pick('workspaceLegacyResume221').click();await waitStatus('workspaceStatus218',/Exact legacy draft recovered/);
+ assert.match(await pick('workspaceDayStatus218').textContent(),/Saved draft/);
+ assert.ok(await q.evaluate(before=>{const {state:s}=window.workspaceFixture218.root.snapshot();return JSON.stringify(s.legacy135.drafts.at(-1).record)===JSON.stringify(before.drafts[before.key])&&JSON.stringify(s.workouts)===JSON.stringify(before.workouts)},legacyBefore221));
+ await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
+ assert.equal(await pick('session212-0-0-reps').inputValue(),'7');assert.equal(await pick('session212-0-1-reps').inputValue(),'');
+ await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await pick('workspaceLegacyKey221').selectOption(legacyBefore221.conflict);await pick('workspaceLegacyReview221').click();await pick('workspaceLegacySummary221').waitFor({state:'visible'});
+ assert.match(await pick('workspaceLegacySummary221').textContent(),/already occupies/);assert.equal(await pick('workspaceLegacyResume221').count(),0);
+ await savePrior221();await pick('workspaceLegacyPreserve221').click();await waitStatus('workspaceStatus218',/Legacy original preserved separately/);
+ assert.ok(await q.evaluate(before=>{const {state:s}=window.workspaceFixture218.root.snapshot();return Object.keys(s.sessionDrafts).length===0&&JSON.stringify(s.legacy135.drafts.at(-1).record)===JSON.stringify(before.drafts[before.conflict])&&JSON.stringify(s.workouts)===JSON.stringify(before.workouts)&&trackingReward205(s,{today:day()}).totals.overall===10},legacyBefore221));
+ await pick('workspaceDay218').selectOption('0');await poll(async()=>/Legacy workout/.test(await pick('workspaceDayStatus218').textContent()),'legacy workout remains historical protected');assert.equal(await pick('workspaceSession218').count(),0);
+ assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by legacy recovery workbench');
+ await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'legacy test database disposed');
  assert.deepEqual(errs,[]);
 }finally{await workspaceContext218.close()}
 
