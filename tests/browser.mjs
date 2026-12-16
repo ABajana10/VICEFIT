@@ -287,6 +287,85 @@ const storage208=await p.evaluate(async()=>{
  }finally{a.close();b.close();indexedDB.deleteDatabase(name)}
 });
 for(const [test,passed] of Object.entries(storage208))assert.equal(passed,true,'Stage 18 IndexedDB '+test);
+// Stage 19: genuine encrypted backup/restore and durable undo/redo in an isolated IndexedDB.
+const backup209=await p.evaluate(async()=>{
+ const name='vicefit-stage19-'+Date.now(),today=day(),lib=exerciseLibrary(),opts={today,library:lib},open=()=>new Promise((resolve,reject)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{r.result.createObjectStore('records');r.result.createObjectStore('control')};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+ const a=await open(),b=await open(),out={},read=db=>trackingStorageRead208(db,today,lib),fails=async f=>{try{await f();return false}catch{return true}},same=(x,y)=>x.revision===y.revision&&!delta9(x.map,y.map).length&&JSON.stringify(x.undo208)===JSON.stringify(y.undo208);
+ const conf={...opts,confirmed:true,priorExported:true,activateV2:true};
+ try{
+  const first=prepareBackup146(defaults());first.name='Original legacy';first.days[today]={water:12};
+  const file=prepareBackup146(defaults());file.name='Backup profile';file.days[today]={water:20};
+  const initial=records9(first),legacyFile=await trackingBackup209(records9(file),opts);
+  await commit9(a,delta9(new Map(),initial),0,null);
+  const old=await read9(a),review=await trackingRestorePreview209(a,legacyFile,opts);
+  out.v1Review=review.sourceVersion===1&&review.currentVersion===1&&JSON.parse(review.priorBackup).name==='Original legacy';
+  out.confirmRequired=await fails(()=>trackingRestoreConfirm209(a,review,{...conf,confirmed:false}));
+  out.backupRequired=await fails(()=>trackingRestoreConfirm209(a,review,{...conf,priorExported:false}));
+  out.activationRequired=await fails(()=>trackingRestoreConfirm209(a,review,{...conf,activateV2:false}));
+  out.cancelPreserved=same(old,await read9(a));
+  let current=await trackingRestoreConfirm209(b,review,conf);
+  out.legacyRestore=current.ok&&current.ticket.version===2&&current.state.name==='Backup profile'&&current.state.days[today].water===20&&(await read9(a)).undo208===null;
+  const originalMap=(await read9(a)).map,plain=await trackingBackup209(originalMap,opts);
+  let next=structuredClone(current.state);next.name='New profile';next.days[today].water=25;next.v9.trackingReceipts208=['notice-209'];
+  current=await trackingStorageWrite208(a,current.ticket,JSON.stringify(next),{...opts,confirmed:true});
+  out.durableInverse=(await read9(b)).undo208?.revision===current.ticket.revision;
+  const undo=await trackingUndoPreview209(b,opts);
+  out.undoConfirmation=await fails(()=>trackingUndoConfirm209(b,undo,opts));
+  let undone=await trackingUndoConfirm209(b,undo,{...opts,confirmed:true});
+  out.undo=undone.ok&&undone.state.name==='Backup profile'&&undone.state.days[today].water===20&&undone.state.v9.trackingReceipts208[0]==='notice-209';
+  out.undoReplay=await fails(()=>trackingUndoConfirm209(a,undo,{...opts,confirmed:true}));
+  current=await trackingUndoConfirm209(a,await trackingUndoPreview209(a,opts),{...opts,confirmed:true});
+  out.redo=current.ok&&current.state.name==='New profile'&&current.state.days[today].water===25&&current.ticket.revision>undone.ticket.revision;
+  let disk=await read9(b),encrypted=await trackingEncrypt209(disk.map,'browser-backup-passphrase-209',opts);
+  const decoded=await trackingBackupDecode209(encrypted,{...opts,password:'browser-backup-passphrase-209'});
+  out.encryption=decoded.encrypted&&decoded.sourceVersion===2&&!delta9(disk.map,decoded.map).length;
+  out.wrongPassword=await fails(()=>trackingRestorePreview209(a,encrypted,{...opts,password:'wrong-password-209'}));
+  out.wrongPasswordPreserved=same(disk,await read9(a));
+  // Capture review, then other tab writes before confirmation.
+  const stale=await trackingRestorePreview209(a,plain,opts);
+  next=structuredClone(current.state);next.name='Other tab';next.days[today].water=28;
+  current=await trackingStorageWrite208(b,current.ticket,JSON.stringify(next),{...opts,confirmed:true});
+  out.staleReview=await fails(()=>trackingRestoreConfirm209(a,stale,conf));
+  out.otherTabPreserved=(await read(a)).state.name==='Other tab';
+  // Simulate a failure after the metadata write is queued; real transaction must abort
+  // both data and durable undo control record.
+  const r=await trackingRestorePreview209(a,plain,opts),prior=await read9(a);
+  const fault={transaction(stores,mode){const tx=a.transaction(stores,mode);if(mode==='readwrite'){const get=tx.objectStore.bind(tx);tx.objectStore=k=>{const st=get(k);if(k==='records'){const put=st.put.bind(st);st.put=(value,key)=>{if(key==='day:'+today)throw Error('Injected restore quota failure');return put(value,key)}}return st}}return tx}};
+  out.failedRestore=await fails(()=>trackingRestoreConfirm209(fault,r,conf));
+  out.failedRestorePreserved=same(prior,await read9(a));
+  current=await trackingRestoreConfirm209(a,r,conf);
+  out.restored=current.state.name==='Backup profile'&&current.state.days[today].water===20&&current.ticket.version===2;
+  const repeat=await trackingRestorePreview209(b,plain,opts),beforeRepeat=await read9(a);
+  await trackingRestoreConfirm209(b,repeat,conf);out.idempotent=same(beforeRepeat,await read9(a));
+  // The most recent successful replacement remains undoable; compare expected control bytes.
+  const validUndo=await trackingUndoPreview209(b,opts);
+  const replaceControl=async(key,value)=>new Promise((resolve,reject)=>{const tx=b.transaction('control','readwrite');value===null?tx.objectStore('control').delete(key):tx.objectStore('control').put(value,key);tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)});
+  await replaceControl('undo208',{version:99});
+  out.undoTamper=await fails(()=>trackingUndoConfirm209(a,validUndo,{...opts,confirmed:true}));
+  out.undoTamperPreserved=(await read(a)).state.name==='Backup profile';
+  // Corrupt a schema record, retain its exact diagnostic export, and restore only after
+  // an explicit acknowledgement. A corrupt original is not a usable undo target.
+  await new Promise((resolve,reject)=>{const tx=b.transaction('records','readwrite');tx.objectStore('records').put('{"version":99}',TRACKING_STORAGE_KEY208);tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)});
+  out.badSchema=!(await read(a)).ok;
+  const recovery=await trackingRestorePreview209(a,plain,opts);
+  out.rawPreserved=!recovery.validCurrent&&JSON.parse(recovery.priorBackup).records.find(x=>x[0]===TRACKING_STORAGE_KEY208)[1]==='{"version":99}';
+  out.rawNotRestorable=await fails(()=>trackingBackupDecode209(recovery.priorBackup,opts));
+  out.recoveryConfirmation=await fails(()=>trackingRestoreConfirm209(a,recovery,{...conf,priorExported:false}));
+  current=await trackingRestoreConfirm209(b,recovery,conf);
+  out.recovered=current.ok&&current.state.name==='Backup profile'&&(await read9(a)).undo208===null;
+  await replaceControl('revision',null);
+  const damaged=await read9(a);out.invalidRevision=damaged.revision===null&&await fails(()=>trackingRestorePreview209(a,plain,opts));
+  out.invalidRevisionPreserved=same(damaged,await read9(a));
+  await replaceControl('revision',Number.MAX_SAFE_INTEGER-1);
+  const exhausted=await read9(a);
+  out.exhaustedRevision=await fails(()=>trackingCommitMap208(a,exhausted.map,exhausted.map,exhausted.revision));
+  out.exhaustedPreserved=same(exhausted,await read9(a));
+
+  return out;
+ }finally{a.close();b.close();indexedDB.deleteDatabase(name)}
+});
+for(const [test,passed] of Object.entries(backup209))assert.equal(passed,true,'Stage 19 IndexedDB '+test);
+
 
 await navigate('settings');await p.evaluate(async()=>{let legacy=defaults();legacy.name='Legacy recovery fixture';await dbAction('readwrite',s=>s.put({raw:JSON.stringify(legacy),at:'2025-01-01'},'latest'))});await p.locator('#restore7').evaluate(e=>{let q=e.closest('[data-group122]');if(q){let b=document.querySelector('#settings [data-tab122="'+q.dataset.group122+'"]');if(b)b.click()}});await p.locator('#restore7').click();await poll(()=>p.evaluate(()=>state.name==='Legacy recovery fixture'),'legacy snapshot restoration completes');await settle(p);assert.equal(await p.evaluate(()=>state.name),'Legacy recovery fixture');assert.equal(await p.evaluate(()=>state.workouts.length),0);assert.equal(await p.evaluate(()=>Object.keys(state.v9.archives).length),0);await p.reload();await settle(p);assert.equal(await p.evaluate(()=>state.name),'Legacy recovery fixture');assert.equal(await p.locator('#tourSkip122').isVisible(),true,'legacy backup without walkthrough preference opens setup');await p.locator('#tourSkip122').click();await settle(p);await p.locator('#tourOverlay122').waitFor({state:'detached'});assert.equal(await p.evaluate(()=>state.name),'Legacy recovery fixture');
 await navigate('settings');await p.evaluate(async()=>{await mutation124(()=>{state.name='Sensitive reset fixture';state.days[day()]={water:50}},null,'reset fixture');await dbAction('readwrite',s=>s.put({raw:JSON.stringify(state),at:new Date().toISOString()},'previous'));localStorage.setItem('vicefit.gps9',JSON.stringify({points:[]}));localStorage.setItem('vicefit.restEnd','123')});await settle(p);assert.equal(await p.evaluate(()=>resetLocal148()),true);await settle(p);assert.equal(await p.evaluate(async()=>{let q=await read9(db9);return q.undo===null&&state.workouts.length===0&&Object.keys(state.days).length===0&&state.name==='Athlete'&&localStorage.getItem('vicefit.gps9')===null&&localStorage.getItem('vicefit.restEnd')===null&&!(await dbAction('readonly',s=>s.get('previous')))}),true);await p.reload();await settle(p);assert.equal(await p.evaluate(()=>state.name),'Athlete');
