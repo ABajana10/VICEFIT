@@ -984,6 +984,36 @@ try{
  await pick('workspaceGoalsBack224').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by maintenance estimate');
  await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'maintenance sample disposed');
+ // Stage 20E3b1a: reviewed diary body measurements, exact hydration XP and historical dates.
+ await q.evaluate(async()=>{
+  const workspace=await trackingWorkspace218({today:day(),library:exerciseLibrary()});window.workspaceFixture218=workspace;
+  await trackingMountWorkspace218(document.getElementById('workspaceFixturePanel218'),workspace);
+ });
+ await pick('workspaceTitle218').waitFor({state:'visible'});const bodyBefore226=await q.evaluate(()=>window.workspaceFixture218.root.snapshot());
+ await pick('workspaceBody226').click();await pick('workspaceBodyTitle226').waitFor({state:'visible'});
+ const f226=pick('workspaceBodyForm226'),fill226=async values=>{for(const [k,v] of Object.entries(values))await f226.locator('[name='+k+']').fill(v)};
+ await fill226({water:'501',weight:'170',sleep:'7'});await f226.locator('button[type=submit]').click();await waitStatus('workspaceBodyStatus226',/supported limits/);
+ await fill226({water:'42.25',weight:'170.123456',sleep:'7.25'});await f226.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});
+ assert.match(await panel.textContent(),/21.12/);assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().revision),bodyBefore226.revision);
+ await pick('workspaceBodyCancel226').click();await waitStatus('workspaceBodyStatus226',/cancelled/);
+ await fill226({water:'42.25',weight:'170.123456',sleep:'7.25'});await f226.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await waitStatus('workspaceBodyStatus226',/saved and acknowledged/);
+ const firstBody226=await q.evaluate(()=>{const x=window.workspaceFixture218.root.snapshot();return {revision:x.revision,day:x.state.days[day()],view:trackingBodyView226(x.state,day(),day())}});
+ assert.equal(firstBody226.day.water,42.25);assert.equal(firstBody226.day.weight,170.123456);assert.equal(firstBody226.view.hydrationXP,21.12);
+ await f226.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await waitStatus('workspaceBodyStatus226',/no write/);
+ await fill226({water:'80',sleep:'0'});await f226.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await waitStatus('workspaceBodyStatus226',/saved and acknowledged/);
+ await pick('workspaceWaterUndo226').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await waitStatus('workspaceBodyStatus226',/saved and acknowledged/);
+ assert.deepEqual(await q.evaluate(()=>{const d=window.workspaceFixture218.root.snapshot().state.days[day()];return [d.water,d.weight,d.sleep]}),[42.25,170.123456,0]);
+ await pick('workspaceBodyDate226').fill(primary.start);await waitStatus('workspaceBodyStatus226',/Diary date selected/);
+ await fill226({water:'65',weight:'169',sleep:'6'});await f226.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await waitStatus('workspaceBodyStatus226',/saved and acknowledged/);
+ assert.equal(await q.evaluate(d=>{const s=window.workspaceFixture218.root.snapshot().state;return trackingBodyView226(s,d,day()).hydrationXP},primary.start),0);
+ await pick('workspaceBodyRecent226').selectOption(primary.today);await waitStatus('workspaceBodyStatus226',/Diary date selected/);assert.equal(await f226.locator('[name=water]').inputValue(),'42.25');
+ await fill226({water:'',weight:'',sleep:''});await f226.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await waitStatus('workspaceBodyStatus226',/saved and acknowledged/);
+ assert.deepEqual(await q.evaluate(()=>{const d=window.workspaceFixture218.root.snapshot().state.days[day()];return [d.water,d.weight,d.sleep,d.hydrationFocusGoal190]}),[null,null,null,100]);
+ for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'body diary reflow '+width)}
+ await pick('workspaceBodyBack226').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by diary body measurements');
+ await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'body diary sample disposed');
+
 
 
  assert.deepEqual(errs,[]);
