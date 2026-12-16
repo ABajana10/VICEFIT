@@ -32,6 +32,20 @@ await p.locator('#copyAIRoutine191').click();await poll(()=>p.evaluate(()=>$('ai
 assert.equal(await p.locator('#aiRoutinePrompt191').evaluate(el=>el.selectionStart===0&&el.selectionEnd===el.value.length),true);
 await p.evaluate(()=>{if(window.clipboardOriginal191)Object.defineProperty(navigator,'clipboard',window.clipboardOriginal191);else delete navigator.clipboard;delete window.clipboardOriginal191;delete window.copied191});
 for(const width of [320,390,430]){await p.setViewportSize({width,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'expanded AI guide mobile layout '+width)}
+// Duplicate keys must fail in the actual file picker, even if the last value is valid.
+const duplicate206=JSON.stringify(example191).replace('"version":1','"version":2,"version":1');
+await p.locator('#importRoutine8').setInputFiles({name:'duplicate.json',mimeType:'application/json',buffer:Buffer.from(duplicate206)});
+await poll(()=>p.evaluate(()=>$('toast').textContent.includes('Duplicate JSON property')&&$('importRoutine8').value===''),'duplicate property rejected');
+assert.equal(await p.evaluate(()=>planMode),'overview');assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191);
+const portable206=await p.evaluate(()=>{
+ const input={format:'VICEFIT-routine',version:2,units:{weight:'lb',duration:'sec'},plan:{id:'browser-source206',name:'Mixed practice',start:day(),duration:2,programMode:true,cycle:['practice',''],templates:[{id:'practice',name:'Strength',exercises:[{name:'Ammo-can lifts (timed-reps)',sets:1,weight:30,reps:null,seconds:120}]}],trackingModes139:{'ammo-can lifts (timed-reps)':'timed-reps'},dayNotes:['Practice','Recovery']}};
+ const before=JSON.stringify(state),preview=trackingRoutinePreview206(state,JSON.stringify(input),{today:day(),id:'browser-copy206'},exerciseLibrary()),d=trackingRoutineDay206(state,preview,0,'kg',exerciseLibrary()),next=JSON.parse(trackingRoutineActivate206(state,preview,{today:day(),confirmed:true},exerciseLibrary()).next);
+ return {input,mode:d.exercises[0].mode,weight:d.exercises[0].rows[0].weight,reps:d.exercises[0].rows[0].reps,seconds:d.exercises[0].rows[0].seconds,registered:next.v9.trackingModes['ammo-can lifts (timed-reps)'],unchanged:JSON.stringify(state)===before};
+});
+assert.deepEqual([portable206.mode,portable206.weight,portable206.reps,portable206.seconds,portable206.registered,portable206.unchanged],['timed-reps',30,null,120,'timed-reps',true]);
+await p.locator('#importRoutine8').setInputFiles({name:'routine-v2.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(portable206.input))});
+await poll(()=>p.evaluate(()=>$('toast').textContent.includes('Unsupported routine version')&&$('importRoutine8').value===''),'staged v2 rejected by live legacy builder');
+assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191);
 await p.locator('#importRoutine8').setInputFiles({name:'VICEFIT-routine.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(example191))});
 await p.locator('#activate121').waitFor({state:'visible'});assert.equal(await p.locator('#name121').inputValue(),'Example only');
 await p.locator('#preview121').selectOption('2');assert.match(await p.locator('#previewBody121').textContent(),/Hamstring Stretch/);
