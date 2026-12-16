@@ -1040,7 +1040,40 @@ try{
  for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'body diary reflow '+width)}
  await pick('workspaceBodyBack226').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by diary body measurements');
- await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'body diary sample disposed');
+ // Stage 20E3b2a: reviewed food diary in the same durable hydration sample.
+ const beforeFood228=await q.evaluate(()=>window.workspaceFixture218.root.snapshot());
+ await pick('workspaceFood228').click();await pick('workspaceFoodTitle228').waitFor({state:'visible'});
+ const food228=pick('workspaceFoodForm228'),manual228=pick('workspaceFoodManual228');
+ const enterFood228=async(name,values)=>{await food228.locator('[name=name]').fill(name);await food228.locator('[name=meal]').selectOption('Lunch');for(const [k,v] of Object.entries(values))await food228.locator('[name='+k+']').fill(v)};
+ const values228={calories:'400.5',protein:'25',carbs:'50',fat:'10',fiber:'5'};
+ const confirmFood228=async()=>{await pick('workspaceFoodReview228').waitFor({state:'visible'});await pick('workspaceFoodConfirm228').click();await waitStatus('workspaceFoodStatus228',/saved and acknowledged/)};
+ assert.equal(await pick('workspaceFoodComplete228').isDisabled(),true);
+ await enterFood228('Lunch sample',{...values228,fiber:''});await food228.locator('button[type=submit]').click();await waitStatus('workspaceFoodStatus228',/valid numeric value/);
+ await enterFood228('Lunch sample',values228);await food228.locator('button[type=submit]').click();await pick('workspaceFoodReview228').waitFor({state:'visible'});
+ assert.match(await panel.textContent(),/400.5/);assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().revision),beforeFood228.revision);
+ await pick('workspaceFoodCancel228').click();await waitStatus('workspaceFoodStatus228',/cancelled/);
+ await enterFood228('Lunch sample',values228);await food228.locator('button[type=submit]').click();await confirmFood228();
+ const savedFood228=await q.evaluate(()=>window.workspaceFixture218.root.snapshot());assert.equal(savedFood228.state.days[primary.today].foods[0].calories,400.5);
+ await pick('workspaceFoodComplete228').click();await confirmFood228();
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.v6.completeDays[day()]),true);
+ await manual228.locator('[name=calories]').fill('25.5');await manual228.locator('button[type=submit]').click();await confirmFood228();
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.v6.completeDays[day()]),undefined);
+ assert.equal(await q.evaluate(()=>foodTotals(window.workspaceFixture218.root.snapshot().state.days[day()]).calories),426);
+ await panel.locator('[data-food-edit228]').first().click();await waitStatus('workspaceFoodStatus228',/selected for editing/);
+ await food228.locator('[name=meal]').selectOption('Dinner');await food228.locator('button[type=submit]').click();await confirmFood228();
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.days[day()].foods[0].meal),'Dinner');
+ await pick('workspaceFoodDate228').fill(primary.start);await waitStatus('workspaceFoodStatus228',/date selected/);
+ await pick('workspaceFoodCopyDate228').selectOption(primary.today);await pick('workspaceFoodCopy228').click();await confirmFood228();
+ const copiedFood228=await q.evaluate(d=>window.workspaceFixture218.root.snapshot().state.days[d].foods[0],primary.start);
+ assert.notEqual(copiedFood228.id,savedFood228.state.days[primary.today].foods[0].id);assert.equal(copiedFood228.copiedFrom228.date,primary.today);
+ await panel.locator('[data-food-delete228]').first().click();await confirmFood228();
+ assert.equal(await q.evaluate(d=>window.workspaceFixture218.root.snapshot().state.days[d].foods.length,primary.start),0);
+ for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'food diary reflow '+width)}
+ await pick('workspaceFoodBack228').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ const foodAfter228=await q.evaluate(()=>window.workspaceFixture218.root.snapshot());
+ assert.deepEqual(foodAfter228.state.workouts,beforeFood228.state.workouts);assert.equal(foodAfter228.state.days[primary.today].hydrationFocusGoal190,beforeFood228.state.days[primary.today].hydrationFocusGoal190);
+ assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by food diary');
+ await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'body and food diary sample disposed');
 
 
 
