@@ -1073,7 +1073,32 @@ try{
  const foodAfter228=await q.evaluate(()=>window.workspaceFixture218.root.snapshot());
  assert.deepEqual(foodAfter228.state.workouts,beforeFood228.state.workouts);assert.equal(foodAfter228.state.days[primary.today].hydrationFocusGoal190,beforeFood228.state.days[primary.today].hydrationFocusGoal190);
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by food diary');
- await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'body and food diary sample disposed');
+ // Stage 20E3b2b: actual reusable food and recipe workbench controls.
+ await pick('workspaceFood228').click();await pick('workspaceFoodTitle228').waitFor({state:'visible'});await pick('workspaceFoodLibrary229').click();await pick('sourceTitle229').waitFor({state:'visible'});
+ const confirm229=async()=>{await pick('sourceReview229').waitFor({state:'visible'});await pick('sourceConfirm229').click();await waitStatus('sourceStatus229',/saved and acknowledged/)};
+ const customForm229=pick('sourceCustom229'),fillCustom229=async()=>{for(const [k,v] of Object.entries({name:'Label sample',grams:'100',calories:'250',protein:'20',carbs:'30',fat:'5',fiber:'2',sodium:'100',calcium:'0'}))await customForm229.locator('[name='+k+']').fill(v);await customForm229.locator('[name=meal]').selectOption('Lunch')};
+ await fillCustom229();await customForm229.locator('button[type=submit]').click();await pick('sourceReview229').waitFor({state:'visible'});
+ assert.match(await panel.textContent(),/Label sample/);await pick('sourceCancel229').click();await waitStatus('sourceStatus229',/cancelled/);
+ await fillCustom229();await customForm229.locator('button[type=submit]').click();await confirm229();
+ const customId229=await q.evaluate(()=>Object.values(window.workspaceFixture218.root.snapshot().state.v9.customFoods).find(f=>f.name==='Label sample').id);
+ await pick('sourceSelect229').selectOption(JSON.stringify(['custom',customId229]));await waitStatus('sourceStatus229',/selected/);
+ const logForm229=pick('sourceLog229');await logForm229.locator('[name=amount]').fill('75');await logForm229.locator('button[type=submit]').click();await confirm229();
+ const firstPortion229=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.days[day()].foods.at(-1));assert.equal(firstPortion229.calories,187.5);assert.equal(firstPortion229.micros.sodium,75);assert.equal(firstPortion229.micros.potassium,undefined);
+ await pick('sourceDelete229').click();await confirm229();assert.equal(await q.evaluate(k=>window.workspaceFixture218.root.snapshot().state.v9.customFoods[k],customId229),undefined);
+ const portionForm229=pick('sourcePortion229');await portionForm229.locator('[name=amount]').fill('125');await portionForm229.locator('button[type=submit]').click();await confirm229();
+ const correctedBrowser229=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.days[day()].foods.at(-1));assert.equal(correctedBrowser229.id,firstPortion229.id);assert.equal(correctedBrowser229.calories,312.5);assert.deepEqual(correctedBrowser229.source229,firstPortion229.source229);
+ await pick('sourceFavoritePick229').selectOption(correctedBrowser229.id);await pick('sourceFavoriteSave229').click();await confirm229();
+ const favId229=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.favorites.at(-1).id);
+ await pick('sourceSelect229').selectOption(JSON.stringify(['favorite',favId229]));await waitStatus('sourceStatus229',/selected/);await logForm229.locator('[name=amount]').fill('0.5');await logForm229.locator('button[type=submit]').click();await confirm229();
+ const favPortion229=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.days[day()].foods.at(-1));assert.equal(favPortion229.calories,156.25);
+ const recipeForm229=pick('sourceRecipe229');await recipeForm229.locator('[name=name]').fill('Batch sample');await recipeForm229.locator('[name=servings]').fill('2');await recipeForm229.locator('[name=ingredient]').first().check();await recipeForm229.locator('[name=ingredient]').last().check();await recipeForm229.locator('button[type=submit]').click();await confirm229();
+ const recipeId229=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.v6.recipes.at(-1).id);
+ await pick('sourceSelect229').selectOption(JSON.stringify(['recipe',recipeId229]));await waitStatus('sourceStatus229',/selected/);await logForm229.locator('[name=amount]').fill('1');await logForm229.locator('button[type=submit]').click();await confirm229();
+ const recipePortion229=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.days[day()].foods.at(-1));assert.equal(recipePortion229.calories,(400.5+156.25)/2);assert.ok(recipePortion229.partialMicros137.includes('sodium'));
+ for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'reusable food library reflow '+width)}
+ await pick('sourceBack229').click();await pick('workspaceFoodTitle228').waitFor({state:'visible'});await pick('workspaceFoodBack228').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by reusable foods');
+ await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'body, food and reusable source sample disposed');
 
 
 
