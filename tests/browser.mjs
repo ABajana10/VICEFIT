@@ -757,11 +757,40 @@ try{
  await pick('workspaceStart218').fill(primary.today);await pick('workspaceReview218').click();await pick('workspaceReviewSummary218').waitFor({state:'visible'});await pick('workspaceActivate218').click();await waitStatus('workspaceStatus218',/activated and acknowledged/);
  assert.ok(await q.evaluate(id=>{const s=window.workspaceFixture218.root.snapshot().state;return s.plan.id!==id&&s.v9.archives[id]&&s.workouts.length===1&&s.workouts[0].planId===id&&trackingMilitaryLedger204(s).records.length===1},firstId));
  await pick('workspacePlan218').selectOption(firstId);await poll(async()=>/Completed workout/.test(await pick('workspaceDayStatus218').textContent()),'archived completed record shown');assert.equal(await pick('workspaceSession218').count(),0);
- await pick('workspacePlan218').selectOption(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.plan.id));await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
- await pick('sessionResults213').click();await pick('resultsTitle213').waitFor({state:'visible'});await panel.locator('[data-results-delete213]').click();await waitStatus('resultsStatus213',/Practice record deleted/);
+ // 20E2b2a: review/resume the original archive, then create a separate
+ // same-day workout from its planned targets. Keep actual record identity.
+ await pick('workspaceArchiveReview219').click();await pick('workspaceArchiveSummary219').waitFor({state:'visible'});
+ await pick('workspaceArchiveCancel219').click();await waitStatus('workspaceStatus218',/Archive review cancelled/);
+ await pick('workspaceArchiveReview219').click();await pick('workspaceArchiveSummary219').waitFor({state:'visible'});
+ await pick('workspaceArchiveConfirm219').click();await waitStatus('workspaceStatus218',/Original archived program resumed/);
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.plan.id),firstId);
+ assert.match(await pick('workspaceDayStatus218').textContent(),/Completed workout/);
+ await pick('workspaceAdditional219').click();await pick('workspaceReviewSummary218').waitFor({state:'visible'});
+ assert.match(await panel.textContent(),/separate same-day campaign/);
+ await pick('workspaceActivate218').click();await waitStatus('workspaceStatus218',/activated and acknowledged/);
+ const extraId=await q.evaluate(()=>{const s=window.workspaceFixture218.root.snapshot().state;return s.plan.id});
+ assert.notEqual(extraId,firstId);
+ await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
+ assert.equal(await pick('session212-0-0-reps').inputValue(),'');
+ await set(0,0).locator('input[name=weight]').fill('30');await set(0,0).locator('input[name=reps]').fill('4');await set(0,0).locator('input[name=seconds]').fill('15');await set(0,0).locator('input[name=done]').check();await set(0,0).locator('button[type=submit]').click();
+ await pick('sessionMeta212').locator('input[name=minutes]').fill('10');await pick('sessionMeta212').locator('button[type=submit]').click();
+ await pick('sessionSaveWorkout212').click();await waitStatus('sessionStatus212',/Partial practice workout saved/);
+ await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.match(await panel.textContent(),/30 sample XP/);
+ const recordIds=await q.evaluate(({firstId,extraId})=>{const snap=window.workspaceFixture218.root.snapshot(),s=snap.state;return {open:snap.sessionOpen,dates:s.workouts.map(x=>x.date),ids:[s.workouts.find(x=>x.planId===extraId).id,s.workouts.find(x=>x.planId===firstId).id]}},{firstId,extraId});
+ assert.equal(recordIds.open,false);assert.deepEqual(recordIds.dates,[primary.today,primary.today]);
+ // Independent result writes are not routed through a fabricated open workout.
+ await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});
+ assert.equal(await panel.locator('[data-history-workout213]').count(),2);
+ await panel.locator('[data-results-delete213="'+recordIds.ids[0]+'"]').click();await waitStatus('resultsStatus213',/Practice record deleted/);
+ await panel.locator('[data-results-tab213="rewards"]').click();assert.equal(await panel.locator('[data-reward-total213="Total XP"]').textContent(),'20');
+ await panel.locator('[data-results-tab213="history"]').click();await panel.locator('[data-results-delete213="'+recordIds.ids[1]+'"]').click();await waitStatus('resultsStatus213',/Practice record deleted/);
  assert.equal(await panel.locator('[data-history-workout213]').count(),0);
  await panel.locator('[data-results-tab213="rewards"]').click();assert.equal(await panel.locator('[data-reward-total213="Total XP"]').textContent(),'0');
- await pick('resultsBack213').click();await pick('sessionTitle212').waitFor({state:'visible'});await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await panel.locator('[data-results-tab213="military"]').click();await panel.locator('[data-military-delete214]').click();await waitStatus('resultsStatus213',/Sample CFT deleted/);
+ assert.equal(await panel.locator('[data-military-record214]').count(),0);
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().sessionOpen),false);
+ await pick('resultsBack213').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by isolated durable UI');
  await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'isolated database disposed');
  assert.ok(await q.evaluate(async()=>{try{await window.workspaceFixture218.root.readVerified();return false}catch{return true}}),'disposed database cannot write/read through root');
