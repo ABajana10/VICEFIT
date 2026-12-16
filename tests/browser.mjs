@@ -65,6 +65,23 @@ for(const screen of ['home','log','planner','body','character','more','history',
 await navigate('log');assert.equal(await p.evaluate(()=>parseFloat(getComputedStyle($('repCount182')).fontSize)),19);assert.equal(await p.evaluate(()=>parseFloat(getComputedStyle($('repCount182').closest('label')).fontSize)),17);
 await p.evaluate(()=>applyAppearance9());await p.setViewportSize({width:390,height:844});
 await navigate('settings');await p.locator('#settings [data-tab122="profile"]').click();await navigate('history');await p.locator('#history [data-tab122="records"]').click();await navigate('home');
+// CFT calculator is read-only, requires the correct ammo-lift result, and distinguishes estimates.
+await navigate('coach');
+const cft204=await p.evaluate(()=>{
+ const snapshot=JSON.stringify(state),set=(id,v)=>{$(id).value=String(v)},read=()=>{$('scoreCFT10').click();return $('cftResult10').textContent};
+ set('scoreAge10',21);set('scoreSex10','male');set('grenade134','adjusted');set('cftRawMTC133',158);set('cftRawAL133',100);set('cftRawMANUF133',124);
+ const training=read();$('cftAltitude134').checked=true;const altitude=read();
+ set('cftRawMTC133',164);set('cftRawMANUF133',132);set('cftMTC10',100);set('cftAL10',80);set('cftMANUF10',100);const conflict=read();
+ set('cftAL10',81);const confirmed=read();$('cftAltitude134').checked=false;
+ for(const id of ['cftRawMTC133','cftRawAL133','cftRawMANUF133','cftMTC10','cftAL10','cftMANUF10'])set(id,'');
+ return {training,altitude,conflict,confirmed,unchanged:JSON.stringify(state)===snapshot};
+});
+assert.match(cft204.training,/100 \+ 81 \+ 100 = 281.*Training calculation/);
+assert.match(cft204.altitude,/altitude requires all three verified points/);
+assert.match(cft204.conflict,/conflict/);
+assert.match(cft204.confirmed,/281.*not independently verified/);
+assert.equal(cft204.unchanged,true);
+await navigate('home');
 // Cross-workspace date context and stale UI controls cannot mutate unrelated records.
 await navigate('body');await p.locator('#body [data-tab122="diary"]').click();assert.equal(await p.locator('#completeFoodDay').isVisible(),true);
 let req188=await p.evaluate(()=>foodRequest);await p.locator('#body [data-tab122="meals"]').click();assert.ok(await p.evaluate(()=>foodRequest)>req188);
