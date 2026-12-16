@@ -34,7 +34,7 @@ assert.equal(await p.locator('#aiRoutinePrompt191').evaluate(el=>el.selectionSta
 assert.match(await p.locator('#aiRoutineFormat207').textContent(),/version 1/);
 let chatGPTRequests207=0;const observe207=req=>{if(/(^|\.)chatgpt\.com$/.test(new URL(req.url()).hostname))chatGPTRequests207++};
 p.on('request',observe207);
-await p.evaluate(()=>{bindAIProgram191(2);Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async v=>{window.copied207=v}}})});
+await p.locator('#aiVersion210').selectOption('2');await p.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async v=>{window.copied207=v}}})});
 assert.match(await p.locator('#aiRoutineFormat207').textContent(),/Preview only: version 2/);
 assert.equal(await p.locator('#aiRoutinePrompt191').getAttribute('data-routine-version207'),'2');
 const stagedGuide207=await p.evaluate(()=>{
@@ -72,8 +72,50 @@ const portable206=await p.evaluate(()=>{
 });
 assert.deepEqual([portable206.mode,portable206.weight,portable206.reps,portable206.seconds,portable206.registered,portable206.unchanged],['timed-reps',30,null,120,'timed-reps',true]);
 await p.locator('#importRoutine8').setInputFiles({name:'routine-v2.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(portable206.input))});
-await poll(()=>p.evaluate(()=>$('toast').textContent.includes('Unsupported routine version')&&$('importRoutine8').value===''),'staged v2 rejected by live legacy builder');
+// Stage 20A: the real picker now opens a non-activating draft/review screen.
+await p.locator('#reviewTitle210').waitFor({state:'visible'});
+assert.equal(await p.evaluate(()=>planMode),'review210');
+assert.match(await p.locator('.tracking-review210 [role=note]').textContent(),/Preview only — not activated/);
+assert.equal(await p.locator('#createPlan,#activate121').count(),0);
+assert.equal(await p.locator('#review210-0-weight').inputValue(),'30');
+assert.equal(await p.locator('#review210-0-reps').inputValue(),'');
+assert.equal(await p.locator('#review210-0-seconds').inputValue(),'120');
+assert.equal(await p.locator('#review210-0-weight').getAttribute('inputmode'),'decimal');
+assert.equal(await p.locator('#review210-0-seconds').getAttribute('inputmode'),'numeric');
+assert.equal(await p.locator('#review210-0-reps').getAttribute('placeholder'),'No target');
+assert.match(await p.locator('label[for="review210-0-reps"]').textContent(),/optional target/);
+await p.locator('#reviewUnit210').selectOption('kg');assert.equal(await p.locator('#review210-0-weight').inputValue(),'13.608');
+await p.locator('#review210-0-reps').fill('0');assert.equal(await p.locator('#review210-0-reps').evaluate(e=>e.validity.valid),false);
+await p.locator('#review210-0-reps').fill('12');await p.locator('#review210-0-seconds').fill('15');
+await p.locator('[data-review-target210="0"] button[type=submit]').click();assert.match(await p.locator('#reviewStatus210').textContent(),/Exercise targets applied/);
+await p.locator('#reviewUnit210').selectOption('lb');assert.equal(await p.locator('#review210-0-weight').inputValue(),'30');assert.equal(await p.locator('#review210-0-reps').inputValue(),'12');assert.equal(await p.locator('#review210-0-seconds').inputValue(),'15');
+await p.locator('#reviewNext210').click();assert.match(await p.locator('#reviewDayTitle210').textContent(),/Recovery/);assert.equal(await p.locator('[data-review-target210]').count(),0);
+await p.locator('#reviewDayForm210 textarea').fill('Recovery & <img src=x onerror=alert(1)>');await p.locator('#reviewDayForm210 button[type=submit]').click();
+assert.equal(await p.locator('#reviewDayForm210 textarea').inputValue(),'Recovery & <img src=x onerror=alert(1)>');assert.equal(await p.locator('.tracking-review210 img').count(),0);
+await p.locator('#reviewPrev210').click();await p.locator('#reviewMode210').selectOption('timed');await p.locator('#reviewQuery210').fill('plank');
+await p.locator('#reviewChoice210').selectOption({label:'Plank (timed) — Timed hold'});await p.locator('#reviewAddExercise210').click();
+assert.equal(await p.locator('[data-review-target210]').count(),2);assert.equal(await p.locator('#review210-1-weight,#review210-1-reps').count(),0);assert.ok(await p.locator('#review210-1-seconds').isVisible());
+await p.locator('#reviewAdd210 details summary').click();await p.locator('#reviewAdd210 input[name=custom]').check();await p.locator('#reviewAdd210 input[name=customName]').fill('Long custom timed interval exercise (timed-reps)');await p.locator('#reviewAdd210 select[name=customMode]').selectOption('timed-reps');await p.locator('#reviewAddExercise210').click();assert.equal(await p.locator('[data-review-target210]').count(),3);
+for(const width of [320,390,430]){await p.setViewportSize({width,height:844});await p.evaluate(()=>{document.documentElement.dataset.textSize='19';document.body.style.fontSize='19px'});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'review screen must reflow '+width);assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.tracking-review210 button')].every(b=>b.getBoundingClientRect().height>=44)),'review touch targets '+width)}
+await p.evaluate(()=>applyAppearance9());await p.setViewportSize({width:390,height:844});
+const [download210]=await Promise.all([p.waitForEvent('download'),p.locator('#reviewDownload210').click()]);
+assert.equal(download210.suggestedFilename(),'VICEFIT-routine-v2.json');const exported210=JSON.parse(await readFile(await download210.path(),'utf8'));
+assert.equal(exported210.version,2);assert.deepEqual(exported210.units,{weight:'lb',duration:'sec'});
+assert.deepEqual(exported210.plan.templates.find(t=>t.id==='practice').exercises.map(e=>[e.name,e.reps,e.seconds??null]),[['Ammo-can lifts (timed-reps)',12,15],['Plank (timed)',30,null],['Long custom timed interval exercise (timed-reps)',null,15]]);
+assert.equal(exported210.plan.dayNotes[1],'Recovery & <img src=x onerror=alert(1)>');
+assert.ok(await p.evaluate(input=>trackingRoutineValidate206(state,input,exerciseLibrary()).version===2,exported210));
+assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191,'v2 editing/export does not change active state');
+await p.locator('#reviewClose210').click();await p.locator('#newTracking210').waitFor({state:'visible'});
+await p.locator('#newTracking210').click();await p.locator('#reviewTitle210').waitFor({state:'visible'});
+await p.locator('#reviewMeta210 input[name=name]').fill('Manual repeating draft');
+await p.locator('#reviewMeta210 input[name=duration]').fill('180');await p.locator('#reviewMeta210 button[type=submit]').click();
+await p.locator('#reviewDay210').selectOption('179');assert.equal(await p.locator('#reviewDay210 option').count(),180);
+await p.locator('#review210-0-seconds').fill('20');await p.locator('[data-review-target210="0"] button[type=submit]').click();assert.equal(await p.locator('#review210-0-seconds').inputValue(),'20');
+await p.locator('#reviewPrev210').click();assert.equal(await p.locator('#review210-0-seconds').inputValue(),'15');
+assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191,'manual draft remains separate');
+await p.locator('#reviewReturn210').click();await p.locator('#importRoutine8').waitFor({state:'visible'});
 assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191);
+
 await p.locator('#importRoutine8').setInputFiles({name:'VICEFIT-routine.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(example191))});
 await p.locator('#activate121').waitFor({state:'visible'});assert.equal(await p.locator('#name121').inputValue(),'Example only');
 await p.locator('#preview121').selectOption('2');assert.match(await p.locator('#previewBody121').textContent(),/Hamstring Stretch/);
