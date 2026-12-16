@@ -654,6 +654,55 @@ try{
  assert.ok(await q.evaluate(async ({revision})=>{const disk=await read9(db9);return disk.revision===revision&&disk.map.get(TRACKING_STORAGE_KEY208)==='{"version":99}'},migration));
  assert.deepEqual(qErrors,[]);
 }finally{await isolated211.close()}
+// Stage 20E2a: real version-2 primary reader and account/planner UI.
+// Only this disposable browser context performs fixture migration/activation.
+const accountContext217=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
+try{
+ const q=await accountContext217.newPage(),errs=[];q.on('pageerror',e=>errs.push(e.message));q.on('dialog',d=>d.accept());await q.goto(url);await settle(q);
+ if(await q.locator('#tourSkip122').isVisible()){await q.locator('#tourSkip122').click();await settle(q)}
+ assert.ok(await q.evaluate(()=>mutation124(()=>{state.name='Root account fixture';state.days[day()]={water:58}},null,'fixture saved')));await settle(q);
+ const seeded=await q.evaluate(async()=>{
+  const today=day(),lib=exerciseLibrary(),seed=await trackingStorageRead208(db9,today,lib);
+  await trackingStorageWrite208(db9,seed.ticket,null,{today,library:lib,confirmed:true,migrate:true});
+  const root=await trackingRootController216(trackingSessionDurable212(db9,today,lib),{today,library:lib}),source=aiRoutineExample207(today);
+  source.plan.duration=180;source.plan.cycle=Array.from({length:180},(_,i)=>source.plan.cycle[i%4]);delete source.plan.dayNotes;const raw=JSON.stringify(source);
+  await root.activateRoutine(await root.reviewRoutine(raw,{id:'account-archive217',start:shiftDate(today,-2)}),true);
+  const c=await root.openSession(today);c.change({action:'set',i:0,j:0,changes:{weight:'30',reps:'0',seconds:'15'},unit:'lb',done:true});c.change({action:'meta',values:{minutes:20,notes:'Archived partial'}});await c.saveWorkout({confirmed:true,allowPartial:true,id:'account-partial217'});await root.closeSession(c);
+  await root.activateRoutine(await root.reviewRoutine(raw,{id:'account-active217',start:today}),true);
+  const draft=await root.openSession(today);draft.change({action:'meta',values:{notes:'Preserved draft'}});await draft.saveDraft();await root.closeSession(draft);
+  const disk=await read9(db9),view=trackingAccountView217(root.snapshot().state,{today,library:lib});
+  return {revision:disk.revision,records:JSON.stringify([...disk.map]),xp:trackingNumber213(view.totalXP)}
+ });
+ await q.reload();await q.locator('#trackingAccountOpen217').waitFor({state:'visible'});
+ await q.locator('#trackingAccountOpen217').click();await q.locator('#accountTitle217').waitFor({state:'visible'});
+ const panel=q.locator('#trackingAccountPanel217');
+ assert.match(await panel.textContent(),/Root account fixture/);
+ assert.equal(await panel.locator('[data-account-stat217="Total XP"]').textContent(),seeded.xp);
+ assert.equal(await panel.locator('#accountDay217 option').count(),180);
+ assert.match(await panel.locator('[data-account-day-status217]').textContent(),/Saved draft/);
+ assert.match(await panel.textContent(),/Protected drafts \(1\)/);
+ await panel.locator('#accountPlan217').selectOption('account-archive217');
+ await poll(async()=>/Partial workout/.test(await panel.locator('[data-account-day-status217]').textContent()),'archived partial');
+ assert.match(await panel.textContent(),/12 reps · 15 sec/);assert.match(await panel.textContent(),/Planned targets only/);
+ await panel.locator('#accountUnit217').selectOption('kg');
+ await poll(async()=>/kg · 12 reps · 15 sec/.test(await panel.textContent()),'metric planned target');
+ await panel.locator('#accountDay217').selectOption('1');
+ await poll(async()=>/Recovery day/.test(await panel.locator('[data-account-day-status217]').textContent()),'archived rest day');
+ for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'account reflow '+width)}
+ await panel.locator('#accountHistory217').click();await q.locator('#resultsTitle213').waitFor({state:'visible'});
+ assert.match(await q.locator('#trackingResultsPanel213').textContent(),/0 reps · 15 sec/);
+ await q.locator('[data-results-tab213="rewards"]').click();
+ assert.ok(await q.locator('[data-reward-total213="Total XP"]').isVisible());
+ await q.locator('#resultsBack213').click();
+ assert.ok(await q.evaluate(async({revision,records})=>{const disk=await read9(db9);return disk.revision===revision&&!delta9(disk.map,new Map(JSON.parse(records))).length},seeded),'all primary account views preserve exact bytes and revision');
+ await q.locator('#trackingAccountOpen217').click();await panel.locator('#accountTitle217').waitFor({state:'visible'});
+ await q.evaluate(async()=>{const root=await trackingRootController216(trackingSessionDurable212(db9,day(),exerciseLibrary())),c=await root.openSession(day());c.change({action:'meta',values:{notes:'Other writer changed draft'}});await c.saveDraft();await root.closeSession(c)});
+ await panel.locator('#accountDay217').selectOption('1');
+ await poll(async()=>/reopen before reviewing/i.test(await panel.textContent()),'stale account reader refuses update');
+ assert.equal(await panel.locator('#accountDay217').count(),0);
+ assert.deepEqual(errs,[]);
+}finally{await accountContext217.close()}
+
 // A previously migrated app with inaccessible IndexedDB must not boot stale localStorage.
 const unavailable211=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',bypassCSP:true});
 try{
