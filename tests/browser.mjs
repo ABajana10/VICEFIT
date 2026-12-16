@@ -130,6 +130,31 @@ assert.equal(await p.locator('#session212-0-0-seconds').inputValue(),'15');asser
 await p.locator('#sessionSaveWorkout212').click();await poll(async()=>/Partial practice workout saved/.test(await p.locator('#sessionStatus212').textContent()),'practice partial commit');
 assert.deepEqual(await p.evaluate(()=>{const x=trackingSessionUI212.controller.snapshot().state.workouts[0];return [x.status124,x.minutes,x.exercises[0].weight,x.exercises[0].reps,x.exercises[0].seconds,x.xp]}),['partial',20,30,0,15,20]);
 assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191,'practice cannot change actual diary');
+// Stage 20D1: actual session results dashboard uses committed measurements only.
+await p.locator('#sessionResults213').click();await p.locator('#resultsTitle213').waitFor({state:'visible'});
+assert.match(await p.locator('#resultsTitle213').textContent(),/Practice results/);
+assert.equal(await p.locator('[data-history-workout213]').count(),1);
+assert.match(await p.locator('[data-history-workout213]').textContent(),/30 lb · 0 reps · 15 sec/);
+assert.match(await p.locator('[data-history-workout213]').textContent(),/partial/);
+assert.equal(await p.locator(' .tracking-results213 img').count(),0);
+await p.locator('[data-results-tab213="analytics"]').click();
+await p.locator('#resultsExercise213').selectOption({label:'Ammo-can lifts (timed-reps) — Timed repetitions'});
+await p.locator('#resultsMetric213').selectOption('timedReps');
+assert.equal(await p.locator('[data-results-date213] strong').textContent(),'0');
+await p.locator('#resultsMetric213').selectOption('timedSeconds');assert.equal(await p.locator('[data-results-date213] strong').textContent(),'15');
+await p.locator('[data-results-tab213="records"]').click();assert.match(await p.locator('.tracking-results213').textContent(),/No qualifying records/);
+await p.locator('[data-results-tab213="rewards"]').click();assert.equal(await p.locator('[data-reward-total213="Total XP"]').textContent(),'20');
+await p.locator('[data-results-tab213="military"]').click();assert.match(await p.locator('[data-cft-attempt213]').textContent(),/No official points or test count/);assert.equal(await p.locator('[data-cft-best213]').textContent(),'None');
+await p.locator('#resultsUnit213').selectOption('kg');await p.locator('[data-results-tab213="history"]').click();
+assert.match(await p.locator('[data-history-workout213]').textContent(),/13.608 kg · 0 reps · 15 sec/);
+for(const width of [320,390,430]){await p.setViewportSize({width,height:844});for(const tab of ['history','analytics','records','rewards','military','export']){await p.locator('[data-results-tab213="'+tab+'"]').click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'results mobile layout '+width+' '+tab)}}
+await p.setViewportSize({width:390,height:844});await p.locator('[data-results-tab213="export"]').click();const [csv213]=await Promise.all([p.waitForEvent('download'),p.locator('#resultsCSV213').click()]);
+assert.equal(csv213.suggestedFilename(),'VICEFIT-practice-workouts.csv');const csvText213=await readFile(await csv213.path(),'utf8');assert.match(csvText213,/"weight_lb","reps","type","RPE","tracking_mode","assistance_lb","seconds"/);assert.match(csvText213,/,"30","0","normal","8","timed-reps","","15",/);
+await p.locator('[data-results-tab213="history"]').click();await p.locator('[data-results-delete213]').click();await poll(async()=>/Practice record deleted/.test(await p.locator('#resultsStatus213').textContent()),'practice deletion acknowledged');
+assert.equal(await p.locator('[data-history-workout213]').count(),0);await p.locator('[data-results-tab213="rewards"]').click();assert.equal(await p.locator('[data-reward-total213="Total XP"]').textContent(),'0');
+assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191,'sample history, records, export and delete never change real primary data');
+await p.locator('#resultsBack213').click();await p.locator('#sessionTitle212').waitFor({state:'visible'});
+
 for(const width of [320,390,430]){await p.setViewportSize({width,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'practice session mobile layout '+width);assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.tracking-session212 button')].filter(b=>b.getBoundingClientRect().height>0).every(b=>b.getBoundingClientRect().height>=44)),'practice touch targets '+width)}
 await p.setViewportSize({width:390,height:844});await p.locator('#sessionBack212').click();await p.locator('#reviewTitle210').waitFor({state:'visible'});
 assert.equal(await p.evaluate(()=>trackingSessionUI212),null);assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191);
@@ -455,7 +480,7 @@ const storage212=await p.evaluate(async()=>{
   const reopened=await trackingSessionController212(trackingSessionDurable212(a,today,lib),{...opts,token:'durable-reload212'});out.partial=reopened.snapshot().session.source==='partial'&&reopened.snapshot().state.workouts[0].exercises[0].reps===0&&reopened.snapshot().state.workouts[0].xp===20;
   reopened.change({action:'set',i:0,j:1,changes:{weight:'30',reps:'12',seconds:'120'},unit:'lb',done:true});time++;await reopened.saveWorkout({id:'durable-record212',confirmed:true});
   const final=await trackingStorageRead208(b,today,lib),raw=await read9(b);out.complete=final.ok&&final.state.workouts.length===1&&final.state.workouts[0].status124==='complete'&&final.state.workouts[0].recordRevision199===2&&final.state.workouts[0].xp===20&&Object.keys(final.state.v9.trackingJournal199.drafts).length===0;
-  out.undo=!!raw.undo208&&raw.undo===null;
+  out.undo=!!raw.undo208&&raw.undo===null;out.receipts=Array.isArray(final.state.v9.trackingReceipts208)&&final.state.v9.trackingReceipts208.length>0&&reopened.takeNotices().length===0;
   return out
  }finally{a.close();b.close();indexedDB.deleteDatabase(name)}
 });
@@ -495,6 +520,11 @@ try{
  await q.reload();await q.locator('#trackingVerified211').waitFor({state:'visible'});
  assert.equal(await q.locator('#recoverFile9').count(),0);assert.equal(await q.locator('#trackingRaw211').isVisible(),true);
  assert.ok(await q.evaluate(()=>loadBlocked9&&!dbReady9&&trackingReadOnly211&&storageMode9==='readonly'&&document.querySelector('.nav').inert));
+ await q.locator('#trackingResultsOpen213').click();await q.locator('#resultsTitle213').waitFor({state:'visible'});assert.match(await q.locator('#resultsTitle213').textContent(),/Read-only saved database snapshot/);
+ assert.equal(await q.locator('[data-results-delete213]').count(),0);await q.locator('[data-results-tab213="rewards"]').click();assert.ok(await q.locator('[data-reward-total213="Total XP"]').isVisible());
+ await q.locator('[data-results-tab213="history"]').click();assert.match(await q.locator('.tracking-results213').textContent(),/No saved workouts/);await q.locator('#resultsBack213').click();assert.equal(await q.locator('#resultsTitle213').count(),0);
+ assert.ok(await q.evaluate(async({revision,records})=>{const disk=await read9(db9);return disk.revision===revision&&!delta9(disk.map,new Map(JSON.parse(records))).length},migration),'read-only results leave database exactly unchanged');
+
  assert.ok(await q.evaluate(async()=>{try{await replaceDatabase127(prepareBackup146(defaults()));return false}catch(e){return /read-only/.test(e.message)}}),'direct legacy replacement rejected');
  for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'tracking recovery reflow '+width)}
  const [verified]=await Promise.all([q.waitForEvent('download'),q.locator('#trackingVerified211').click()]);
