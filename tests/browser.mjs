@@ -407,6 +407,63 @@ const backup209=await p.evaluate(async()=>{
  }finally{a.close();b.close();indexedDB.deleteDatabase(name)}
 });
 for(const [test,passed] of Object.entries(backup209))assert.equal(passed,true,'Stage 19 IndexedDB '+test);
+// Stage 20B: exercise the real primary database and startup in an isolated browser context.
+const isolated211=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
+try{
+ const q=await isolated211.newPage(),qErrors=[];q.on('pageerror',e=>qErrors.push(e.message));q.on('dialog',d=>d.accept());await q.goto(url);await settle(q);
+ if(await q.locator('#tourSkip122').isVisible()){await q.locator('#tourSkip122').click();await settle(q)}
+ assert.ok(await q.evaluate(()=>mutation124(()=>{state.name='Primary preflight fixture';state.days[day()]={water:12}},null,'fixture saved')));await settle(q);
+ await q.evaluate(()=>show('settings'));
+ await q.locator('#trackingPrepare211').click();await q.locator('#trackingPreflightBackup211').waitFor({state:'visible'});
+ assert.match(await q.locator('#trackingReadiness211').textContent(),/Verified version 1 database/);
+ const [preflight]=await Promise.all([q.waitForEvent('download'),q.locator('#trackingPreflightBackup211').click()]);
+ assert.equal(preflight.suggestedFilename(),'VICEFIT-pre-upgrade-backup.json');
+ const preflightText=await readFile(await preflight.path(),'utf8');
+ assert.ok(await q.evaluate(async text=>{const a=await trackingBackupDecode209(text),b=await read9(db9);return a.sourceVersion===1&&!delta9(a.map,b.map).length&&a.state.days[day()].water===12},preflightText));
+ const q2=await isolated211.newPage();q2.on('pageerror',e=>qErrors.push(e.message));await q2.goto(url);await settle(q2);
+ assert.ok(await q2.evaluate(()=>mutation124(()=>{state.name='Other tab saved'},null,'fixture saved')));await settle(q2);
+ await q.locator('#trackingPreflightBackup211').click();await poll(async()=>/Saved data changed/.test(await q.locator('#trackingPreflightStatus211').textContent()),'preflight stale after another tab writes');
+ await q.reload();await settle(q);
+ // Exact record byte conflicts count even without a revision increment.
+ await q2.evaluate(async()=>{const raw=await read9(db9),meta=JSON.parse(raw.map.get('meta'));meta.name='Same revision outside edit';await new Promise((resolve,reject)=>{const tx=db9.transaction('records','readwrite');tx.objectStore('records').put(JSON.stringify(meta),'meta');tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)})});
+ assert.equal(await q.evaluate(()=>mutation124(()=>{state.name='Should not overwrite'},null,'fixture saved')),false);
+ assert.equal(await q.evaluate(async()=>JSON.parse((await read9(db9)).map.get('meta')).name),'Same revision outside edit');
+ await q.reload();await settle(q);await q2.reload();await settle(q2);
+ const migration=await q2.evaluate(async()=>{const first=await trackingStorageRead208(db9),before=await read9(db9),review=await trackingPrimaryReview211(db9,before.map,before.revision);let forged=false;try{await trackingPrimaryReviewCheck211(db9,{...review})}catch{forged=true}
+  const exported=await trackingPrimaryReviewCheck211(db9,review),backup=await trackingBackupDecode209(exported);if(delta9(before.map,backup.map).length)throw Error('Backup mismatch');
+  // Explicit migration ONLY in this isolated test database, never exposed in the UI.
+  const next=await trackingStorageWrite208(db9,first.ticket,null,{confirmed:true,migrate:true});
+  return {forged,version:next.ticket.version,revision:next.ticket.revision,records:next.ticket.records,priorRevision:before.revision};
+ });
+ assert.ok(migration.forged&&migration.version===2&&migration.revision===migration.priorRevision+1);
+ assert.equal(await q.evaluate(()=>mutation124(()=>{state.name='Stale legacy write'},null,'fixture saved')),false);
+ assert.ok(await q.evaluate(async()=>{const disk=await read9(db9);try{await commit9(db9,[],disk.revision,null);return false}catch(e){return /Newer tracking storage/.test(e.message)}}),'legacy writer cannot write even with current revision');
+ await q.reload();await q.locator('#trackingVerified211').waitFor({state:'visible'});
+ assert.equal(await q.locator('#recoverFile9').count(),0);assert.equal(await q.locator('#trackingRaw211').isVisible(),true);
+ assert.ok(await q.evaluate(()=>loadBlocked9&&!dbReady9&&trackingReadOnly211&&storageMode9==='readonly'&&document.querySelector('.nav').inert));
+ assert.ok(await q.evaluate(async()=>{try{await replaceDatabase127(prepareBackup146(defaults()));return false}catch(e){return /read-only/.test(e.message)}}),'direct legacy replacement rejected');
+ for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'tracking recovery reflow '+width)}
+ const [verified]=await Promise.all([q.waitForEvent('download'),q.locator('#trackingVerified211').click()]);
+ assert.equal(verified.suggestedFilename(),'VICEFIT-verified-backup-v2.json');
+ assert.ok(await q.evaluate(async ({text,records,revision})=>{const decoded=await trackingBackupDecode209(text),disk=await read9(db9);return decoded.sourceVersion===2&&decoded.state.name==='Same revision outside edit'&&decoded.state.days[day()].water===12&&disk.revision===revision&&!delta9(disk.map,decoded.map).length&&!delta9(disk.map,new Map(JSON.parse(records))).length},{text:await readFile(await verified.path(),'utf8'),records:migration.records,revision:migration.revision}));
+ const [diagnostic]=await Promise.all([q.waitForEvent('download'),q.locator('#trackingRaw211').click()]);assert.equal(JSON.parse(await readFile(await diagnostic.path(),'utf8')).format,'VICEFIT-raw-recovery');
+ // Unknown schema is quarantined, not eligible for the old restore pathway.
+ await q2.evaluate(()=>new Promise((resolve,reject)=>{const tx=db9.transaction('records','readwrite');tx.objectStore('records').put('{"version":99}',TRACKING_STORAGE_KEY208);tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)}));
+ await q.reload();await q.locator('#trackingRaw211').waitFor({state:'visible'});assert.equal(await q.locator('#trackingVerified211,#recoverFile9').count(),0);assert.match(await q.locator('#recovery9').textContent(),/recovery required/i);
+ const [corrupt]=await Promise.all([q.waitForEvent('download'),q.locator('#trackingRaw211').click()]);const recovered=JSON.parse(await readFile(await corrupt.path(),'utf8'));assert.equal(new Map(recovered.records).get('schema:tracking208'),'{"version":99}');
+ assert.ok(await q.evaluate(async ({revision})=>{const disk=await read9(db9);return disk.revision===revision&&disk.map.get(TRACKING_STORAGE_KEY208)==='{"version":99}'},migration));
+ assert.deepEqual(qErrors,[]);
+}finally{await isolated211.close()}
+// A previously migrated app with inaccessible IndexedDB must not boot stale localStorage.
+const unavailable211=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',bypassCSP:true});
+try{
+ await unavailable211.addInitScript(()=>{localStorage.setItem('vicefit.primary9','1');localStorage.setItem('vicefit.v1','{"name":"Stale older copy"}');Object.defineProperty(indexedDB,'open',{configurable:true,value:()=>{throw Error('Injected unavailable primary')}})});
+ const q=await unavailable211.newPage();await q.goto(url);await q.locator('#trackingLegacyRaw211').waitFor({state:'visible'});
+ assert.equal(await q.locator('#recoverFile9').count(),0);assert.match(await q.locator('#recovery9').textContent(),/No fallback or replacement/);
+ assert.ok(await q.evaluate(()=>trackingReadOnly211&&!dbReady9&&loadBlocked9&&localStorage.getItem('vicefit.v1')==='{"name":"Stale older copy"}'));
+ const [old]=await Promise.all([q.waitForEvent('download'),q.locator('#trackingLegacyRaw211').click()]);assert.equal(await readFile(await old.path(),'utf8'),'{"name":"Stale older copy"}');
+}finally{await unavailable211.close()}
+
 
 
 await navigate('settings');await p.evaluate(async()=>{let legacy=defaults();legacy.name='Legacy recovery fixture';await dbAction('readwrite',s=>s.put({raw:JSON.stringify(legacy),at:'2025-01-01'},'latest'))});await p.locator('#restore7').evaluate(e=>{let q=e.closest('[data-group122]');if(q){let b=document.querySelector('#settings [data-tab122="'+q.dataset.group122+'"]');if(b)b.click()}});await p.locator('#restore7').click();await poll(()=>p.evaluate(()=>state.name==='Legacy recovery fixture'),'legacy snapshot restoration completes');await settle(p);assert.equal(await p.evaluate(()=>state.name),'Legacy recovery fixture');assert.equal(await p.evaluate(()=>state.workouts.length),0);assert.equal(await p.evaluate(()=>Object.keys(state.v9.archives).length),0);await p.reload();await settle(p);assert.equal(await p.evaluate(()=>state.name),'Legacy recovery fixture');assert.equal(await p.locator('#tourSkip122').isVisible(),true,'legacy backup without walkthrough preference opens setup');await p.locator('#tourSkip122').click();await settle(p);await p.locator('#tourOverlay122').waitFor({state:'detached'});assert.equal(await p.evaluate(()=>state.name),'Legacy recovery fixture');
