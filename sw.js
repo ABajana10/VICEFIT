@@ -1,7 +1,7 @@
 // Each offline HTML response must match the exact deployed release bytes.
 // Unverified third-party scripts are never persisted by this service worker.
 const CORE=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.72</title>',HTML_SHA256='4349a00fec0620c17184465db545523e39e8ea6cb8f164fb265d24f37662bd2b';
+const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.72</title>',HTML_SHA256='2c300f8253ddd3da83083a010c6733788348efd3ca33c18c32b41de02587a763';
 const CACHE='vicefit-v1372-'+HTML_SHA256;
 function unavailable(){return new Response('VICEFIT offline files are unavailable or an update is incomplete. Reopen when online.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
 async function matchingHTML(r){if(!r?.ok||r.type==='opaque'||r.redirected)return false;try{let bytes=await r.clone().arrayBuffer();if(bytes.byteLength>2000000)return false;let digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')===HTML_SHA256}catch{return false}}
