@@ -150,6 +150,12 @@ assert.match(await p.locator('[data-history-workout213]').textContent(),/13.608 
 for(const width of [320,390,430]){await p.setViewportSize({width,height:844});for(const tab of ['history','analytics','records','rewards','military','export']){await p.locator('[data-results-tab213="'+tab+'"]').click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'results mobile layout '+width+' '+tab)}}
 await p.setViewportSize({width:390,height:844});await p.locator('[data-results-tab213="export"]').click();const [csv213]=await Promise.all([p.waitForEvent('download'),p.locator('#resultsCSV213').click()]);
 assert.equal(csv213.suggestedFilename(),'VICEFIT-practice-workouts.csv');const csvText213=await readFile(await csv213.path(),'utf8');assert.match(csvText213,/"weight_lb","reps","type","RPE","tracking_mode","assistance_lb","seconds"/);assert.match(csvText213,/,"30","0","normal","8","timed-reps","","15",/);
+// Save a verified sample backup while the original workout is still present.
+await p.locator('[data-results-tab213="recovery"]').click();
+const [backup215]=await Promise.all([p.waitForEvent('download'),p.locator('#recoveryPlain215').click()]);
+assert.equal(backup215.suggestedFilename(),'VICEFIT-practice-backup-v2.json');const backupBytes215=await readFile(await backup215.path());assert.equal(JSON.parse(backupBytes215.toString()).format,'VICEFIT-backup');
+await p.locator('#recoveryPassword215').fill('sample-browser-pass-215');const [encrypted215]=await Promise.all([p.waitForEvent('download'),p.locator('#recoveryEncrypted215').click()]);
+assert.equal(encrypted215.suggestedFilename(),'VICEFIT-practice-encrypted-v2.json');const encryptedBytes215=await readFile(await encrypted215.path());assert.equal(JSON.parse(encryptedBytes215.toString()).format,'VICEFIT-encrypted-v2');
 await p.locator('[data-results-tab213="history"]').click();await p.locator('[data-results-delete213]').click();await poll(async()=>/Practice record deleted/.test(await p.locator('#resultsStatus213').textContent()),'practice deletion acknowledged');
 assert.equal(await p.locator('[data-history-workout213]').count(),0);
 assert.match(await p.locator('.tracking-results213').textContent(),/No saved workouts/);
@@ -183,6 +189,34 @@ await p.locator('[data-results-tab213="rewards"]').click();assert.equal(await p.
 await p.locator('[data-results-tab213="military"]').click();await p.locator('[data-military-delete214]').click();await poll(()=>p.evaluate(()=>$('resultsStatus213')?.textContent.includes('Sample CFT deleted')),'manual test deleted');
 assert.equal(await p.locator('[data-military-record214]').count(),0);assert.match(await p.locator('.tracking-results213').textContent(),/0 confirmed full CFT\(s\) · 0 user-attested official/);
 assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191,'manual sample ledger is isolated from real diary');
+// Stage 20D2b: actual file picker, wrong password, immutable review, backup
+// acknowledgement, restore, undo/redo and reflow without changing primary data.
+await p.locator('[data-results-tab213="recovery"]').click();
+const chooseBackup215=async bytes=>p.locator('#recoveryFile215').setInputFiles({name:'practice-backup.json',mimeType:'application/json',buffer:bytes});
+await chooseBackup215(Buffer.from('{"format":"invalid"}'));await p.locator('#recoveryReview215').click();
+await poll(()=>p.evaluate(()=>$('recoveryStatus215')?.textContent.includes('Unsupported backup format')),'wrong format rejected');
+await chooseBackup215(encryptedBytes215);await p.locator('#recoveryPassword215').fill('wrong-password');await p.locator('#recoveryReview215').click();
+await poll(()=>p.evaluate(()=>$('recoveryStatus215')?.textContent.includes('incorrect')),'wrong backup password rejected');
+await p.locator('#recoveryPassword215').fill('sample-browser-pass-215');await p.locator('#recoveryReview215').click();
+await p.locator('#recoveryPrior215').waitFor({state:'visible'});assert.equal(await p.locator('#recoveryConfirm215').isDisabled(),true);assert.equal(await p.locator('#recoveryKeep215').isDisabled(),true);
+assert.equal(await p.evaluate(()=>trackingSessionUI212.controller.snapshot().state.workouts.length),0);
+for(const width of [320,390,430]){await p.setViewportSize({width,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'recovery review reflow '+width)}
+await p.setViewportSize({width:390,height:844});await p.locator('#recoveryCancel215').click();assert.match(await p.locator('#resultsStatus213').textContent(),/Recovery cancelled/);
+await chooseBackup215(backupBytes215);await p.locator('#recoveryReview215').click();await p.locator('#recoveryPrior215').waitFor({state:'visible'});
+const confirmRecovery215=async()=>{
+ const [prior]=await Promise.all([p.waitForEvent('download'),p.locator('#recoveryPrior215').click()]);assert.equal(prior.suggestedFilename(),'VICEFIT-practice-before-recovery-v2.json');
+ await p.locator('#recoveryKeep215').check();await p.locator('#recoveryConfirm215').click();
+ await poll(()=>p.evaluate(()=>$('resultsStatus213')?.textContent.includes('Sample recovery applied')),'recovery acknowledged');
+};
+await confirmRecovery215();
+await p.locator('[data-results-tab213="history"]').click();assert.equal(await p.locator('[data-history-workout213]').count(),1);assert.match(await p.locator('[data-history-workout213]').textContent(),/13.608 kg · 0 reps · 15 sec/);
+await p.locator('[data-results-tab213="rewards"]').click();assert.equal(await p.locator('[data-reward-total213="Total XP"]').textContent(),'20');
+await p.locator('[data-results-tab213="recovery"]').click();await p.locator('#recoveryUndo215').click();await p.locator('#recoveryPrior215').waitFor({state:'visible'});await confirmRecovery215();
+await p.locator('[data-results-tab213="history"]').click();assert.equal(await p.locator('[data-history-workout213]').count(),0);
+await p.locator('[data-results-tab213="recovery"]').click();await p.locator('#recoveryUndo215').click();await p.locator('#recoveryPrior215').waitFor({state:'visible'});await confirmRecovery215();
+await p.locator('[data-results-tab213="history"]').click();assert.equal(await p.locator('[data-history-workout213]').count(),1);
+assert.equal(await p.evaluate(()=>JSON.stringify(state)),original191,'sample recovery cannot alter primary state');
+
 
 await p.locator('#resultsBack213').click();await p.locator('#sessionTitle212').waitFor({state:'visible'});
 
@@ -462,13 +496,16 @@ const backup209=await p.evaluate(async()=>{
   out.failedRestorePreserved=same(prior,await read9(a));
   current=await trackingRestoreConfirm209(a,r,conf);
   out.restored=current.state.name==='Backup profile'&&current.state.days[today].water===20&&current.ticket.version===2;
+  out.restoreRetainsReceipt=current.state.v9.trackingReceipts208.includes('notice-209')&&r.preservedReceipts===1;
   const repeat=await trackingRestorePreview209(b,plain,opts),beforeRepeat=await read9(a);
   await trackingRestoreConfirm209(b,repeat,conf);out.idempotent=same(beforeRepeat,await read9(a));
   // The most recent successful replacement remains undoable; compare expected control bytes.
   const validUndo=await trackingUndoPreview209(b,opts);
+  const validRestore=await trackingRestorePreview209(b,plain,opts);
   const replaceControl=async(key,value)=>new Promise((resolve,reject)=>{const tx=b.transaction('control','readwrite');value===null?tx.objectStore('control').delete(key):tx.objectStore('control').put(value,key);tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)});
   await replaceControl('undo208',{version:99});
   out.undoTamper=await fails(()=>trackingUndoConfirm209(a,validUndo,{...opts,confirmed:true}));
+  out.restoreUndoTamper=await fails(()=>trackingRestoreConfirm209(a,validRestore,conf));
   out.undoTamperPreserved=(await read(a)).state.name==='Backup profile';
   // Corrupt a schema record, retain its exact diagnostic export, and restore only after
   // an explicit acknowledgement. A corrupt original is not a usable undo target.
@@ -478,7 +515,8 @@ const backup209=await p.evaluate(async()=>{
   out.rawPreserved=!recovery.validCurrent&&JSON.parse(recovery.priorBackup).records.find(x=>x[0]===TRACKING_STORAGE_KEY208)[1]==='{"version":99}';
   out.rawNotRestorable=await fails(()=>trackingBackupDecode209(recovery.priorBackup,opts));
   out.recoveryConfirmation=await fails(()=>trackingRestoreConfirm209(a,recovery,{...conf,priorExported:false}));
-  current=await trackingRestoreConfirm209(b,recovery,conf);
+  out.unknownReceipts=recovery.unknownReceipts&&await fails(()=>trackingRestoreConfirm209(b,recovery,conf));
+  current=await trackingRestoreConfirm209(b,recovery,{...conf,acknowledgeUnknownReceipts:true});
   out.recovered=current.ok&&current.state.name==='Backup profile'&&(await read9(a)).undo208===null;
   await replaceControl('revision',null);
   const damaged=await read9(a);out.invalidRevision=damaged.revision===null&&await fails(()=>trackingRestorePreview209(a,plain,opts));
@@ -518,6 +556,11 @@ const storage212=await p.evaluate(async()=>{
   out.militaryDurable=trackingMilitaryLedger204(savedMil.state).records.length===1&&savedMil.state.workouts.length===1&&savedMil.state.workouts[0].xp===20&&JSON.stringify(savedMil.state.v9.trackingReceipts208)===JSON.stringify(final.state.v9.trackingReceipts208);
   await reopened.militaryTest({action:'delete',id:'durable-cft214',expectedRevision:1,confirmed:true});const deletedMil=await trackingStorageRead208(b,today,lib);
   out.militaryDeleted=trackingMilitaryLedger204(deletedMil.state).revision===2&&trackingMilitaryLedger204(deletedMil.state).records.length===0&&deletedMil.state.workouts.length===1;
+  const beforeRecovery=await reopened.backup(),undoMil=await reopened.reviewRecovery('undo');await reopened.confirmRecovery(undoMil,{confirmed:true,priorExported:true});
+  const undoneMil=await trackingStorageRead208(b,today,lib);out.durableRecoveryUndo=trackingMilitaryLedger204(undoneMil.state).records.length===1&&trackingMilitaryLedger204(undoneMil.state).revision>2;
+  const restoreMil=await reopened.reviewRecovery('restore',beforeRecovery);await reopened.confirmRecovery(restoreMil,{confirmed:true,priorExported:true});
+  const restoredMil=await trackingStorageRead208(b,today,lib);out.durableRecoveryRestore=trackingMilitaryLedger204(restoredMil.state).records.length===0&&trackingMilitaryLedger204(restoredMil.state).revision>trackingMilitaryLedger204(undoneMil.state).revision&&JSON.stringify(restoredMil.state.v9.trackingReceipts208)===JSON.stringify(final.state.v9.trackingReceipts208)&&reopened.takeNotices().length===0;
+
 
   return out
  }finally{a.close();b.close();indexedDB.deleteDatabase(name)}
@@ -559,7 +602,7 @@ try{
  assert.equal(await q.locator('#recoverFile9').count(),0);assert.equal(await q.locator('#trackingRaw211').isVisible(),true);
  assert.ok(await q.evaluate(()=>loadBlocked9&&!dbReady9&&trackingReadOnly211&&storageMode9==='readonly'&&document.querySelector('.nav').inert));
  await q.locator('#trackingResultsOpen213').click();await q.locator('#resultsTitle213').waitFor({state:'visible'});assert.match(await q.locator('#resultsTitle213').textContent(),/Read-only saved database snapshot/);
- assert.equal(await q.locator('[data-results-delete213]').count(),0);await q.locator('[data-results-tab213="military"]').click();assert.equal(await q.locator('#militaryAdd214').count(),0);await q.locator('[data-results-tab213="rewards"]').click();assert.ok(await q.locator('[data-reward-total213="Total XP"]').isVisible());
+ assert.equal(await q.locator('[data-results-delete213]').count(),0);await q.locator('[data-results-tab213="military"]').click();assert.equal(await q.locator('#militaryAdd214').count(),0);assert.equal(await q.locator('[data-results-tab213="recovery"]').count(),0);await q.locator('[data-results-tab213="rewards"]').click();assert.ok(await q.locator('[data-reward-total213="Total XP"]').isVisible());
  await q.locator('[data-results-tab213="history"]').click();assert.match(await q.locator('.tracking-results213').textContent(),/No saved workouts/);await q.locator('#resultsBack213').click();assert.equal(await q.locator('#resultsTitle213').count(),0);
  assert.ok(await q.evaluate(async({revision,records})=>{const disk=await read9(db9);return disk.revision===revision&&!delta9(disk.map,new Map(JSON.parse(records))).length},migration),'read-only results leave database exactly unchanged');
 
