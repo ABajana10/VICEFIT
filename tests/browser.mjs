@@ -567,6 +567,41 @@ const storage212=await p.evaluate(async()=>{
 });
 for(const [key,passed] of Object.entries(storage212))assert.equal(passed,true,'Stage 20C durable controller '+key);
 
+// Stage 20E1: full root account route, not a single-session practice copy.
+const root216=await p.evaluate(async()=>{
+ const name='vicefit-stage20e1-'+Date.now(),today=day(),lib=exerciseLibrary(),open=()=>new Promise((resolve,reject)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{r.result.createObjectStore('records');r.result.createObjectStore('control')};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+ const a=await open(),b=await open(),out={},fail=async f=>{try{await f();return false}catch{return true}};let n=0;
+ try{
+  const base=prepareBackup146(defaults());base.name='Existing durable diary';base.days[today]={water:58};
+  await commit9(a,delta9(new Map(),records9(base)),0,null);
+  const seed=await trackingStorageRead208(a,today,lib),opts={today,library:lib,now:()=>Date.now(),newToken:()=>('durable-root216-'+(++n))};
+  out.v1Fenced=await fail(()=>trackingRootController216(trackingSessionDurable212(a,today,lib),opts));
+  await trackingStorageWrite208(a,seed.ticket,null,{today,library:lib,confirmed:true,migrate:true});
+  const root=await trackingRootController216(trackingSessionDurable212(a,today,lib),opts),other=await trackingRootController216(trackingSessionDurable212(b,today,lib),opts);
+  const source=aiRoutineExample207(today);source.plan.duration=180;source.plan.cycle=Array.from({length:180},(_,i)=>source.plan.cycle[i%4]);delete source.plan.dayNotes;
+  const raw=JSON.stringify(source),start=shiftDate(today,-2),review=await root.reviewRoutine(raw,{id:'durable-campaign216',start}),stale=await other.reviewRoutine(raw,{id:'stale-campaign216',start}),before=await read9(a);
+  out.review=review.trainingDays===135&&review.recoveryDays===45&&await fail(()=>root.activateRoutine({...review},true))&&await fail(()=>root.activateRoutine(review,false))&&(await read9(a)).revision===before.revision;
+  await root.activateRoutine(review,true);const first=await trackingStorageRead208(b,today,lib);
+  out.account=first.ok&&first.state.name===base.name&&first.state.days[today].water===58&&first.state.plan.id==='durable-campaign216';
+  out.stale=await fail(()=>other.activateRoutine(stale,true))&&other.snapshot().blocked;
+  await other.refresh(true);out.rest=await fail(()=>root.openSession(shiftDate(today,-1)));
+  const c=await root.openSession(today);
+  c.change({action:'set',i:0,j:0,changes:{weight:'30',reps:'0',seconds:'15'},unit:'lb',done:true});c.change({action:'meta',values:{minutes:20,notes:'Root draft'}});
+  out.dirty=await fail(()=>root.closeSession(c));await c.saveDraft();await root.closeSession(c);
+  out.draftGuard=await fail(()=>root.reviewRoutine(raw,{id:'next-root216',start}))&&await fail(()=>c.saveDraft());
+  const reopened=await trackingRootController216(trackingSessionDurable212(b,today,lib),opts),session=await reopened.openSession(today);
+  out.reopen=session.snapshot().session.source==='draft'&&session.snapshot().session.model.exercises[0].rows[0].reps===0;
+  await session.saveWorkout({confirmed:true,allowPartial:true,id:'root-real-workout216'});await reopened.closeSession(session);
+  const newer=await reopened.reviewRoutine(raw,{id:'replacement216',start:today});await reopened.activateRoutine(newer,true);
+  const disk=await trackingStorageRead208(a,today,lib);
+  out.archived=disk.ok&&disk.state.plan.id==='replacement216'&&disk.state.v9.archives['durable-campaign216'].duration===180&&disk.state.workouts.length===1&&disk.state.workouts[0].id==='root-real-workout216'&&disk.state.days[today].water===58&&disk.state.name===base.name;
+  out.staleSession=await fail(()=>root.openSession(today))&&root.snapshot().blocked;
+  await root.refresh(true);out.reconcile=root.snapshot().revision===disk.ticket.revision&&root.snapshot().state.plan.id==='replacement216';
+  return out
+ }finally{a.close();b.close();indexedDB.deleteDatabase(name)}
+});
+for(const [key,passed] of Object.entries(root216))assert.equal(passed,true,'Stage 20E1 root durable '+key);
+
 // Stage 20B: exercise the real primary database and startup in an isolated browser context.
 const isolated211=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
 try{
