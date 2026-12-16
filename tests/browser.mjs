@@ -909,6 +909,38 @@ try{
  await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'profile and preferences never touch primary account');
  await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'legacy workout test database disposed');
+ // Stage 20E3a2a: separate reviewed goals and cycling sample.
+ await q.evaluate(async()=>{
+  const workspace=await trackingWorkspace218({today:day(),library:exerciseLibrary()});window.workspaceFixture218=workspace;
+  await trackingMountWorkspace218(document.getElementById('workspaceFixturePanel218'),workspace,{raw:JSON.stringify(aiRoutineExample207(day()))});
+ });
+ await pick('workspaceTitle218').waitFor({state:'visible'});
+ await pick('workspaceStart218').fill(primary.today);await pick('workspaceReview218').click();await pick('workspaceReviewSummary218').waitFor({state:'visible'});await pick('workspaceActivate218').click();await waitStatus('workspaceStatus218',/activated and acknowledged/);
+ const goalBefore224=await q.evaluate(()=>{const x=window.workspaceFixture218.root.snapshot();return {revision:x.revision,goals:x.state.goals,profile:x.state.nutrition,workouts:x.state.workouts,reward:trackingReward205(x.state,{today:day()})}});
+ await pick('workspaceGoals224').click();await pick('workspaceGoalsTitle224').waitFor({state:'visible'});
+ const gf224=pick('workspaceGoalForm224'),bf224=pick('workspaceBasicCycleForm224'),mf224=pick('workspaceMacroCycleForm224');
+ await gf224.locator('[name=water]').fill('0');await gf224.locator('button[type=submit]').click();await waitStatus('workspaceGoalsStatus224',/positive/);
+ await gf224.locator('[name=water]').fill('110');await gf224.locator('button[type=submit]').click();await pick('workspaceGoalsReview224').waitFor({state:'visible'});
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.goals.water),goalBefore224.goals.water);
+ await pick('workspaceGoalsCancel224').click();await waitStatus('workspaceGoalsStatus224',/cancelled/);
+ await gf224.locator('[name=water]').fill('110');await gf224.locator('button[type=submit]').click();await pick('workspaceGoalsReview224').waitFor({state:'visible'});
+ await pick('workspaceGoalsConfirm224').click();await waitStatus('workspaceGoalsStatus224',/saved and acknowledged/);
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.goals.water),110);
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.nutrition),goalBefore224.profile);
+ await gf224.locator('button[type=submit]').click();await pick('workspaceGoalsReview224').waitFor({state:'visible'});await pick('workspaceGoalsConfirm224').click();await waitStatus('workspaceGoalsStatus224',/no write/);
+ await bf224.locator('[name=enabled]').check();await bf224.locator('[name=training]').fill('100');await bf224.locator('[name=rest]').fill('-100');await bf224.locator('button[type=submit]').click();await pick('workspaceGoalsReview224').waitFor({state:'visible'});await pick('workspaceGoalsConfirm224').click();await waitStatus('workspaceGoalsStatus224',/saved and acknowledged/);
+ assert.equal(await q.evaluate(()=>trackingRoutineGoal206(window.workspaceFixture218.root.snapshot().state,day()).calories),goalBefore224.goals.calories+100);
+ await mf224.locator('[name=enabled]').check();
+ for(const [key,val] of [['train-calories','2400'],['train-protein','130'],['train-carbs','290'],['train-fat','80'],['rest-calories','2300'],['rest-protein','130'],['rest-carbs','265'],['rest-fat','80']])await mf224.locator('[name='+key+']').fill(val);
+ await mf224.locator('button[type=submit]').click();await pick('workspaceGoalsReview224').waitFor({state:'visible'});await pick('workspaceGoalsConfirm224').click();await waitStatus('workspaceGoalsStatus224',/saved and acknowledged/);
+ assert.deepEqual(await q.evaluate(()=>{const s=window.workspaceFixture218.root.snapshot().state;return [trackingRoutineGoal206(s,day()).calories,trackingRoutineGoal206(s,shiftDate(day(),1)).calories]}),[2400,2300]);
+ await mf224.locator('[name=enabled]').uncheck();await mf224.locator('button[type=submit]').click();await pick('workspaceGoalsReview224').waitFor({state:'visible'});await pick('workspaceGoalsConfirm224').click();await waitStatus('workspaceGoalsStatus224',/saved and acknowledged/);
+ assert.ok(await q.evaluate(before=>{const x=window.workspaceFixture218.root.snapshot(),s=x.state;return x.revision===before.revision+4&&trackingRoutineGoal206(s,day()).calories===before.goals.calories+100&&JSON.stringify(s.workouts)===JSON.stringify(before.workouts)&&JSON.stringify(trackingReward205(s,{today:day()}))===JSON.stringify(before.reward)},goalBefore224));
+ for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'goal settings reflow '+width)}
+ await pick('workspaceGoalsBack224').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by goal changes');
+ await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'goal sample disposed');
+
  assert.deepEqual(errs,[]);
 }finally{await workspaceContext218.close()}
 
