@@ -756,7 +756,10 @@ try{
  assert.match(await pick('workspaceDayStatus218').textContent(),/Completed workout/);
  await pick('workspaceStart218').fill(primary.today);await pick('workspaceReview218').click();await pick('workspaceReviewSummary218').waitFor({state:'visible'});await pick('workspaceActivate218').click();await waitStatus('workspaceStatus218',/activated and acknowledged/);
  assert.ok(await q.evaluate(id=>{const s=window.workspaceFixture218.root.snapshot().state;return s.plan.id!==id&&s.v9.archives[id]&&s.workouts.length===1&&s.workouts[0].planId===id&&trackingMilitaryLedger204(s).records.length===1},firstId));
- await pick('workspacePlan218').selectOption(firstId);await poll(async()=>/Completed workout/.test(await pick('workspaceDayStatus218').textContent()),'archived completed record shown');assert.equal(await pick('workspaceSession218').count(),0);
+ const secondId=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.plan.id);
+ await poll(async()=>await pick('workspacePlan218').inputValue()===secondId,'new activation rendered before archived selection');
+ await pick('workspacePlan218').selectOption(firstId);await waitStatus('workspaceStatus218',/Campaign selected/);
+ assert.equal(await pick('workspacePlan218').inputValue(),firstId);await poll(async()=>/Completed workout/.test(await pick('workspaceDayStatus218').textContent()),'archived completed record shown');assert.equal(await pick('workspaceSession218').count(),0);
  // 20E2b2a: review/resume the original archive, then create a separate
  // same-day workout from its planned targets. Keep actual record identity.
  await pick('workspaceArchiveReview219').click();await pick('workspaceArchiveSummary219').waitFor({state:'visible'});
@@ -1098,6 +1101,30 @@ try{
  for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'reusable food library reflow '+width)}
  await pick('sourceBack229').click();await pick('workspaceFoodTitle228').waitFor({state:'visible'});await pick('workspaceFoodBack228').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by reusable foods');
+ await pick('workspaceMealPlan230').click();await pick('mealPlanTitle230').waitFor({state:'visible'});
+ const planToday230=await q.evaluate(()=>day()),planFuture230=await q.evaluate(()=>shiftDate(day(),1));
+ const confirm230=async()=>{await pick('mealPlanReview230').waitFor({state:'visible'});await pick('mealPlanConfirm230').click();await waitStatus('mealPlanStatus230',/saved and acknowledged/)};
+ await pick('mealPlanDate230').fill(planFuture230);await waitStatus('mealPlanStatus230',/Plan date selected/);
+ await pick('mealPlanSource230').selectOption(JSON.stringify(['favorite',favId229]));await waitStatus('mealPlanStatus230',/Meal source selected/);
+ const addForm230=pick('mealPlanAdd230');await addForm230.locator('[name=amount]').fill('1');await addForm230.locator('[name=time]').fill('12:30');await addForm230.locator('button[type=submit]').click();
+ await pick('mealPlanReview230').waitFor({state:'visible'});await pick('mealPlanCancel230').click();await waitStatus('mealPlanStatus230',/cancelled/);
+ await addForm230.locator('button[type=submit]').click();await confirm230();
+ const planned230=await q.evaluate(date=>window.workspaceFixture218.root.snapshot().state.v9.mealPlans[date].at(-1),planFuture230);
+ assert.equal(planned230.calories,312.5);assert.equal(planned230.planned230,true);
+ await pick('mealPlanPick230').selectOption(planned230.id);await waitStatus('mealPlanStatus230',/Planned entry selected/);assert.ok(await pick('mealPlanEat230').isDisabled());
+ assert.match(await pick('mealGroceryRows230').textContent(),/125 known g/);
+ const mealCopy230=pick('mealPlanCopy230');await mealCopy230.locator('[name=destination]').fill(planToday230);await mealCopy230.locator('button[type=submit]').click();await confirm230();
+ await pick('mealPlanDate230').fill(planToday230);await waitStatus('mealPlanStatus230',/Plan date selected/);
+ const mealCopied230=await q.evaluate(date=>window.workspaceFixture218.root.snapshot().state.v9.mealPlans[date].at(-1),planToday230);
+ assert.notEqual(mealCopied230.id,planned230.id);
+ await pick('mealPlanPick230').selectOption(mealCopied230.id);await waitStatus('mealPlanStatus230',/Planned entry selected/);
+ const mealEdit230=pick('mealPlanEdit230');await mealEdit230.locator('[name=amount]').fill('0.5');await mealEdit230.locator('button[type=submit]').click();await confirm230();
+ await pick('mealPlanPick230').selectOption(mealCopied230.id);await waitStatus('mealPlanStatus230',/Planned entry selected/);await pick('mealPlanEat230').click();await confirm230();
+ const mealActual230=await q.evaluate(date=>{const s=window.workspaceFixture218.root.snapshot().state;return {food:s.days[date].foods.at(-1),plans:s.v9.mealPlans[date]??[]}},planToday230);
+ assert.equal(mealActual230.food.plannedFrom230.id,mealCopied230.id);assert.equal(mealActual230.food.calories,156.25);assert.ok(!mealActual230.plans.some(x=>x.id===mealCopied230.id));
+ for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'meal planning reflow '+width)}
+ await pick('mealPlanBack230').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by meal planning');
  await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'body, food and reusable source sample disposed');
 
 
