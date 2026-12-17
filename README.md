@@ -2,7 +2,7 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.73
+**Application version:** v13.74
 
 **Web app:** https://abajana10.github.io/VICEFIT/
 
@@ -21,6 +21,16 @@ A local-first fitness journal and RPG-style progression web application.
 - Nutrition, hydration, recovery, running, military fitness records, character progression and analytics.
 - Local data persistence and backup/restore; offline core application after successful caching.
 - Light and dark themes, text size preferences and high-contrast options.
+
+## v13.74 nutrition and schedule matching
+
+Open Nutrition → Goals & body or Goals and cycling in a saved account. Review a nutrition goal and enable matching for a schedule with training and rest days. Targets use the full plan so switching away and back preserves the same baseline. Matching pauses for a single day type and resumes when a mixed plan is activated.
+
+- Today’s training demand lets you review and confirm a missed, substituted or extra session for one day. Missing logs alone never reduce a target. Choose Scheduled to reset.
+- Demand estimates use session titles, deload flags, exercises, prescribed sets and repetitions. These are planning estimates, not measured energy expenditure.
+- Changing calories alone adjusts carbohydrate grams. Changing protein, carbohydrates or fat alone updates calories. If both change, the totals must agree within 5 kcal. Manual calorie or macro edits disable cycling. Water and sleep edits retain it.
+- Enabling a cycling method replaces the previous one. Turning cycling off restores the base. Review profile changes before restarting trend suggestions.
+- If you previously used two-day matching, review and reapply your goal to enable workout-specific targets. Export a backup before updating and reopen online.
 
 ## v13.73: timed repetitions and verified saved account
 
@@ -72,6 +82,6 @@ node tests/browser.mjs
 - Hydration goals and game XP are not medical recommendations.
 - Automated WebKit testing is not a substitute for testing the deployed app on an actual iPhone.
 
-After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.73 in More, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.74 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
 
 **Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.

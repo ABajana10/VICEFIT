@@ -800,7 +800,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1373-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1374-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -808,7 +808,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1373-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1374-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
@@ -1109,7 +1109,7 @@ try{
  await mf224.locator('button[type=submit]').click();await pick('workspaceGoalsReview224').waitFor({state:'visible'});await pick('workspaceGoalsConfirm224').click();await waitStatus('workspaceGoalsStatus224',/saved and acknowledged/);
  assert.deepEqual(await q.evaluate(()=>{const s=window.workspaceFixture218.root.snapshot().state;return [trackingRoutineGoal206(s,day()).calories,trackingRoutineGoal206(s,shiftDate(day(),1)).calories]}),[2400,2300]);
  await mf224.locator('[name=enabled]').uncheck();await mf224.locator('button[type=submit]').click();await pick('workspaceGoalsReview224').waitFor({state:'visible'});await pick('workspaceGoalsConfirm224').click();await waitStatus('workspaceGoalsStatus224',/saved and acknowledged/);
- assert.ok(await q.evaluate(before=>{const x=window.workspaceFixture218.root.snapshot(),s=x.state;return x.revision===before.revision+4&&trackingRoutineGoal206(s,day()).calories===before.goals.calories+100&&JSON.stringify(s.workouts)===JSON.stringify(before.workouts)&&JSON.stringify(trackingReward205(s,{today:day()}))===JSON.stringify(before.reward)},goalBefore224));
+ assert.ok(await q.evaluate(before=>{const x=window.workspaceFixture218.root.snapshot(),s=x.state;return x.revision===before.revision+4&&trackingRoutineGoal206(s,day()).calories===before.goals.calories&&!s.v9.cycling.enabled&&JSON.stringify(s.workouts)===JSON.stringify(before.workouts)&&JSON.stringify(trackingReward205(s,{today:day()}))===JSON.stringify(before.reward)},goalBefore224));
  for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'goal settings reflow '+width)}
  await pick('workspaceGoalsBack224').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by goal changes');
