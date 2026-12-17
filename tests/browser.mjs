@@ -3,15 +3,23 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import assert from 'node:assert/strict';
+import { installTestClock, testNoon } from './test-clock.mjs';
+// Use the same advancing clock across pages and reloads, without overriding browser timers.
+const clockOffset=testNoon()-Date.now();
+async function testContext(browser,options){
+ const context=await browser.newContext(options);
+ await context.addInitScript({content:'('+installTestClock.toString()+')(Date.now()+('+clockOffset+'));'});
+ return context;
+}
 const root=resolve(import.meta.dirname,'..');
 const server=createServer(async(req,res)=>{try{const p=new URL(req.url,'http://localhost').pathname;const file=resolve(root,'.'+(p==='/'?'/index.html':p));if(!file.startsWith(root+'/')){res.writeHead(403).end();return}let data=await readFile(file);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'application/javascript','.webmanifest':'application/manifest+json','.png':'image/png'})[extname(file)]||'application/octet-stream');res.end(data)}catch{res.writeHead(404).end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/';
 const poll=async (predicate,label)=>{const deadline=Date.now()+15000;while(Date.now()<deadline){if(await predicate())return;await new Promise(r=>setTimeout(r,50))}throw Error('Timed out: '+label)};
 const settle=async p=>{await poll(()=>p.evaluate(()=>dbReady9&&!pending9&&!guarded127()&&!exclusive129),'database idle');assert.equal(await p.evaluate(()=>storageError9),'')};
 try{for(const engine of [chromium,webkit]){const browser=await engine.launch({headless:true});try{
-const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow',bypassCSP:true});
+const context=await testContext(browser,{viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow',bypassCSP:true});
 // Functional tests use a test-only CSP bypass; production CSP is unchanged.
-if(engine===chromium){const strict=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',bypassCSP:false});try{const q=await strict.newPage();await q.goto(url);await q.locator('#globalStorage9').waitFor({state:'visible'});await poll(async()=>/Saved locally|Local storage fallback/.test(await q.locator('#globalStorage9').textContent()),'production CSP boots application');assert.equal(await q.evaluate(()=>document.querySelector('meta[http-equiv="Content-Security-Policy"]').content.includes("script-src-attr 'none'")),true)}finally{await strict.close()}}
+if(engine===chromium){const strict=await testContext(browser,{viewport:{width:390,height:844},serviceWorkers:'block',bypassCSP:false});try{const q=await strict.newPage();await q.goto(url);await q.locator('#globalStorage9').waitFor({state:'visible'});await poll(async()=>/Saved locally|Local storage fallback/.test(await q.locator('#globalStorage9').textContent()),'production CSP boots application');assert.equal(await q.evaluate(()=>document.querySelector('meta[http-equiv="Content-Security-Policy"]').content.includes("script-src-attr 'none'")),true)}finally{await strict.close()}}
 const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());await p.goto(url);await settle(p);
 if(await p.locator('#tourSkip122').isVisible()){assert.equal(await p.evaluate(()=>document.querySelector('main').inert&&document.querySelector('.nav').inert),true);await p.locator('#tourSkip122').focus();await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement.id),'tourNext122');await p.locator('#tourSkip122').click();await p.locator('#tourOverlay122').waitFor({state:'detached'})}await settle(p);
 const navigate=async name=>{if(['log','history','coach','settings'].includes(name)){await p.locator('.nav [data-page="more"]').click();await p.locator('[data-more12="'+name+'"]').click()}else await p.locator('.nav [data-page="'+name+'"]').click();assert.equal(await p.evaluate(()=>page),name)};
@@ -603,7 +611,7 @@ const root216=await p.evaluate(async()=>{
 for(const [key,passed] of Object.entries(root216))assert.equal(passed,true,'Stage 20E1 root durable '+key);
 
 // Stage 20B: exercise the real primary database and startup in an isolated browser context.
-const isolated211=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
+const isolated211=await testContext(browser,{viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
 try{
  const q=await isolated211.newPage(),qErrors=[];q.on('pageerror',e=>qErrors.push(e.message));q.on('dialog',d=>d.accept());await q.goto(url);await settle(q);
  if(await q.locator('#tourSkip122').isVisible()){await q.locator('#tourSkip122').click();await settle(q)}
@@ -656,7 +664,7 @@ try{
 }finally{await isolated211.close()}
 // Stage 20E2a: real version-2 primary reader and account/planner UI.
 // Only this disposable browser context performs fixture migration/activation.
-const accountContext217=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
+const accountContext217=await testContext(browser,{viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
 try{
  const q=await accountContext217.newPage(),errs=[];q.on('pageerror',e=>errs.push(e.message));q.on('dialog',d=>d.accept());await q.goto(url);await settle(q);
  if(await q.locator('#tourSkip122').isVisible()){await q.locator('#tourSkip122').click();await settle(q)}
@@ -705,7 +713,7 @@ try{
 
 // Stage 20E2b1: complete UI transaction route in an isolated durable workspace.
 // Mount the same renderer in a dedicated browser fixture, never the primary app.
-const workspaceContext218=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
+const workspaceContext218=await testContext(browser,{viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
 try{
  const q=await workspaceContext218.newPage(),errs=[];q.on('pageerror',e=>errs.push(e.message));q.on('dialog',d=>d.accept());await q.goto(url);await settle(q);
  if(await q.locator('#tourSkip122').isVisible()){await q.locator('#tourSkip122').click();await settle(q)}
@@ -1206,7 +1214,7 @@ try{
 }finally{await workspaceContext218.close()}
 
 // A previously migrated app with inaccessible IndexedDB must not boot stale localStorage.
-const unavailable211=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',bypassCSP:true});
+const unavailable211=await testContext(browser,{viewport:{width:390,height:844},serviceWorkers:'block',bypassCSP:true});
 try{
  await unavailable211.addInitScript(()=>{localStorage.setItem('vicefit.primary9','1');localStorage.setItem('vicefit.v1','{"name":"Stale older copy"}');Object.defineProperty(indexedDB,'open',{configurable:true,value:()=>{throw Error('Injected unavailable primary')}})});
  const q=await unavailable211.newPage();await q.goto(url);await q.locator('#trackingLegacyRaw211').waitFor({state:'visible'});

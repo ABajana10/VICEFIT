@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { installTestClock, testNoon } from './test-clock.mjs';
+installTestClock(testNoon());
 async function runSuite(html,sw){
 const tests=[];const check=(v,label)=>{if(!v)throw Error(label);tests.push(label)};
 const js=html.match(/<script>([\s\S]*)<\/script>/)[1];
