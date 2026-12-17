@@ -76,4 +76,10 @@ After deployment, export a backup, close existing VICEFIT tabs/windows and reope
 
 **Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.
 
-**Before upgrading** — the full manual planner, routine folders, calendar export, Apple Health file import, PFT entry and dedicated ruck log remain on the legacy screens. Keep version 1 if you rely on them. The pre-upgrade file is a version 1 backup. Version 2 account recovery requires a verified version 2 backup. After migration, download one immediately and keep both files.
+### Saved account after upgrading
+
+Use **Build a routine** or **Edit a copy of selected routine**. Apply each draft change, then review for activation. Confirming archives the current program and preserves its history. Select a compatible campaign for routine JSON or calendar export.
+
+Open **Folders, Health, military & reports** for folder assignments, Apple Health export.xml or vicefit-health-v1 JSON, imported workout removal, PFT logging, the scoring calculator, rucks and the daily progression CSV. Imported workouts do not award training XP. Health measurements fill missing fields and preserve existing entries.
+
+Keep the version 1 pre-upgrade file and export a version 2 backup immediately after migration. For old backups, use **Convert and review version 1 backup** in recovery. Compare the replacement with current data before proceeding. Save the current backup separately before confirming. Conversion replaces newer history. Undo reverses the last change only.
