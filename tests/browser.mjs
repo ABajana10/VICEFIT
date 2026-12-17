@@ -264,6 +264,10 @@ await navigate('history');await p.locator('#history [data-tab122="records"]').cl
 await navigate('coach');await p.locator('#coach [data-tab122="recovery"]').click();assert.equal(await p.locator('#saveCheckin').isVisible(),true);await p.locator('#coach [data-tab122="running"]').click();await beforeNode('#runMiles','#gpsStart8');await p.locator('#coach [data-tab122="recovery"]').click();await navigate('home');
 // Direct navigation must select its intended subsection on the initial render.
 await navigate('settings');await p.locator('#settings [data-tab122="profile"]').click();await p.locator('#editProfile122').click();assert.equal(await p.evaluate(()=>page),'body');assert.equal(await p.locator('#body [data-tab122="profile"]').getAttribute('aria-pressed'),'true');assert.equal(await p.locator('#nutritionProfile').isVisible(),true);
+await p.locator('#fuelGoal235').selectOption('military');
+assert.equal(await p.locator('#np-target').isEditable(),false);
+await p.locator('#fuelGoal235').selectOption('lean');
+assert.equal(await p.locator('#np-target').isEditable(),true);
 await navigate('settings');await p.locator('#settings [data-tab122="profile"]').click();await p.locator('#personal122').click();assert.equal(await p.evaluate(()=>page),'character');assert.equal(await p.locator('#character [data-tab122="goals"]').getAttribute('aria-pressed'),'true');
 await p.evaluate(()=>openSearch155({page:'coach',name:'Squat'}));assert.equal(await p.evaluate(()=>page),'coach');assert.equal(await p.locator('#coach [data-tab122="exercises"]').getAttribute('aria-pressed'),'true');assert.equal(await p.locator('#libraryQuery').inputValue(),'Squat');
 await p.evaluate(()=>openObjective155('coach'));assert.equal(await p.locator('#coach [data-tab122="recovery"]').getAttribute('aria-pressed'),'true');
@@ -1133,6 +1137,11 @@ try{
  await pf225.locator('[name=sex]').selectOption('male');await pf225.locator('[name=activity]').selectOption('1.55');
  await pf225.locator('button[type=submit]').click();await pick('workspaceSettingsReview223').waitFor({state:'visible'});await pick('workspaceSettingsConfirm223').click();await waitStatus('workspaceSettingsStatus223',/saved and acknowledged/);
  await pick('workspaceSettingsBack223').click();await pick('workspaceTitle218').waitFor({state:'visible'});await pick('workspaceGoals224').click();await pick('workspaceGoalsTitle224').waitFor({state:'visible'});
+ await pick('fuelGoal235').selectOption('cut');
+ await pick('fuelWater235').fill('105');await pick('fuelSleep235').fill('8');await pick('fuelOK235').check();
+ await pick('fuelForm235').locator('button[type=submit]').click();await pick('workspaceGoalsReview224').waitFor({state:'visible'});
+ assert.match(await pick('workspaceGoalsReview224').locator('..').textContent(),/retain muscle/);
+ await pick('workspaceGoalsCancel224').click();await waitStatus('workspaceGoalsStatus224',/cancelled/);
  await enter225();await ef225.locator('button[type=submit]').click();await waitStatus('workspaceGoalsStatus224',/weight maintenance only/);
  await pick('workspaceGoalsBack224').click();await pick('workspaceTitle218').waitFor({state:'visible'});await pick('workspaceSettings223').click();await pick('workspaceSettingsTitle223').waitFor({state:'visible'});
  await pf225.locator('[name=target]').fill('170');await pf225.locator('button[type=submit]').click();await pick('workspaceSettingsReview223').waitFor({state:'visible'});await pick('workspaceSettingsConfirm223').click();await waitStatus('workspaceSettingsStatus223',/saved and acknowledged/);
