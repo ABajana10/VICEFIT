@@ -441,8 +441,18 @@ const storage208=await p.evaluate(async()=>{
   const committed=await read(b);out.saved=committed.ok&&committed.state.workouts[0].exercises[0].seconds===15&&committed.state.workouts[0].exercises[0].reps===0&&committed.state.workouts[0].xp===20;
   out.stale=await fails(()=>trackingStorageWrite208(b,current.ticket,save.next,{...opts,confirmed:true}));
   let next=structuredClone(committed.state);next.v9.trackingReceipts208=['receipt208'];next.v9.militaryTests204={version:1,revision:0,records:[]};
-  const receipt=await trackingStorageWrite208(b,committed.ticket,JSON.stringify(next),{...opts,confirmed:true});
+  let receipt=await trackingStorageWrite208(b,committed.ticket,JSON.stringify(next),{...opts,confirmed:true});
   out.receipts=receipt.ok&&receipt.state.v9.trackingReceipts208[0]==='receipt208'&&receipt.state.v9.militaryTests204.version===1;
+  // Stage 22: eight real IndexedDB write attempts from the same revision and
+  // independent database connections; only one can publish, even in a burst.
+  const burstBefore=receipt,burstTickets=await Promise.all(Array.from({length:8},(_,i)=>read(i%2?a:b)));
+  const burst=await Promise.allSettled(burstTickets.map((entry,i)=>{
+   const candidate=structuredClone(entry.state);candidate.name='Burst account '+i;
+   return trackingStorageWrite208(i%2?a:b,entry.ticket,JSON.stringify(candidate),{...opts,confirmed:true})
+  }));
+  const burstWinner=burst.findIndex(x=>x.status==='fulfilled');receipt=await read(a);
+  out.burstOneWinner=burst.filter(x=>x.status==='fulfilled').length===1&&receipt.ticket.revision===burstBefore.ticket.revision+1&&receipt.state.name==='Burst account '+burstWinner;
+  out.burstPreservesEvidence=JSON.stringify(receipt.state.workouts)===JSON.stringify(burstBefore.state.workouts)&&JSON.stringify(receipt.state.days)===JSON.stringify(burstBefore.state.days)&&JSON.stringify(receipt.state.v9.trackingReceipts208)===JSON.stringify(burstBefore.state.v9.trackingReceipts208);
   const savedRaw=await read9(a);
   // Foreign same-revision write must not be overwritten (exact-byte CAS).
   await new Promise((resolve,reject)=>{const tx=a.transaction('records','readwrite');tx.objectStore('records').put('{"water":13}','day:'+today);tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)});

@@ -3284,6 +3284,91 @@ let r=harness();await r.boot9();
 
 
 {
+ // Stage 22: deterministic bounded stress on the actual version-2 engines.
+ const ck=(v,l)=>check(v,'stage 22 stress '+l),eq=(a,b,l)=>ck(JSON.stringify(a)===JSON.stringify(b),l),today=r.day(),lib=r.exerciseLibrary();
+ const fresh=()=>r.trackingMigration208(r.records9(r.prepareBackup146(r.defaults())),today,lib).state;
+ const bad=async(fn,label)=>{let rejected=false;try{await fn()}catch{rejected=true}ck(rejected,label)};
+ const benchmarks={},measure=async(label,fn)=>{const start=performance.now(),result=await fn();benchmarks[label]=Math.round(performance.now()-start);ck(benchmarks[label]<60000,label+' completes within generous CI bound');return result};
+ const seed=fresh(),original=JSON.stringify(seed);
+ const exercises=Array.from({length:30},(_,i)=>i===0?{name:'Stress interval (timed-reps)',sets:60,weight:30,reps:12,seconds:15}:i===1?{name:'Stress lift (assisted)',sets:60,weight:20,reps:5}:i===2?{name:'Stress hold (timed)',sets:60,weight:0,reps:30}:{name:'Stress lift '+String(i).padStart(2,'0'),sets:60,weight:45,reps:8});
+ const modes=Object.fromEntries(exercises.map((e,i)=>[e.name.toLowerCase(),['timed-reps','assisted','timed'][i]??'weighted']));
+ const templates=Array.from({length:180},(_,i)=>({id:'stress-template-'+i,name:'Stress day '+i,exercises:structuredClone(exercises)}));
+ templates[0].exercises[0].setDetails=Array.from({length:60},()=>({weight:30,reps:12,seconds:15,kind:'normal'}));
+ const max={format:'VICEFIT-routine',version:2,units:{weight:'lb',duration:'sec'},plan:{id:'stress-source',name:'Maximum implicit programme',start:today,duration:180,programMode:true,carryMode:'prescribed',phaseStyle:'classic',templates,cycle:templates.map(t=>t.id),trackingModes139:modes}};
+ const raw=JSON.stringify(max),preview=await measure('maximum plan review',()=>r.trackingRoutinePreview206(seed,raw,{today,id:'stress-maximum',start:today},lib));
+ ck(preview.trainingDays===180&&preview.recoveryDays===0,'180 templates and 180 dated slots accepted');
+ for(const i of [0,179]){const day=r.trackingRoutineDay206(seed,preview,i,'kg',lib);ck(day.exercises.length===30&&day.exercises.reduce((n,e)=>n+e.rows.length,0)===1800,'30 exercises × 60 sets on day '+i);ck(day.exercises[0].rows[59].seconds===15&&day.exercises[0].mode==='timed-reps','timed measurement survives largest preview '+i)}
+ eq(JSON.stringify(seed),original,'maximum preview is non-mutating');
+ const activation=await measure('maximum plan activation',()=>r.trackingRoutineActivate206(seed,preview,{today,confirmed:true},lib)),activated=JSON.parse(activation.next);
+ const packed=await measure('maximum plan storage roundtrip',()=>r.trackingReadMap208(r.trackingPack208(activated,today,lib),today,lib).state);
+ ck(!r.delta9(r.trackingPack208(packed,today,lib),r.trackingPack208(activated,today,lib)).length,'maximum plan preserves exact storage records');eq(packed.plan,activated.plan,'maximum plan roundtrips losslessly');
+ const nextView=await measure('maximum plan account view',()=>r.trackingAccountView217(packed,{today,index:179,library:lib,unit:'kg'}));
+ ck(nextView.campaign.days.length===180&&nextView.campaign.preview.exercises.length===30,'large planner renders bounded day preview');
+ let maxSeq=0;const maxRoot=await measure('maximum plan root open',()=>r.trackingRootController216(r.trackingSessionMemory212(packed,today,lib),{today,library:lib,now:()=>Date.now(),newToken:()=>('stress-max-'+(++maxSeq))}));
+ const maxSession=await measure('1800 set session open',()=>maxRoot.openSession(today));
+ ck(maxSession.snapshot().session.model.exercises.reduce((n,e)=>n+e.rows.length,0)===1800,'largest session contains every set');
+ maxSession.change({action:'set',i:0,j:0,changes:{weight:'30',reps:'0',seconds:'15'},unit:'lb',done:true});
+ maxSession.change({action:'set',i:29,j:59,changes:{weight:'45',reps:'8'},unit:'lb',done:true});
+ maxSession.change({action:'meta',values:{minutes:20,notes:'Stress fixture'}});
+ await measure('1800 set draft save',()=>maxSession.saveDraft());await maxRoot.closeSession(maxSession);
+ const resumed=await measure('1800 set draft reopen',()=>maxRoot.openSession(today)),rows=resumed.snapshot().session.model.exercises;
+ ck(rows[0].rows[0].reps===0&&rows[0].rows[0].seconds===15&&rows[29].rows[59].reps===8,'first and final set persist with valid zero actual reps');
+ await measure('1800 set partial commit',()=>resumed.saveWorkout({confirmed:true,allowPartial:true,id:'stress-large-partial'}));await maxRoot.closeSession(resumed);
+ const partial=maxRoot.snapshot().state.workouts[0];ck(partial.status124==='partial'&&partial.exercises.length===2&&partial.exercises[0].reps===0&&partial.exercises[0].seconds===15&&partial.xp===20,'only confirmed sets persist in maximum-session partial workout');
+
+ await bad(()=>r.trackingRoutinePreview206(packed,raw,{today,id:'stress-maximum'},lib),'repeat import cannot reuse active campaign ID');
+ // One mutation at each actual limit, with immutable source evidence.
+ for(const [label,mutate] of [
+  ['181 days',p=>p.duration=181],['181 templates',p=>p.templates.push({...structuredClone(p.templates[0]),id:'overflow'})],
+  ['31 exercises',p=>p.templates[0].exercises.push({name:'Overflow lift',sets:1,weight:10,reps:1})],
+  ['61 sets',p=>{p.templates[0].exercises[1].sets=61}],['zero duration',p=>{p.templates[0].exercises[0].seconds=0}],
+  ['negative reps',p=>{p.templates[0].exercises[1].reps=-1}],['unrecognized mode',p=>{p.trackingModes139['stress lift (assisted)']='unknown'}],
+  ['unsafe name',p=>{p.templates[0].exercises[1].name='__proto__'}],['overlong note',p=>{p.dayNotes=Array.from({length:180},()=> '');p.dayNotes[0]='x'.repeat(10001)}]
+ ]){const copy=structuredClone(max);mutate(copy.plan);await bad(()=>r.trackingRoutinePreview206(seed,JSON.stringify(copy),{today,id:'stress-invalid'},lib),label+' rejected')}
+ for(const text of ['{','{"format":"VICEFIT-routine","format":"other"}','{"__proto__":{}}','['.repeat(66)+'0'+']'.repeat(66),' '.repeat(16000001)])await bad(()=>r.trackingRoutinePreview206(seed,text,{today,id:'stress-malformed'},lib),'malformed/oversized routine '+text.length+' rejected');
+ for(const [label,change] of [['nonfinite',s=>{s.days[today]={water:Infinity}}],['undefined',s=>{s.days[today]={water:undefined}}],['sparse',s=>{s.workouts=new Array(1)}],['unsafe property',s=>{s.extra=JSON.parse('{"__proto__":{"polluted":true}}')}],['cycle',s=>{s.extra=s}]]){const s=fresh();change(s);await bad(()=>r.trackingPack208(s,today,lib),label+' storage rejected')}
+ // Multi-year version-2 history; independently calculate expected day cap.
+ const longBase=r.prepareBackup146(r.defaults()),dayCount=300,perDay=10;
+ for(let d=0;d<dayCount;d++){const date=r.shiftDate(today,-d);longBase.days[date]={water:40+d%40};for(let n=0;n<perDay;n++)longBase.workouts.push({id:'stress-history-'+d+'-'+n,date,type:['Strength','Cardio','Focus'][n%3],minutes:20,xp:0,activity:'Stress activity',notes:''})}
+ r.recalc123(longBase);const history=await measure('3000 record migration',()=>r.trackingMigration208(r.records9(longBase),today,lib).state),records=r.trackingPack208(history,today,lib);
+ const rewards=await measure('3000 record reward calculation',()=>r.trackingReward205(history,{today}));
+ ck(rewards.days.length===dayCount&&rewards.totals.overall===180*dayCount&&rewards.totals.hydrationXP===0,'3000 records respect daily caps and legacy water has no retroactive XP');
+ const view=await measure('3000 record account view',()=>r.trackingAccountView217(history,{today,library:lib}));
+ ck(view.historyCount===3000&&view.totalXP===180*dayCount,'account and reward totals agree over 3000 history records');
+ const backup=await measure('3000 record backup',()=>r.trackingBackup209(records,{today,library:lib})),decoded=await measure('3000 record backup decode',()=>r.trackingBackupDecode209(backup,{today,library:lib}));
+ ck(!r.delta9(records,decoded.map).length,'large backup exact-byte roundtrip');
+ const corrupted=JSON.parse(backup);corrupted.sha256='0'.repeat(64);await bad(()=>r.trackingBackupDecode209(JSON.stringify(corrupted),{today,library:lib}),'large backup digest tampering rejected');
+ // Concurrent reviews, repeated add/edit/delete/undo/redo on an actual
+ // session adapter; independent ledger model only for the expected rep total.
+ let seq=0;const adapter=r.trackingSessionMemory212(fresh(),today,lib),opts={today,library:lib,now:()=>Date.now(),newToken:()=>('stress-op-'+(++seq))};
+ const root=await r.trackingRootController216(adapter,opts),approval={confirmed:true,priorExported:true};
+ const reps=(count,id=null)=>({date:today,action:'activity-save',id,kind:'reps',type:'Strength',activity:'Pull-ups',count:String(count),notes:'Stress burst'});
+ const save=async req=>root.confirmAccountSettings(await root.reviewAccountSettings('training-activity',req),true);
+ for(let i=0;i<12;i++){
+  const count=5+i,created=await save(reps(count)),id=created.state.workouts.at(-1).id;
+  const changed=await save(reps(count+1,id)),beforeDelete=changed.state.workouts;
+  ck(beforeDelete.length===1&&beforeDelete[0].rep182===count+1&&beforeDelete[0].xp===(count+1)/2,'burst edit exact half-point evidence '+i);
+  const removed=await save({date:today,action:'activity-delete',id});ck(removed.state.workouts.length===0,'burst deletion exact '+i);
+  const undo=await root.confirmRecovery(await root.reviewRecovery('undo'),approval);eq(undo.state.workouts,beforeDelete,'burst undo exact '+i);
+  const redo=await root.confirmRecovery(await root.reviewRecovery('undo'),approval);eq(redo.state.workouts,[],'burst redo exact '+i);
+ }
+ const beforeRace=root.snapshot();
+ const contenders=await Promise.all(Array.from({length:8},()=>r.trackingRootController216(adapter,opts)));
+ const reviews=await Promise.all(contenders.map((x,i)=>x.reviewAccountSettings('training-activity',reps(2+i))));
+ const results=await Promise.allSettled(contenders.map((x,i)=>x.confirmAccountSettings(reviews[i],true)));
+ const winner=results.findIndex(x=>x.status==='fulfilled'),afterRace=await adapter.read();
+ ck(results.filter(x=>x.status==='fulfilled').length===1&&afterRace.revision===beforeRace.revision+1,'eight competing confirms yield exactly one commit');
+ ck(afterRace.state.workouts.length===1&&afterRace.state.workouts[0].rep182===winner+2&&afterRace.state.workouts[0].xp===(winner+2)/2,'race grants exactly one correct award');
+ await bad(()=>root.reviewAccountSettings('training-activity',reps(4)),'pre-race root must refresh');
+ await root.refresh(true);
+ const snapshot=root.snapshot(),rawBackup=await root.backup(),same=await root.confirmRecovery(await root.reviewRecovery('restore',rawBackup),approval);
+ ck(same.revision===snapshot.revision,'repeated exact import is no-op');
+ eq(same.state.workouts,snapshot.state.workouts,'repeat import no duplicate award');
+ console.log('STAGE 22 STRESS TIMINGS (ms) '+JSON.stringify(benchmarks));
+}
+
+
+{
  const original=JSON.stringify(r.get()),example=r.aiRoutineExample191(),prompt=r.aiRoutinePrompt191();
  check(prompt.includes(JSON.stringify(example,null,2)),'AI prompt embeds the exact tested example');
  check(prompt.includes('programMode: true')&&prompt.includes('dayNotes')&&prompt.includes('downloadable UTF-8 .json file'),'AI prompt includes full program rules');
