@@ -1205,6 +1205,46 @@ try{
  await pick('activityRest233').click();await confirm233();assert.equal(await q.evaluate(()=>!!window.workspaceFixture218.root.snapshot().state.days[day()]?.rest),!beforeRest233);
  for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'activity/recovery reflow '+width)}
  await pick('activityBack233').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ // Stage 20E3d actual run, GPS and timer controls in the isolated account.
+ await pick('workspaceRun234').click();await pick('runTitle234').waitFor({state:'visible'});
+ const runForm234=pick('runForm234'),confirm234=async()=>{await pick('runReview234').waitFor({state:'visible'});await pick('runConfirm234').click();await waitStatus('runStatus234',/Run saved and acknowledged/)};
+ const unit234=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.v6.distanceUnit??'mi');
+ const factor234=unit234==='km'?1.609344:1;
+ await runForm234.locator('[name=distance]').fill(String(factor234));await runForm234.locator('[name=seconds]').fill('610');await runForm234.locator('[name=xp]').check();await runForm234.locator('[name=separate]').check();
+ await runForm234.locator('button[type=submit]').click();await confirm234();
+ const manual234=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.v6.runs.at(-1));assert.equal(manual234.seconds,610);assert.equal(manual234.miles,1);
+ assert.ok(await q.evaluate(id=>window.workspaceFixture218.root.snapshot().state.workouts.some(w=>w.runId123===id&&w.minutes===10),manual234.id));
+ await panel.locator('[data-run-edit234="'+manual234.id+'"]').click();await poll(async()=>/Correct run/.test(await runForm234.locator('h3').textContent()),'correct run form rendered');
+ await runForm234.locator('[name=xp]').uncheck();await runForm234.locator('button[type=submit]').click();await confirm234();
+ assert.equal(await q.evaluate(id=>window.workspaceFixture218.root.snapshot().state.workouts.some(w=>w.runId123===id),manual234.id),false);
+ await panel.locator('[data-run-delete234="'+manual234.id+'"]').click();await confirm234();
+ assert.equal(await q.evaluate(id=>window.workspaceFixture218.root.snapshot().state.v6.runs.some(w=>w.id===id),manual234.id),false);
+ const beforeTimer234=await q.evaluate(()=>JSON.stringify(window.workspaceFixture218.root.snapshot()));
+ await pick('runTimerRest234').click();await poll(async()=>/Work/.test(await pick('runTimerStatus234').textContent()),'timer started');
+ await pick('runTimerPause234').click();await poll(async()=>/Paused/.test(await pick('runTimerStatus234').textContent()),'timer paused');
+ await pick('runBack234').click();await waitStatus('runStatus234',/Clear or finish/);
+ await pick('runTimerResume234').click();await poll(async()=>!/Paused/.test(await pick('runTimerStatus234').textContent()),'timer resumed');
+ await pick('runTimerClear234').click();await poll(async()=>/No active timer/.test(await pick('runTimerStatus234').textContent()),'timer cleared');
+ assert.equal(await q.evaluate(()=>JSON.stringify(window.workspaceFixture218.root.snapshot())),beforeTimer234);
+ // Deterministic accepted GPS readings; no real location or external request.
+ await q.evaluate(()=>{window.geoOrig234=Object.getOwnPropertyDescriptor(navigator,'geolocation');Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition(fn){window.geoCallback234=fn;return 41},clearWatch(id){window.geoStopped234=id}}})});
+ await pick('runGPSStart234').click();await poll(()=>q.evaluate(()=>typeof window.geoCallback234==='function'),'GPS watch created');
+ await q.evaluate(()=>{const t=Date.now()-300000;for(const [longitude,timestamp] of [[0,t],[.004,t+180000]])window.geoCallback234({coords:{latitude:0,longitude,accuracy:5},timestamp})});
+ await poll(async()=>/2 accepted locations/.test(await pick('runGPSStatus234').textContent()),'GPS samples accepted');
+ await pick('runBack234').click();await waitStatus('runStatus234',/unfinished GPS route/);
+ await pick('runGPSStop234').click();assert.equal(await q.evaluate(()=>window.geoStopped234),41);
+ await pick('runGPSReview234').click();await confirm234();
+ const gps234=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.v6.runs.at(-1));assert.equal(gps234.route.length,2);assert.equal(gps234.seconds,180);
+ assert.equal(await q.evaluate(id=>window.workspaceFixture218.root.snapshot().state.workouts.some(w=>w.runId123===id),gps234.id),false);
+ await q.evaluate(()=>{if(window.geoOrig234)Object.defineProperty(navigator,'geolocation',window.geoOrig234);else delete navigator.geolocation;delete window.geoOrig234;delete window.geoCallback234;delete window.geoStopped234});
+ for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'runs/timers reflow '+width)}
+ await pick('runBack234').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await pick('workspaceSettings223').click();await pick('workspaceSettingsTitle223').waitFor({state:'visible'});
+ const dashboard234=pick('workspaceDashboard234');await dashboard234.locator('[name=accent]').selectOption('amber');await dashboard234.locator('[name=compact]').check();await dashboard234.locator('[name=backupDays]').selectOption('7');await dashboard234.locator('button[type=submit]').click();await pick('workspaceSettingsReview223').waitFor({state:'visible'});await pick('workspaceSettingsConfirm223').click();await waitStatus('workspaceSettingsStatus223',/saved and acknowledged/);
+ assert.deepEqual(await q.evaluate(()=>{const p=window.workspaceFixture218.root.snapshot().state.v9.preferences;return [p.accent,p.compactHome,p.backupDays124]}),['amber',true,7]);
+ await pick('workspaceSettingsBack223').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by runs, GPS and timers');
+
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by standalone rewards and missions');
  await pick('workspaceExit218').click();await poll(async()=>await pick('workspaceTitle218').count()===0,'body, food and reusable source sample disposed');
 
