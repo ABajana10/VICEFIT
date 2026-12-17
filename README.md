@@ -89,3 +89,5 @@ For a new split, use **Generate a routine by equipment**. Save or remove equipme
 If an offline browser cannot read a local file, retry from a downloaded copy or use the text entry under the Health, custom food or backup file selector. Treat clipboard contents as private. Review changes and keep the current account backup before a restore.
 
 Account Tools also includes Character Studio, personal milestones, and private progress photo comparison. In the food diary, paste nutrition facts and check the extracted amounts and serving size before saving. Photos are included in account backups.
+
+Use Account Tools to save a reusable copy of an active or archived program. Select **Start a copy from template** in the saved account to change the schedule or targets. The new draft starts today and the original template remains unchanged. If a water entry is ahead of your device clock, verify automatic date and time and reopen once the clock catches up. Preserve the backup and local data.

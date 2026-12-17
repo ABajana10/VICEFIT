@@ -812,6 +812,16 @@ try{
  await pick('folders238').locator('button').click();
  await confirmTool240();
  assert.match(await pick('folders238').textContent(),/Training/);
+ await pick('template243').locator('[name=label]').fill('Reusable program');
+ await pick('template243').locator('button').click();await confirmTool240();
+ await pick('toolsBack238').click();
+ await pick('reusable243').selectOption({label:'Training / Reusable program'});
+ await pick('openTemplate243').click();
+ assert.equal(await pick('reviewMeta210').locator('[name=name]').inputValue(),'Reusable program');
+ await pick('reviewMeta210').locator('[name=name]').fill('Edited copy');
+ await pick('reviewMeta210').locator('button[type=submit]').click();await status('reviewStatus210',/settings applied/);
+ await pick('reviewClose210').click();await pick('tools238').click();
+ assert.ok(await q.evaluate(async()=>{const s=(await trackingStorageRead208(db9)).state;return s.v7.templates.at(-1).name==='Reusable program'&&s.plan.name!=='Edited copy'}));
  for(const [id,values] of [['pft238',{pull:15,plank:150,run:1440}],['ruck238',{distance:3,minutes:45,load:30}]]){
   for(const [name,value] of Object.entries(values))await pick(id).locator('[name='+name+']').fill(String(value));
   await pick(id).locator('button').click();await confirmTool240();
