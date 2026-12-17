@@ -3162,6 +3162,18 @@ let r=harness();await r.boot9();
  let plannedBlocked234=false;try{r.trackingRunChange234(linkedSeed234,{...req234,id:run234.id},today,()=> 'unused')}catch{plannedBlocked234=true}ck234(plannedBlocked234,'planned run correction fenced');
  // Stage 20E4: frozen legacy utility state and strict primary utility checkpoints.
  const ck235=(v,l)=>check(v,'stage 20E4 '+l),now235=Date.now(),empty235={gps:null,interval:null,rest:null};
+ // The precise legacy migration fixture used by the primary mobile acceptance
+ // flow must support a read-only invalid/valid review and one confirmed program.
+ const migration235=r.prepareBackup146(r.defaults());migration235.name='Primary migration fixture';migration235.days[today]={water:24};
+ const migrated235=r.trackingMigration208(r.records9(migration235),today,lib).state;
+ const migratedRoot235=await r.trackingRootController216(r.trackingSessionMemory212(migrated235,today,lib),{today,library:lib}),migratedBefore235=migratedRoot235.snapshot();
+ let malformed235=false;try{await migratedRoot235.reviewRoutine('{',{id:'broken-primary235',start:today})}catch(e){malformed235=/Invalid JSON routine/.test(e.message)}
+ ck235(malformed235&&JSON.stringify(migratedRoot235.snapshot())===JSON.stringify(migratedBefore235),'invalid input leaves migrated diary untouched');
+ const migratedReview235=await migratedRoot235.reviewRoutine(JSON.stringify(r.aiRoutineExample207(today)),{id:'workspace-plan-primary235',start:r.shiftDate(today,-2)});
+ ck235(migratedReview235.trainingDays===3&&migratedReview235.recoveryDays===1&&JSON.stringify(migratedRoot235.snapshot())===JSON.stringify(migratedBefore235),'valid past-start preview on a migrated account is read-only');
+ await migratedRoot235.activateRoutine(migratedReview235,true);const migratedAfter235=migratedRoot235.snapshot();
+ ck235(migratedAfter235.revision===migratedBefore235.revision+1&&migratedAfter235.state.days[today].water===24&&migratedAfter235.state.name===migration235.name,'confirmed campaign preserves prior diary and identity');
+
  ck235(!r.trackingLegacyUtilityBusy235(empty235,now235),'no pending legacy utility work');
  ck235(r.trackingLegacyUtilityBusy235({...empty235,gps:'{}'},now235),'legacy GPS data must be resolved');
  ck235(r.trackingLegacyUtilityBusy235({...empty235,rest:String(now235+1000)},now235),'active legacy rest timer blocks activation');

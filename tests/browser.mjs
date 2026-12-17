@@ -689,7 +689,17 @@ try{
  assert.match(await pick('workspaceTitle218').textContent(),/Saved account/);assert.equal(await pick('workspaceExit218').textContent(),'Close account');
  assert.match(await host.textContent(),/Changes are written to your saved account/);
  const raw=await q.evaluate(()=>JSON.stringify(aiRoutineExample207(day()))),today=await q.evaluate(()=>day()),start=await q.evaluate(()=>shiftDate(day(),-2));
- await pick('workspaceRoutine218').fill(raw);await pick('workspaceStart218').fill(start);await pick('workspaceReview218').click();await pick('workspaceReviewSummary218').waitFor({state:'visible'});
+ // Prove the migrated real account can review the routine without mutating
+ // anything, then independently exercise the actual textarea/date controls.
+ assert.ok(await q.evaluate(async ({raw,start})=>{const before=await read9(db9),root=await trackingRootController216(trackingSessionDurable212(db9,day(),exerciseLibrary()),{today:day(),library:exerciseLibrary()});const review=await root.reviewRoutine(raw,{id:'primary-probe235',start});const after=await read9(db9);return review.trainingDays===3&&trackingPrimarySame211(before,after)}, {raw,start}));
+ await q.bringToFront();
+ await pick('workspaceRoutine218').fill('{');await pick('workspaceReview218').click();await status('workspaceStatus218',/Invalid JSON routine/);
+ assert.equal(await pick('workspaceReviewSummary218').count(),0);
+ await pick('workspaceRoutine218').fill(raw);await pick('workspaceStart218').fill(start);
+ assert.equal(await pick('workspaceRoutine218').inputValue(),raw);assert.equal(await pick('workspaceStart218').inputValue(),start);
+ await pick('workspaceReview218').click();
+ try{await pick('workspaceReviewSummary218').waitFor({state:'visible',timeout:5000})}
+ catch(e){throw Error('Primary routine review: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
  await pick('workspaceActivate218').click();await status('workspaceStatus218',/Program activated and acknowledged/);
  await pick('workspaceDay218').selectOption('2');await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});assert.equal(await pick('sessionTitle212').textContent(),'Workout session');
  const row=host.locator('[data-session-set212="0,0"]');
