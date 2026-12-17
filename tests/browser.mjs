@@ -1,6 +1,7 @@
 import { chromium, webkit } from 'playwright';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve, extname } from 'node:path';
 import assert from 'node:assert/strict';
@@ -752,7 +753,14 @@ try{
  assert.equal(await q.evaluate(async()=>{try{await fetch('/offline-probe-236',{cache:'no-store'});return false}catch{return true}}),true,'primary browser cannot reach the server');
  await q.locator('#primaryWorkspace235 details:has(#workspaceRoutine218) summary').click();await pick('workspaceRoutine218').fill('{');await pick('workspaceReview218').click();try{await status('workspaceStatus218',/Invalid JSON routine/)}catch(e){throw Error('Primary malformed review: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
  assert.equal(await pick('workspaceReviewSummary218').count(),0);
- await pick('planFile237').setInputFiles({name:'plan.json',mimeType:'application/json',buffer:Buffer.from(raw)});await poll(async()=>await pick('workspaceRoutine218').inputValue()===raw,'picker loads offline');await pick('workspaceStart218').fill(start);
+ const dir237=await mkdtemp(resolve(tmpdir(),'vicefit-'));
+ try{
+  const path=resolve(dir237,'plan.json');await writeFile(path,raw);
+  await pick('planFile237').waitFor({state:'visible'});await poll(()=>pick('planFile237').isEnabled(),'picker enabled');await pick('planFile237').setInputFiles(path);
+  await poll(async()=>await pick('workspaceRoutine218').inputValue()===raw,'picker loads offline');
+ }catch(e){throw Error('Offline file picker: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
+ finally{await rm(dir237,{recursive:true,force:true})}
+ await pick('workspaceStart218').fill(start);
  assert.equal(await pick('workspaceRoutine218').inputValue(),raw);assert.equal(await pick('workspaceStart218').inputValue(),start);
  await pick('workspaceReview218').click();
  try{await pick('workspaceReviewSummary218').waitFor({state:'visible',timeout:5000})}
