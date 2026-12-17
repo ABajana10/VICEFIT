@@ -1,4 +1,4 @@
-# Release audit — v13.73 candidate
+# Release audit — v13.73
 
 ## Final Stage 24 bounded audit
 
@@ -15,7 +15,7 @@ Baseline: development commit `a54abe1497f443dfff2cdbf9f0757edd70f705d6`, verifie
 | Privacy and external dependencies | Reviewed inline CSP, no-referrer and restricted food lookup destination, version-pinned optional scanner URL, cache and export safeguards. Independent penetration test, byte-integrity pinning of the third-party scanner and physical permission testing remain limitations; no new network dependency introduced. |
 | Documentation and UI | README now explains opt-in saved-account migration, recovery and offline limits rather than implying automatic upgrade. Existing mobile/browser tests cover primary and legacy routes. Actual iPhone install, lock-screen/timer behavior, GPS/camera, screen-reader and device profiling are not certified. |
 
-Local candidate verification: 13,013 regression checks passed; worker and app parse, sealed hashes are deterministic, and all eight modified files pass git diff --check. Acceptance: final exact-head full regression and both browser suites must pass before Stage 24 closes. Stage 25 alone handles release version stamping, merging, post-merge validation and Pages deployment. No open elective feature expansion; defer nonblocking enhancements to a later cycle. Preserve backups and never force updates by clearing website data.
+Stage 24 verification: [CI 49979882664](https://github.com/ABajana10/VICEFIT/actions/runs/49979882664), commit 43f364482cd4994b8593cb0c2c33dd73316f7fdc, job 154058191048, passed all 13,013 regression checks plus Chromium and WebKit. Worker/app parse and sealed hashes are deterministic. Stage 24 closed; exact stamped release must pass separately. Stage 25 alone handles release version stamping, merging, post-merge validation and Pages deployment. No open elective feature expansion; defer nonblocking enhancements to a later cycle. Preserve backups and never force updates by clearing website data.
 
 ## Historical release audit — v13.58
 
