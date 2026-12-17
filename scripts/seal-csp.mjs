@@ -14,7 +14,13 @@ const htmlHash=digest(html);
 sw=sw.replace(offlinePattern,"HTML_SHA256='"+htmlHash+"'").replace(releasePattern,"RELEASE_SHA256='"+'0'.repeat(64)+"'");
 // Hash the worker with its own digest blanked, plus every core asset. A worker-
 // only or icon-only deployment must not share the previous active cache.
-const bundle=[digest(sw),htmlHash,...['manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>digest(readFileSync(new URL('../'+name,import.meta.url))))];
+const assetNames=['manifest.webmanifest','icon-192.png','icon-512.png'],assetHashes=assetNames.map(name=>digest(readFileSync(new URL('../'+name,import.meta.url))));
+for(const [i,name] of assetNames.entries()){
+ const literal="'./"+name+"':'";
+ if(sw.split(literal).length!==2||!/^[a-f0-9]{64}'/.test(sw.split(literal)[1]))throw Error('Expected one hash for '+name);
+ sw=sw.replace(literal+sw.split(literal)[1].slice(0,64),literal+assetHashes[i]);
+}
+const bundle=[digest(sw),htmlHash,...assetHashes];
 const releaseHash=digest(bundle.join('\n'));
 sw=sw.replace(releasePattern,"RELEASE_SHA256='"+releaseHash+"'");
 writeFileSync(path,html);writeFileSync(workerPath,sw);

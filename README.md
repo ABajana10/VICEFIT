@@ -21,6 +21,14 @@ A local-first fitness journal and RPG-style progression web application.
 - Local data persistence and backup/restore; offline core application after successful caching.
 - Light and dark themes, text size preferences and high-contrast options.
 
+## v13.73 release candidate: timed repetitions and verified saved account
+
+The development branch adds an independent timed-repetition measurement (load, repetitions and seconds). Legacy timed holds remain unchanged. To enable the new account after release, use More → Settings → Version 2 storage readiness. Review the saved database, download and retain the verified backup, then explicitly confirm the migration. Reopen using **Open saved account**. Account migration disables legacy writes; it is not necessary just to keep using the existing version-1 workflows.
+
+Inside the saved account, review/import version-2 routines, select a program day, log measured timed repetitions (including valid zero-rep attempts), save/resume drafts or partial workouts, and review history/records, hydration, nutrition, rewards, military evidence and recovery. Imported workouts do not automatically count as official CFT tests. Legacy records without sufficient evidence remain protected; review or export them instead of guessing missing values.
+
+Use the saved account's recovery controls to export verified plain or encrypted backups and review recovery/undo/redo. Retain a pre-recovery backup before confirming any replacement. External food search and initially loading the optional scanner remain network-dependent; manual and saved-food logging can work offline. Do not clear website data. For offline use, first finish installation online, close/reopen the app and test airplane mode. Legacy Settings checks the controlling service worker's exact core cache; its readiness message does not guarantee browser retention or physical iPhone installation.
+
 ## v13.72: AI-assisted workout program creation
 
 Open Workout Plan → Portable workout routines → Copy ChatGPT prompt. The prompt contains a fitness assessment, the exact routine format, a sample JSON object, full 1–180 day programming rules, and validation instructions. Paste it into ChatGPT, answer the questions, download the resulting JSON, and import it on the same page. Review the start date, schedule, exercise targets and day notes before activating. The prompt is generated locally; no profile or history is transmitted automatically, and the app has no built-in AI service or API dependency. ChatGPT requires internet but imported programs work offline. Recommendations and compatibility of AI-generated files are not guaranteed; the app validates the import.
