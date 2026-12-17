@@ -1936,6 +1936,11 @@ let r=harness();await r.boot9();
    const raw=r.trackingReviewFile210(initial,draft,today,lib);
    ck((await tools.reviewRoutine(raw,{id:'activation240',start:today})).trainingDays===draft.trainingDays,'generated routine round trip '+split);
   }
+  const gearReq={action:'gear',name:'Home setup',gear:['barbell','bench']};
+  eq((await apply(gearReq)).v8.equipment.at(-1).gear,gearReq.gear,'equipment saved');
+  await bad(()=>review(gearReq),'duplicate equipment setup rejected');
+  await bad(()=>review({...gearReq,name:'Other',gear:['unknown']}),'invalid equipment rejected');
+  ck(!(await apply({action:'gear',remove:0})).v8.equipment.length,'equipment removed');
   const goal={action:'test-goal',date:today,type:'CFT',goal:'100 lifts'};
   ck((await apply(goal)).v9.military.goal===goal.goal,'military target retained');
   await bad(()=>review({...goal,date:r.shiftDate(today,-1)}),'past goal rejected');

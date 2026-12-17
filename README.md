@@ -83,3 +83,7 @@ Use **Build a routine** or **Edit a copy of selected routine**. Apply each draft
 Open **Folders, Health, military & reports** for folder assignments, Apple Health export.xml or vicefit-health-v1 JSON, imported workout removal, PFT logging, the scoring calculator, rucks and the daily progression CSV. The same screen provides account search, plate calculations, exercise memory and rules, 28-day muscle involvement, effort and workload summaries, food library transfers and military goals. Use the routine draft to insert recovery days within the 180-day limit. Imported workouts do not award training XP. Health measurements fill missing fields and preserve existing entries.
 
 Keep the version 1 pre-upgrade file and export a version 2 backup immediately after migration. For old backups, use **Convert and review version 1 backup** in recovery. Compare the replacement with current data before proceeding. Save the current backup separately before confirming. Conversion replaces newer history. Undo reverses the last change only.
+
+For a new split, use **Generate a routine by equipment**. Save or remove equipment profiles in Account Tools. Review every generated draft before activation. The account also supports separate activity and food diary CSV downloads.
+
+If an offline browser cannot read a local file, retry from a downloaded copy or use the text entry under the Health, custom food or backup file selector. Treat clipboard contents as private. Review changes and keep the current account backup before a restore.
