@@ -715,6 +715,7 @@ try{
  catch(e){throw Error('Primary routine review: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
  await pick('workspaceActivate218').click();await status('workspaceStatus218',/Program activated and acknowledged/);
  await pick('workspaceDay218').selectOption('2');await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});assert.equal(await pick('sessionTitle212').textContent(),'Workout session');
+ assert.equal(await pick('sessionSaveWorkout212').textContent(),'Save workout');assert.equal(await pick('sessionReopen212').textContent(),'Reopen saved workout');assert.equal(await pick('sessionDiscardDraft212').textContent(),'Discard draft');
  const row=host.locator('[data-session-set212="0,0"]');
  await row.locator('[name=weight]').fill('30');await row.locator('[name=reps]').fill('12');await row.locator('[name=seconds]').fill('15');await row.locator('[name=done]').check();await row.locator('button[type=submit]').click();
  const meta=pick('sessionMeta212');await meta.locator('[name=minutes]').fill('10');await meta.locator('button[type=submit]').click();await pick('sessionSaveWorkout212').click();await status('sessionStatus212',/Partial.*workout saved/);
@@ -722,6 +723,15 @@ try{
  await pick('workspaceBody226').click();await pick('workspaceBodyTitle226').waitFor({state:'visible'});
  const body=pick('workspaceBodyForm226');await body.locator('[name=water]').fill('40');await body.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await status('workspaceBodyStatus226',/saved and acknowledged/);
  await pick('workspaceBodyBack226').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ // Stage 21: exercise the real migrated account with both a workout and
+ // same-day hydration already acknowledged, not a separate sample diary.
+ await pick('workspaceFood228').click();await pick('workspaceFoodTitle228').waitFor({state:'visible'});
+ const realMeal=pick('workspaceFoodForm228');await realMeal.locator('[name=name]').fill('Combined diary meal');await realMeal.locator('[name=meal]').selectOption('Lunch');
+ for(const [key,value] of Object.entries({calories:'400',protein:'25',carbs:'50',fat:'10',fiber:'5'}))await realMeal.locator('[name='+key+']').fill(value);
+ await realMeal.locator('button[type=submit]').click();await pick('workspaceFoodReview228').waitFor({state:'visible'});await pick('workspaceFoodConfirm228').click();await status('workspaceFoodStatus228',/saved and acknowledged/);
+ await pick('workspaceFoodComplete228').click();await pick('workspaceFoodReview228').waitFor({state:'visible'});await pick('workspaceFoodConfirm228').click();await status('workspaceFoodStatus228',/saved and acknowledged/);
+ assert.deepEqual(await q.evaluate(async()=>{const {state:s}=await trackingStorageRead208(db9);return {water:s.days[day()].water,food:s.days[day()].foods[0].name,complete:s.v6.completeDays[day()],workouts:s.workouts.length}}),{water:40,food:'Combined diary meal',complete:true,workouts:1});
+ await pick('workspaceFoodBack228').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});assert.match(await pick('resultsTitle213').textContent(),/Saved account results/);
  await host.locator('[data-results-tab213=rewards]').click();assert.ok(await host.locator('[data-reward-total213="Total XP"]').isVisible());
  await pick('resultsBack213').click();await pick('workspaceTitle218').waitFor({state:'visible'});
@@ -741,8 +751,8 @@ try{
  await pick('runTimerClear234').click();await poll(()=>q.evaluate(async()=>await trackingUtilityStore235(db9)===null),'checkpoint cleared after acknowledged save');
  await pick('runBack234').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'primary account reflow '+width)}
- const final=await q.evaluate(async()=>{const d=await trackingStorageRead208(db9);return {name:d.state.name,water:d.state.days[day()].water,w:d.state.workouts.length,r:d.state.v6.runs.length}});
- assert.deepEqual(final,{name:saved.name,water:40,w:1,r:1});
+ const final=await q.evaluate(async()=>{const d=await trackingStorageRead208(db9);return {name:d.state.name,water:d.state.days[day()].water,food:d.state.days[day()].foods[0].name,complete:d.state.v6.completeDays[day()],w:d.state.workouts.length,r:d.state.v6.runs.length}});
+ assert.deepEqual(final,{name:saved.name,water:40,food:'Combined diary meal',complete:true,w:1,r:1});
  await pick('workspaceExit218').click();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await q.evaluate(async()=>{const d=await trackingStorageRead208(db9);return d.state.workouts.length===1&&d.state.v6.runs.length===1}));
  assert.deepEqual(errors235,[]);
 }finally{await primary235.close()}

@@ -3223,6 +3223,67 @@ let r=harness();await r.boot9();
 }
 
 {
+ // Stage 21: one chronological account journey across the real feature engines.
+ const ck=(v,l)=>check(v,'stage 21 combined '+l),eq=(a,b,l)=>ck(JSON.stringify(a)===JSON.stringify(b),l);
+ const today=r.day(),lib=r.exerciseLibrary(),base=r.prepareBackup146(r.defaults()),prior=r.shiftDate(today,-2);
+ base.name='Cross-feature account';const migrated=r.trackingMigration208(r.records9(base),today,lib).state;
+ let seq=0;const adapter=r.trackingSessionMemory212(migrated,today,lib),opts={today,library:lib,now:()=>Date.now(),newToken:()=>('cross-feature-'+(++seq))};
+ const root=await r.trackingRootController216(adapter,opts),raw=JSON.stringify(r.aiRoutineExample207(today)),approval={confirmed:true,priorExported:true};
+ async function apply(kind,req){const before=root.snapshot(),review=await root.reviewAccountSettings(kind,req);eq(root.snapshot(),before,kind+' review read-only');return root.confirmAccountSettings(review,true)}
+ async function activate(id,start){const preview=await root.reviewRoutine(raw,{id,start});return root.activateRoutine(preview,true)}
+ const first=await activate('combined-campaign-a',prior);
+ const mixed=await root.openSession(prior),model=mixed.snapshot().session.model;
+ eq(model.exercises.map(x=>x.mode),['weighted','assisted','timed'],'mixed-day exercise identities');
+ for(const [i,rows] of model.exercises.entries())for(const [j] of rows.rows.entries()){
+  const changes=rows.mode==='timed'?{seconds:'30'}:rows.mode==='assisted'?{weight:'20',reps:'5'}:{weight:'45',reps:'8'};
+  mixed.change({action:'set',i,j,changes,unit:'lb',done:true})
+ }
+ mixed.change({action:'meta',values:{minutes:25,notes:'Mixed mode workout'}});await mixed.saveWorkout({confirmed:true,id:'combined-mixed'});await root.closeSession(mixed);
+ const timed=await root.openSession(today);ck(timed.snapshot().session.model.exercises[0].mode==='timed-reps','independent timed-rep day');
+ timed.change({action:'set',i:0,j:0,changes:{weight:'30',reps:'12',seconds:'15'},unit:'lb',done:true});
+ timed.change({action:'meta',values:{minutes:10,notes:'Partial timed effort'}});await timed.saveDraft();await root.closeSession(timed);
+ const draft=await root.openSession(today);ck(draft.snapshot().session.source==='draft','saved timed draft resumed');await draft.saveWorkout({confirmed:true,allowPartial:true,id:'combined-timed'});await root.closeSession(draft);
+ const workoutState=root.snapshot().state,training=structuredClone(workoutState.workouts);ck(training.length===2&&training[0].id==='combined-mixed'&&training[1].id==='combined-timed','actual workouts not confused with drafts');
+ const hydration=await apply('body',{date:today,action:'save',weightUnit:'lb',waterUnit:'oz',values:{water:'80',weight:'140',sleep:'7'}});
+ const water=hydration.state.days[today],cap=water.hydrationFocusGoal190,trail=structuredClone(water.waterTrail124);
+ ck(water.water===80&&cap>0&&trail.length===1,'hydration freezes actual ceiling and trail');
+ await apply('food',{date:today,action:'add',name:'Sample meal',meal:'Lunch',values:{calories:'400',protein:'25',carbs:'50',fat:'10',fiber:'5'}});
+ const completed=await apply('food',{date:today,action:'complete',complete:true});
+ ck(r.trackingFoodView228(completed.state,today,today).complete,'food completion on same workout/hydration date');
+ eq(completed.state.days[today].waterTrail124,trail,'food completion preserves water evidence');eq(completed.state.workouts,training,'food completion preserves workouts');
+ await apply('training-activity',{date:today,action:'activity-save',id:null,kind:'minutes',type:'Focus',activity:'Breathing practice',count:'40',notes:''});
+ const extra=await apply('training-activity',{date:today,action:'activity-save',id:null,kind:'reps',type:'Strength',activity:'Pull-ups',count:'11',notes:''});
+ ck(extra.state.workouts.at(-1).rep182===11,'additional fitness preserves actual rep evidence');
+ const active=r.trackingActivityView233(extra.state,today,today);ck(active.day.Focus<=60&&active.day.hydrationXP<=20&&active.day.activityFocusXP===40,'water and Focus share cap');
+ const run=await apply('run-journal',{action:'save',id:null,date:today,distance:'1',seconds:'600',unit:'mi',includeXP:true,separate:false});
+ ck(run.state.v6.runs.length===1&&run.state.workouts.filter(w=>w.runId123===run.state.v6.runs[0].id).length===1,'one linked Cardio evidence for run');
+ const beforeCFT=r.trackingReward205(run.state,{today});
+ const cft=r.trackingCFTForm214({date:today,kind:'full-practice',age:'21',sex:'male',altitude:false,recruit:false,grenade:'adjusted',mtc:'158',ammo:'115',manuf:'124',mtcPoints:'',ammoPoints:'',manufPoints:'',officialSource:'',confirmFull:true,confirmOfficial:false},today);
+ await root.militaryTest({action:'create',id:'combined-cft',expectedRevision:0,confirmed:true,record:cft.record,confirmFull:true,confirmOfficial:false});
+ const cftState=root.snapshot().state;
+ ck(r.trackingMilitaryLedger204(cftState).records.length===1,'CFT retained independently');
+ eq(r.trackingReward205(cftState,{today}),beforeCFT,'CFT does not duplicate activity rewards');
+ const beforeUnits=root.snapshot(),converted=await apply('preferences',{units:{weight:'kg',water:'ml',height:'cm'},distanceUnit:'km',restSeconds:'120',carryDefault:'prescribed',theme:'light',textSize:19,contrast:true});
+ for(const key of ['workouts','days','goals','goalHistory'])eq(converted.state[key],beforeUnits.state[key],'unit switch preserves '+key);
+ eq(r.trackingReward205(converted.state,{today}),beforeCFT,'unit switch preserves reward calculation');
+ const beforeSwitch=root.snapshot(),archived=await activate('combined-campaign-b',today);
+ ck(archived.state.v9.archives['combined-campaign-a'].id===first.state.plan.id&&archived.state.plan.id==='combined-campaign-b','switch archives original plan identity');
+ eq(archived.state.workouts,beforeSwitch.state.workouts,'switch retains historic activities');
+ eq(archived.state.days[today].waterTrail124,trail,'switch retains hydration trail');
+ const priorBackup=await root.backup(),saved=root.snapshot(),savedReward=r.trackingReward205(saved.state,{today}),savedPR=r.trackingPREvidence202(saved.state,today);
+ const original=structuredClone(saved.state.workouts.find(w=>w.id==='combined-timed'));
+ await root.deleteWorkout({id:original.id,expectedRecord:JSON.stringify(original),confirmed:true});
+ const deleted=root.snapshot();ck(!deleted.state.workouts.some(w=>w.id===original.id),'workout deletion removes its evidence only');eq(deleted.state.days,saved.state.days,'deletion preserves diary');
+ const undo=await root.confirmRecovery(await root.reviewRecovery('undo'),approval);eq(undo.state.workouts,saved.state.workouts,'undo restores exact workout');eq(r.trackingReward205(undo.state,{today}),savedReward,'undo restores combined rewards');
+ const redo=await root.confirmRecovery(await root.reviewRecovery('undo'),approval);eq(redo.state.workouts,deleted.state.workouts,'redo repeats deletion exactly');
+ const restored=await root.confirmRecovery(await root.reviewRecovery('restore',priorBackup),approval);
+ eq(restored.state.workouts,saved.state.workouts,'backup restores exact combined activity');eq(restored.state.days,saved.state.days,'backup restores combined diary');eq(r.trackingReward205(restored.state,{today}),savedReward,'backup restores all reward totals once');eq(r.trackingPREvidence202(restored.state,today),savedPR,'backup restores PR evidence');
+ const roundtrip=r.trackingReadMap208(r.trackingPack208(restored.state,today,lib),today,lib).state;
+ eq(roundtrip,restored.state,'combined account survives versioned storage round trip');eq((await adapter.read()).state,roundtrip,'acknowledged persisted snapshot matches');
+}
+
+
+{
  const original=JSON.stringify(r.get()),example=r.aiRoutineExample191(),prompt=r.aiRoutinePrompt191();
  check(prompt.includes(JSON.stringify(example,null,2)),'AI prompt embeds the exact tested example');
  check(prompt.includes('programMode: true')&&prompt.includes('dayNotes')&&prompt.includes('downloadable UTF-8 .json file'),'AI prompt includes full program rules');
