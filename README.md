@@ -26,7 +26,7 @@ A local-first fitness journal and RPG-style progression web application.
 
 This release adds an independent timed-repetition measurement (load, repetitions and seconds). Legacy timed holds remain unchanged. To enable the new account, use More → Settings → Version 2 storage readiness. Review the saved database, download and retain the verified backup, then explicitly confirm the migration. Reopen using **Open saved account**. Account migration disables legacy writes; it is not necessary just to keep using the existing version-1 workflows.
 
-Inside the saved account, review/import version-2 routines, select a program day, log measured timed repetitions (including valid zero-rep attempts), save/resume drafts or partial workouts, and review history/records, hydration, nutrition, rewards, military evidence and recovery. Imported workouts do not automatically count as official CFT tests. Legacy records without sufficient evidence remain protected; review or export them instead of guessing missing values.
+Inside the saved account, open ChatGPT routine instructions to copy the version 2 guide. Review compatible version 1 or 2 routine JSON and download a compatible selected campaign as version 2. You can select a program day, log measured timed repetitions (including valid zero-rep attempts), save/resume drafts or partial workouts, and review history/records, hydration, nutrition, rewards, military evidence and recovery. Imported workouts do not automatically count as official CFT tests. Legacy records without sufficient evidence remain protected; review or export them instead of guessing missing values.
 
 Use the saved account's recovery controls to export verified plain or encrypted backups and review recovery/undo/redo. Retain a pre-recovery backup before confirming any replacement. External food search and initially loading the optional scanner remain network-dependent; manual and saved-food logging can work offline. Do not clear website data. For offline use, first finish installation online, close/reopen the app and test airplane mode. Legacy Settings checks the controlling service worker's exact core cache; its readiness message does not guarantee browser retention or physical iPhone installation.
 
@@ -75,3 +75,19 @@ node tests/browser.mjs
 After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.73 in More, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
 
 **Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.
+
+### Saved account after upgrading
+
+Use **Build a routine** or **Edit a copy of selected routine**. Apply each draft change, then review for activation. Confirming archives the current program and preserves its history. Select a compatible campaign for routine JSON or calendar export.
+
+Open **Folders, Health, military & reports** for folder assignments, Apple Health export.xml or vicefit-health-v1 JSON, imported workout removal, PFT logging, the scoring calculator, rucks and the daily progression CSV. The same screen provides account search, plate calculations, exercise memory and rules, 28-day muscle involvement, effort and workload summaries, food library transfers and military goals. Use the routine draft to insert recovery days within the 180-day limit. Imported workouts do not award training XP. Health measurements fill missing fields and preserve existing entries.
+
+Keep the version 1 pre-upgrade file and export a version 2 backup immediately after migration. For old backups, use **Convert and review version 1 backup** in recovery. Compare the replacement with current data before proceeding. Save the current backup separately before confirming. Conversion replaces newer history. Undo reverses the last change only.
+
+For a new split, use **Generate a routine by equipment**. Save or remove equipment profiles in Account Tools. Review every generated draft before activation. The account also supports separate activity and food diary CSV downloads.
+
+If an offline browser cannot read a local file, retry from a downloaded copy or use the text entry under the Health, custom food or backup file selector. Treat clipboard contents as private. Review changes and keep the current account backup before a restore.
+
+Account Tools also includes Character Studio, personal milestones, and private progress photo comparison. In the food diary, paste nutrition facts and check the extracted amounts and serving size before saving. Photos are included in account backups.
+
+Use Account Tools to save a reusable copy of an active or archived program. Select **Start a copy from template** in the saved account to change the schedule or targets. The new draft starts today and the original template remains unchanged. If a water entry is ahead of your device clock, verify automatic date and time and reopen once the clock catches up. Preserve the backup and local data.

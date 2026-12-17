@@ -682,6 +682,7 @@ try{
  assert.ok(await q.evaluate(()=>mutation124(()=>{state.name='Primary migration fixture';state.days[day()]={water:24}},null,'fixture saved')));await settle(q);
  const old=await primary235.newPage();old.on('pageerror',e=>errors235.push(e.message));await old.goto(url);await settle(old);await q.bringToFront();
  await q.evaluate(()=>show('settings'));await q.locator('#trackingPrepare211').click();await q.locator('#trackingPreflightBackup211').waitFor({state:'visible'});
+ assert.match(await q.locator('#trackingReadiness211').textContent(),/cannot be restored directly/);
  assert.equal(await q.locator('#trackingActivate235').isEnabled(),false);
  const [backup]=await Promise.all([q.waitForEvent('download'),q.locator('#trackingPreflightBackup211').click()]);
  const text=await readFile(await backup.path(),'utf8');
@@ -724,6 +725,13 @@ try{
  if(engine===chromium)await poll(()=>q.evaluate(()=>!!navigator.serviceWorker.controller),'primary verified service worker control');
  await primary235.setOffline(true);
  assert.equal(await q.evaluate(async()=>{try{await fetch('/offline-probe-236',{cache:'no-store'});return false}catch{return true}}),true,'primary browser cannot reach the server');
+ await pick('routineGuide237').locator('summary').click();
+ await poll(async()=> (await pick('routinePrompt237').inputValue()).includes('routine format version 2'),'offline prompt available');
+ assert.equal(await pick('routinePrompt237').inputValue(),await q.evaluate(()=>aiRoutinePrompt207(day())));
+ await q.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.copied241=value}}}));
+ await pick('routineCopy237').click();await status('routineCopyStatus237',/Instructions copied/);
+ assert.equal(await q.evaluate(()=>window.copied241),await pick('routinePrompt237').inputValue());
+ await pick('routineGuide237').locator('summary').click();
  await pick('workspaceRoutine218').fill('{');await pick('workspaceReview218').click();try{await status('workspaceStatus218',/Invalid JSON routine/)}catch(e){throw Error('Primary malformed review: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
  assert.equal(await pick('workspaceReviewSummary218').count(),0);
  await pick('workspaceRoutine218').fill(raw);await pick('workspaceStart218').fill(start);
@@ -732,7 +740,147 @@ try{
  try{await pick('workspaceReviewSummary218').waitFor({state:'visible',timeout:5000})}
  catch(e){throw Error('Primary routine review: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
  await pick('workspaceActivate218').click();await status('workspaceStatus218',/Program activated and acknowledged/);
+ const preExport237=await q.evaluate(async()=> (await read9(db9)).revision);
+ const [routine237]=await Promise.all([q.waitForEvent('download'),pick('routineExport237').click()]);
+ const bytes237=await readFile(await routine237.path(),'utf8');
+ assert.equal(routine237.suggestedFilename(),'VICEFIT-routine-v2.json');
+ assert.ok(await q.evaluate(async ({bytes,rev})=>{const saved=await trackingStorageRead208(db9);return saved.ticket.revision===rev&&bytes===trackingRoutineExport206(saved.state,{version:2},exerciseLibrary())}, {bytes:bytes237,rev:preExport237}));
+ const read240=()=>q.evaluate(async()=>{
+  const {state:s,ticket}=await trackingStorageRead208(db9);
+  return {rev:ticket.revision,pft:s.v6.tests.filter(x=>x.type==='PFT').map(x=>x.values),rucks:s.v9.military?.rucks?.map(x=>x.load)??[],water:s.days[day()].water,sleep:s.days[day()].sleep??null,health:s.healthWorkouts.map(x=>x.id),profile:s.v9.loadProfiles124?.['ex:bench press']?.weight??null,goal:s.v9.military?.goal??null,folders:Object.values(s.v10?.folders??{}),xp:trackingReward205(s,{today:day()}).days.find(x=>x.date===day())?.overall??0};
+ });
+ const confirmTool240=async()=>{
+  try{await pick('saveTools238').waitFor({state:'visible',timeout:5000})}catch{throw Error('Account review did not open · '+await pick('notice238').textContent()+' · '+JSON.stringify(errors235))}
+  const rev=(await read240()).rev;
+  await pick('saveTools238').click();
+  await poll(async()=> (await read240()).rev===rev+1,'account save committed exactly once');
+  await status('notice238',/Saved to your account/);
+ };
+ const before240=await read240();
+ await pick('coach240').locator('summary').click();
+ await pick('generator240').locator('[value=bench]').check();
+ await pick('generator240').locator('button').click();
+ await pick('reviewTitle210').waitFor({state:'visible'});
+ await pick('delay239').locator('button').click();await status('reviewStatus210',/Recovery days inserted/);
+ assert.equal(await pick('reviewMeta210').locator('[name=duration]').inputValue(),'91');
+ const [draft240]=await Promise.all([q.waitForEvent('download'),pick('reviewDownload210').click()]);
+ const plan240=JSON.parse(await readFile(await draft240.path(),'utf8')).plan;
+ assert.equal(plan240.schedule[0],'');assert.equal(plan240.schedule[1],'full');assert.ok(plan240.templates[0].exercises.length);
+ await pick('reviewClose210').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.deepEqual(await read240(),before240,'draft changes and download never mutate the account');
+ await pick('new238').click();
+ await pick('reviewMeta210').locator('[name=name]').fill('Offline draft');
+ await pick('reviewMeta210').locator('button[type=submit]').click();
+ await status('reviewStatus210',/settings applied/);
+ await pick('builderUse238').click();await pick('workspaceActivate218').waitFor({state:'visible'});
+ await pick('workspaceCancel218').click();
+ await pick('clone238').click();await pick('reviewClose210').click();
+ const [ics238]=await Promise.all([q.waitForEvent('download'),pick('calendar238').click()]);
+ assert.match(await readFile(await ics238.path(),'utf8'),/BEGIN:VEVENT/);
+ await pick('tools238').click();
+ await pick('calculator238').locator('summary').click();
+ assert.equal(await pick('scorePFT10').count(),1);
+ for(const [id,v] of [['scoreAge10',21],['scorePull10',15],['scoreTime10',1440],['scorePlank10',150]])await pick(id).fill(String(v));
+ await pick('scorePFT10').click();await status('pftResult10',/ = /);
+ await pick('milWeeks10').fill('4');await pick('milGenerate10').click();
+ const [program241]=await Promise.all([q.waitForEvent('download'),pick('milExport10').click()]);
+ const programText241=await readFile(await program241.path(),'utf8');
+ assert.equal((programText241.match(/Week [0-9]+/g)||[]).length,4);assert.match(programText241,/Week 4.*Taper/);
+ const openTool239=id=>pick(id).locator('xpath=ancestor::details[1]/summary').click();
+ await openTool239('plates239');await pick('plates239').locator('button').click();
+ await status('plateResult239',/loaded/);
+ await openTool239('goal239');await pick('goal239').locator('[name=goal]').fill('Training goal');
+ await pick('goal239').locator('button').click();await confirmTool240();
+ await openTool239('lookup239');
+ await pick('lookup239').locator('[name=exercise]').fill('Bench Press');
+ await pick('lookup239').locator('button').click();
+ await pick('rules239').locator('[name=weight]').fill('100');
+ await pick('rules239').locator('button').click();await confirmTool240();
+ await openTool239('foodsExport239');
+ const [file239]=await Promise.all([q.waitForEvent('download'),pick('foodsExport239').click()]);
+ assert.equal(JSON.parse(await readFile(await file239.path(),'utf8')).format,'VICEFIT-food-v1');
+ await pick('gearPanel241').locator('summary').click();
+ await pick('saveGear241').locator('[name=setup]').fill('Home setup');
+ await pick('saveGear241').locator('[value=bench]').check();
+ await pick('saveGear241').locator('button').click();await confirmTool240();
+ await pick('toolsBack238').click();await pick('coach240').locator('summary').click();
+ await pick('generator240').locator('[name=profile]').selectOption({label:'Home setup'});
+ assert.ok(await pick('generator240').locator('[value=bench]').isChecked());
+ assert.ok(!await pick('generator240').locator('[value=cable]').isChecked());
+ await pick('tools238').click();
+ await pick('folders238').locator('[name=folder]').fill('Training');
+ await pick('folders238').locator('button').click();
+ await confirmTool240();
+ assert.match(await pick('folders238').textContent(),/Training/);
+ await pick('template243').locator('[name=label]').fill('Reusable program');
+ await pick('template243').locator('button').click();await confirmTool240();
+ await pick('toolsBack238').click();
+ await pick('reusable243').selectOption({label:'Training / Reusable program'});
+ await pick('openTemplate243').click();
+ assert.equal(await pick('reviewMeta210').locator('[name=name]').inputValue(),'Reusable program');
+ await pick('reviewMeta210').locator('[name=name]').fill('Edited copy');
+ await pick('reviewMeta210').locator('button[type=submit]').click();await status('reviewStatus210',/settings applied/);
+ await pick('reviewClose210').click();await pick('tools238').click();
+ assert.ok(await q.evaluate(async()=>{const s=(await trackingStorageRead208(db9)).state;return s.v7.templates.at(-1).name==='Reusable program'&&s.plan.name!=='Edited copy'}));
+ for(const [id,values] of [['pft238',{pull:15,plank:150,run:1440}],['ruck238',{distance:3,minutes:45,load:30}]]){
+  for(const [name,value] of Object.entries(values))await pick(id).locator('[name='+name+']').fill(String(value));
+  await pick(id).locator('button').click();await confirmTool240();
+ }
+ const health240={format:'vicefit-health-v1',days:{[today]:{sleepHours:8,waterFlOz:199}},workouts:[{id:'health240',activity:'Walk',date:today,minutes:30}]};
+ await pick('health238').setInputFiles({name:'health.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(health240))});
+ await pick('import238').click();
+ await poll(async()=>await pick('saveTools238').isVisible()||await pick('healthText241').isVisible(),'Health review or visible local text retry');
+ if(await pick('healthText241').isVisible()){
+  assert.equal(engine,webkit);assert.deepEqual((await read240()).health,[]);
+  await pick('healthText241').fill(JSON.stringify(health240));await pick('import238').click();
+  console.log('WebKit offline file read unavailable, exercising user-facing paste recovery');
+ }
+ await confirmTool240();
+ const saved240=await read240();
+ assert.deepEqual(saved240.health,['health240']);assert.equal(saved240.sleep,8);assert.equal(saved240.water,24);assert.equal(saved240.xp,before240.xp);
+ assert.deepEqual(saved240.pft,[[15,150,1440]]);assert.deepEqual(saved240.rucks,[30]);
+ assert.equal(saved240.profile,100);assert.equal(saved240.goal,'Training goal');assert.ok(saved240.folders.includes('Training'));
+ await pick('toolsBack238').click();await pick('tools238').click();
+ await pick('removeHealth238_0').click();await pick('cancelTools238').click();
+ assert.deepEqual(await read240(),saved240,'cancel removal does not write');
+ await pick('removeHealth238_0').click();await confirmTool240();
+ assert.deepEqual((await read240()).health,[]);assert.equal((await read240()).sleep,8);
+ const [example240]=await Promise.all([q.waitForEvent('download'),pick('healthExample240').click()]);
+ assert.equal(JSON.parse(await readFile(await example240.path(),'utf8')).format,'vicefit-health-v1');
+ const [csv238]=await Promise.all([q.waitForEvent('download'),pick('progress238').click()]);
+ assert.match(await readFile(await csv238.path(),'utf8'),/hydration_focus_xp/);
+ await pick('toolsBack238').click();
+ await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});
+ await host.locator('[data-results-tab213=military]').click();
+ assert.equal(await pick('militaryAdd214').textContent(),'Add CFT');
+ await pick('militaryAdd214').click();
+ assert.equal(await pick('militaryForm214').locator('button[type=submit]').textContent(),'Confirm & save CFT');
+ await pick('militaryCancel214').click();
+ await host.locator('[data-results-tab213=recovery]').click();
+ await pick('recoveryFile215').setInputFiles({name:'pre.json',mimeType:'application/json',buffer:Buffer.from(text)});
+ await pick('convert238').click();
+ await poll(async()=>await pick('recoveryPrior215').isVisible()||await pick('restoreText241').isVisible(),'conversion review or visible backup retry');
+ if(await pick('restoreText241').isVisible()){
+  assert.equal(engine,webkit);
+  await pick('restoreText241').fill(text);await pick('convert238').click();
+ }
+ await pick('recoveryPrior215').waitFor({state:'visible'});
+ await pick('recoveryCancel215').click();await pick('resultsBack213').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  await pick('workspaceDay218').selectOption('2');await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});assert.equal(await pick('sessionTitle212').textContent(),'Workout session');
+ await pick('sessionToggleClock212').click();await status('sessionToggleClock212',/Pause/);
+ await pick('sessionToggleClock212').click();await status('sessionToggleClock212',/Start/);
+ const exercises241=host.locator('[data-session-exercise212]'),initial241=await exercises241.count();
+ await pick('sessionMode212').selectOption('weighted');
+ await pick('sessionSearch212').fill('Curl');
+ await pick('sessionChoice212').selectOption({index:0});await pick('sessionAddExercise212').click();
+ await poll(async()=>await exercises241.count()===initial241+1,'session exercise added');
+ assert.match(await exercises241.last().locator('h3').textContent(),/curl/i);
+ await pick('sessionSearch212').fill('Squat');
+ await pick('sessionChoice212').selectOption({index:0});await pick('sessionSubstitute212').selectOption(String(initial241));
+ await pick('sessionAddExercise212').click();
+ await poll(async()=>/squat/i.test(await exercises241.last().locator('h3').textContent()),'substitute changes exercise');
+ await exercises241.last().locator('[data-session-ex-remove212]').click();
+ await poll(async()=>await exercises241.count()===initial241,'extra exercise removed');
  assert.equal(await pick('sessionSaveWorkout212').textContent(),'Save workout');assert.equal(await pick('sessionReopen212').textContent(),'Reopen saved workout');assert.equal(await pick('sessionDiscardDraft212').textContent(),'Discard draft');
  const row=host.locator('[data-session-set212="0,0"]');
  await row.locator('[name=weight]').fill('30');await row.locator('[name=reps]').fill('12');await row.locator('[name=seconds]').fill('15');await row.locator('[name=done]').check();await row.locator('button[type=submit]').click();
@@ -751,11 +899,22 @@ try{
  // same-day hydration already acknowledged, not a separate sample diary.
  await pick('workspaceFood228').click();await pick('workspaceFoodTitle228').waitFor({state:'visible'});
  const realMeal=pick('workspaceFoodForm228');await realMeal.locator('[name=name]').fill('Combined diary meal');await realMeal.locator('[name=meal]').selectOption('Lunch');
- for(const [key,value] of Object.entries({calories:'400',protein:'25',carbs:'50',fat:'10',fiber:'5'}))await realMeal.locator('[name='+key+']').fill(value);
+ await pick('label242').locator('summary').click();
+ await pick('facts242').fill('Calories 400\nProtein 25g\nTotal Carbohydrate 50g\nTotal Fat 10g\nDietary Fiber 5g');
+ await pick('extract242').click();
+ for(const [key,value] of Object.entries({calories:'400',protein:'25',carbs:'50',fat:'10',fiber:'5'}))assert.equal(await realMeal.locator('[name='+key+']').inputValue(),value);
  await realMeal.locator('button[type=submit]').click();await pick('workspaceFoodReview228').waitFor({state:'visible'});await pick('workspaceFoodConfirm228').click();await status('workspaceFoodStatus228',/saved and acknowledged/);
  await pick('workspaceFoodComplete228').click();await pick('workspaceFoodReview228').waitFor({state:'visible'});await pick('workspaceFoodConfirm228').click();await status('workspaceFoodStatus228',/saved and acknowledged/);
  assert.deepEqual(await q.evaluate(async()=>{const {state:s}=await trackingStorageRead208(db9);return {water:s.days[day()].water,food:s.days[day()].foods[0].name,complete:s.v6.completeDays[day()],workouts:s.workouts.length}}),{water:40,food:'Combined diary meal',complete:true,workouts:1});
  await pick('workspaceFoodBack228').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await pick('tools238').click();
+ for(const [kind,expected] of [['food',/Combined diary meal,400,25,50,10,5/],['activity',/partial,10,/],['progress',/40,/]]){
+  const [file]=await Promise.all([q.waitForEvent('download'),pick(kind==='progress'?'progress238':kind+'CSV240').click()]);
+  const data=await readFile(await file.path(),'utf8');assert.match(data.replace(/"/g,''),expected);assert.ok(data.includes(today));
+ }
+ await openTool239('search239');await pick('search239').locator('[name=query]').fill('Combined diary');
+ await pick('search239').locator('button').click();await status('matches239',/Combined diary meal/);
+ await pick('toolsBack238').click();
  await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});assert.match(await pick('resultsTitle213').textContent(),/Saved account results/);
  await host.locator('[data-results-tab213=rewards]').click();assert.ok(await host.locator('[data-reward-total213="Total XP"]').isVisible());
  await host.locator('[data-results-tab213=recovery]').click();
@@ -780,6 +939,11 @@ try{
  await poll(()=>q.evaluate(async()=>trackingUtilityData235(await trackingUtilityStore235(db9)).gps?.points.length===2),'primary GPS durably checkpointed');
  if(engine!==chromium)await primary235.setOffline(false);
  await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});await q.locator('#trackingOpen235').click();await pick('runTitle234').waitFor({state:'visible'});
+ const reopened240=await read240();
+ assert.deepEqual(reopened240.pft,saved240.pft);assert.deepEqual(reopened240.rucks,saved240.rucks);
+ assert.equal(reopened240.profile,100);assert.equal(reopened240.goal,'Training goal');assert.deepEqual(reopened240.health,[]);
+ const [gps241]=await Promise.all([q.waitForEvent('download'),pick('runGPSExport234').click()]);
+ assert.equal(JSON.parse(await readFile(await gps241.path(),'utf8')).points.length,2);
  assert.match(await pick('runGPSStatus234').textContent(),/2 accepted locations.*Stopped/);assert.match(await pick('runTimerStatus234').textContent(),/Paused/);
  await pick('runGPSReview234').click();await pick('runReview234').waitFor({state:'visible'});await pick('runConfirm234').click();await status('runStatus234',/Run saved and acknowledged/);
  await pick('runTimerClear234').click();await poll(()=>q.evaluate(async()=>await trackingUtilityStore235(db9)===null),'checkpoint cleared after acknowledged save');
@@ -793,6 +957,17 @@ try{
  assert.equal(await old.evaluate(()=>mutation124(()=>{state.name='Stale offline writer'},null,'fixture')),false);
  const exact236=()=>q.evaluate(async prior=>{const d=await read9(db9);return d.revision===prior.revision&&!delta9(d.map,new Map(JSON.parse(prior.records))).length&&JSON.stringify(d.undo208)===prior.undo},beforeReconnect236);
  await primary235.setOffline(false);await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'reconnection preserves exact records and undo');
+ if(engine===webkit){
+  await q.locator('#trackingOpen235').click();await pick('tools238').click();
+  await pick('health238').setInputFiles({name:'health.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(health240))});
+  await pick('import238').click();await pick('cancelTools238').click();
+  await pick('toolsBack238').click();await pick('workspaceResults219').click();
+  await host.locator('[data-results-tab213=recovery]').click();
+  await pick('recoveryFile215').setInputFiles({name:'pre.json',mimeType:'application/json',buffer:Buffer.from(text)});
+  await pick('convert238').click();await pick('recoveryCancel215').click();
+  await pick('resultsBack213').click();await pick('workspaceExit218').click();
+  await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'file review and cancellation preserved records after reconnect');
+ }
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
@@ -818,6 +993,37 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'updated worker offline database roundtrip');
   await primary235.setOffline(false);
  }
+ const reopenedXP242=(await read240()).xp;
+ await q.locator('#trackingOpen235').click();await pick('tools238').click();
+ const section242=async id=>pick(id).locator('summary').first().click();
+ await section242('personal242');
+ const goal242=pick('milestone242');
+ await goal242.locator('[name=label]').fill('Test pull-up goal');
+ await goal242.locator('[name=metric]').selectOption('pull');
+ await goal242.locator('[name=target]').fill('21');
+ await goal242.locator('button').click();await confirmTool240();
+ await section242('personal242');
+ await pick('pin242').locator('select').selectOption({label:'Test pull-up goal'});
+ await pick('pin242').locator('button').click();await confirmTool240();
+ await section242('personal242');assert.match(await pick('personal242').textContent(),/Current focus · Test pull-up goal/);
+ assert.equal(await pick('personal242').locator('[data-emblem12=crown]').isDisabled(),true);
+ await pick('personal242').locator('[data-delete-goal242]').first().click();await confirmTool240();
+ assert.equal(await pick('personal242').locator('[data-delete-goal242]').count(),0);
+ const photoBytes242=Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAACAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDZooorwD1T/9k=','base64');
+ for(let i=0;i<2;i++){
+  await section242('progress242');
+  await pick('photo242').setInputFiles({name:'progress.jpg',mimeType:'image/jpeg',buffer:photoBytes242});
+  await confirmTool240();
+ }
+ await q.reload();await q.locator('#trackingOpen235').click();await pick('tools238').click();await section242('progress242');
+ await poll(()=>q.evaluate(()=>[0,1].every(i=>document.getElementById('compare242_'+i)?.naturalWidth>0)),'both saved progress images decoded after reload');
+ assert.notEqual(await pick('choosePhoto242_0').inputValue(),await pick('choosePhoto242_1').inputValue());
+ for(let i=0;i<2;i++){
+  if(i)await section242('progress242');
+  await pick('removePhoto242').click();await confirmTool240();
+ }
+ assert.equal(await q.evaluate(async()=> (await trackingStorageRead208(db9)).state.v6.photos.length),0);
+ assert.equal((await read240()).xp,reopenedXP242);
  assert.deepEqual(errors235,[]);console.log('PASS '+engine.name()+' primary offline writes, backup and recovery'+(engine===chromium?' plus cached launch, repair and worker-only upgrade':' plus reconnect'));
 }finally{workerOverride236=null;await primary235.close()}
 
