@@ -688,12 +688,25 @@ try{
  const host=q.locator('#primaryWorkspace235'),pick=id=>host.locator('#'+id),status=(id,re)=>poll(async()=>re.test(await pick(id).textContent()),id+' '+re);
  assert.match(await pick('workspaceTitle218').textContent(),/Saved account/);assert.equal(await pick('workspaceExit218').textContent(),'Close account');
  assert.match(await host.textContent(),/Changes are written to your saved account/);
+ // Capture-phase integration: only the exact verified mount is exempt from
+ // the legacy storage lock; legacy controls and ID lookalikes stay blocked.
+ assert.deepEqual(await q.evaluate(()=>{
+  const verified=$('primaryWorkspace235'),legacy=document.querySelector('main>section'),inside=document.createElement('div'),outside=document.createElement('div');
+  outside.id='primaryWorkspace235';verified.append(inside);legacy.append(outside);
+  const events=['click','submit','change','input'],fire=(el,type)=>el.dispatchEvent(new Event(type,{bubbles:true,cancelable:true}));
+  try{
+   const open=events.map(type=>fire(inside,type)),blocked=events.map(type=>fire(outside,type));
+   const prior=exclusive129;exclusive129=true;let exclusive;try{exclusive=events.map(type=>fire(inside,type))}finally{exclusive129=prior}
+   return {open,blocked,exclusive,legacyReady:dbReady9,legacyLocked:loadBlocked9}
+  }finally{inside.remove();outside.remove()}
+ }),{open:[true,true,true,true],blocked:[false,false,false,false],exclusive:[false,false,false,false],legacyReady:false,legacyLocked:true});
+
  const raw=await q.evaluate(()=>JSON.stringify(aiRoutineExample207(day()))),today=await q.evaluate(()=>day()),start=await q.evaluate(()=>shiftDate(day(),-2));
  // Prove the migrated real account can review the routine without mutating
  // anything, then independently exercise the actual textarea/date controls.
  assert.ok(await q.evaluate(async ({raw,start})=>{const before=await read9(db9),root=await trackingRootController216(trackingSessionDurable212(db9,day(),exerciseLibrary()),{today:day(),library:exerciseLibrary()});const review=await root.reviewRoutine(raw,{id:'primary-probe235',start});const after=await read9(db9);return review.trainingDays===3&&trackingPrimarySame211(before,after)}, {raw,start}));
  await q.bringToFront();
- await pick('workspaceRoutine218').fill('{');await pick('workspaceReview218').click();await status('workspaceStatus218',/Invalid JSON routine/);
+ await pick('workspaceRoutine218').fill('{');await pick('workspaceReview218').click();try{await status('workspaceStatus218',/Invalid JSON routine/)}catch(e){throw Error('Primary malformed review: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
  assert.equal(await pick('workspaceReviewSummary218').count(),0);
  await pick('workspaceRoutine218').fill(raw);await pick('workspaceStart218').fill(start);
  assert.equal(await pick('workspaceRoutine218').inputValue(),raw);assert.equal(await pick('workspaceStart218').inputValue(),start);
