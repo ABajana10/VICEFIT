@@ -718,8 +718,8 @@ try{
  for(let j=0;j<3;j++)a.change({action:'set',i:0,j,changes:{weight:'140',reps:'12'},unit:'lb',done:true});
  await a.saveWorkout({id:'bench-record',confirmed:true});
 
- const controller=await open(),host=document.createElement('main');
- document.body.append(host);
+ const controller=await open(),host=document.createElement('div');
+ document.querySelector('#primaryWorkspace235').replaceChildren(host);
  trackingRenderSession212(host,{primary:true,workspace:true,controller,today,library:lib,unit:'lb',message:'',pending:false},()=>{});
  });
  const bench=q.locator('[data-session-exercise212="0"]');
