@@ -1,6 +1,7 @@
 import { chromium, webkit } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { resolve, extname } from 'node:path';
 import assert from 'node:assert/strict';
 import { installTestClock, testNoon } from './test-clock.mjs';
@@ -12,7 +13,8 @@ async function testContext(browser,options){
  return context;
 }
 const root=resolve(import.meta.dirname,'..');
-const server=createServer(async(req,res)=>{try{const p=new URL(req.url,'http://localhost').pathname;const file=resolve(root,'.'+(p==='/'?'/index.html':p));if(!file.startsWith(root+'/')){res.writeHead(403).end();return}let data=await readFile(file);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'application/javascript','.webmanifest':'application/manifest+json','.png':'image/png'})[extname(file)]||'application/octet-stream');res.end(data)}catch{res.writeHead(404).end()}});
+let workerOverride236=null; // disposable worker-only release fixture
+const server=createServer(async(req,res)=>{try{const p=new URL(req.url,'http://localhost').pathname;const file=resolve(root,'.'+(p==='/'?'/index.html':p));if(!file.startsWith(root+'/')){res.writeHead(403).end();return}let data=p==='/sw.js'&&workerOverride236!==null?Buffer.from(workerOverride236):await readFile(file);res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'application/javascript','.webmanifest':'application/manifest+json','.png':'image/png'})[extname(file)]||'application/octet-stream');res.end(data)}catch{res.writeHead(404).end()}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/';
 const poll=async (predicate,label)=>{const deadline=Date.now()+15000;while(Date.now()<deadline){if(await predicate())return;await new Promise(r=>setTimeout(r,50))}throw Error('Timed out: '+label)};
 const settle=async p=>{await poll(()=>p.evaluate(()=>dbReady9&&!pending9&&!guarded127()&&!exclusive129),'database idle');assert.equal(await p.evaluate(()=>storageError9),'')};
@@ -673,7 +675,7 @@ try{
  assert.deepEqual(qErrors,[]);
 }finally{await isolated211.close()}
 // Stage 20E4: opt-in primary migration through actual controls, then integrated account.
-const primary235=await testContext(browser,{viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
+const primary235=await testContext(browser,{viewport:{width:390,height:844},hasTouch:true,serviceWorkers:engine===chromium?'allow':'block',bypassCSP:true});
 try{
  const q=await primary235.newPage(),errors235=[];q.on('pageerror',e=>errors235.push(e.message));q.on('dialog',d=>d.accept());await q.goto(url);await settle(q);
  if(await q.locator('#tourSkip122').isVisible()){await q.locator('#tourSkip122').click();await settle(q)}
@@ -716,6 +718,12 @@ try{
  // anything, then independently exercise the actual textarea/date controls.
  assert.ok(await q.evaluate(async ({raw,start})=>{const before=await read9(db9),root=await trackingRootController216(trackingSessionDurable212(db9,day(),exerciseLibrary()),{today:day(),library:exerciseLibrary()});const review=await root.reviewRoutine(raw,{id:'primary-probe235',start});const after=await read9(db9);return review.trainingDays===3&&trackingPrimarySame211(before,after)}, {raw,start}));
  await q.bringToFront();
+ // Stage 23: disconnect the actual primary account before routine import,
+ // draft/commit, diary changes, rewards, backup and recovery. Chromium also
+ // exercises genuine cached cold reloads; WebKit tests existing-page writes.
+ if(engine===chromium)await poll(()=>q.evaluate(()=>!!navigator.serviceWorker.controller),'primary verified service worker control');
+ await primary235.setOffline(true);
+ assert.equal(await q.evaluate(async()=>{try{await fetch('/offline-probe-236',{cache:'no-store'});return false}catch{return true}}),true,'primary browser cannot reach the server');
  await pick('workspaceRoutine218').fill('{');await pick('workspaceReview218').click();try{await status('workspaceStatus218',/Invalid JSON routine/)}catch(e){throw Error('Primary malformed review: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
  assert.equal(await pick('workspaceReviewSummary218').count(),0);
  await pick('workspaceRoutine218').fill(raw);await pick('workspaceStart218').fill(start);
@@ -728,7 +736,13 @@ try{
  assert.equal(await pick('sessionSaveWorkout212').textContent(),'Save workout');assert.equal(await pick('sessionReopen212').textContent(),'Reopen saved workout');assert.equal(await pick('sessionDiscardDraft212').textContent(),'Discard draft');
  const row=host.locator('[data-session-set212="0,0"]');
  await row.locator('[name=weight]').fill('30');await row.locator('[name=reps]').fill('12');await row.locator('[name=seconds]').fill('15');await row.locator('[name=done]').check();await row.locator('button[type=submit]').click();
- const meta=pick('sessionMeta212');await meta.locator('[name=minutes]').fill('10');await meta.locator('button[type=submit]').click();await pick('sessionSaveWorkout212').click();await status('sessionStatus212',/Partial.*workout saved/);
+ const meta=pick('sessionMeta212');await meta.locator('[name=minutes]').fill('10');await meta.locator('button[type=submit]').click();
+ await pick('sessionSaveDraft212').click();await status('sessionStatus212',/Draft saved/);
+ await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ if(engine===chromium){await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});await q.locator('#trackingOpen235').click();await pick('workspaceTitle218').waitFor({state:'visible'})}
+ await pick('workspaceDay218').selectOption('2');await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
+ assert.equal(await row.locator('[name=reps]').inputValue(),'12');assert.equal(await row.locator('[name=seconds]').inputValue(),'15');assert.equal(await row.locator('[name=done]').isChecked(),true);
+ await pick('sessionSaveWorkout212').click();await status('sessionStatus212',/Partial.*workout saved/);
  await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  await pick('workspaceBody226').click();await pick('workspaceBodyTitle226').waitFor({state:'visible'});
  const body=pick('workspaceBodyForm226');await body.locator('[name=water]').fill('40');await body.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await status('workspaceBodyStatus226',/saved and acknowledged/);
@@ -744,6 +758,15 @@ try{
  await pick('workspaceFoodBack228').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});assert.match(await pick('resultsTitle213').textContent(),/Saved account results/);
  await host.locator('[data-results-tab213=rewards]').click();assert.ok(await host.locator('[data-reward-total213="Total XP"]').isVisible());
+ await host.locator('[data-results-tab213=recovery]').click();
+ const [offlineBackup236]=await Promise.all([q.waitForEvent('download'),pick('recoveryPlain215').click()]);
+ const backup236=await readFile(await offlineBackup236.path(),'utf8');
+ assert.ok(await q.evaluate(async raw=>{const saved=await read9(db9),decoded=await trackingBackupDecode209(raw);return decoded.sourceVersion===2&&!delta9(saved.map,decoded.map).length},backup236),'offline downloaded backup matches saved records');
+ const confirm236=async()=>{await pick('recoveryPrior215').waitFor({state:'visible'});const [before]=await Promise.all([q.waitForEvent('download'),pick('recoveryPrior215').click()]);assert.equal(before.suggestedFilename(),'VICEFIT-before-recovery-v2.json');await pick('recoveryKeep215').check();await pick('recoveryConfirm215').click();await status('resultsStatus213',/Account recovery applied/)};
+ await pick('recoveryUndo215').click();await confirm236();
+ assert.equal(await q.evaluate(async()=>!!(await trackingStorageRead208(db9)).state.v6.completeDays[day()]),false,'offline recovery undo removes completion');
+ await pick('recoveryUndo215').click();await confirm236();
+ assert.equal(await q.evaluate(async()=>!!(await trackingStorageRead208(db9)).state.v6.completeDays[day()]),true,'offline recovery redo restores completion');
  await pick('resultsBack213').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  const saved=await q.evaluate(async()=>{const b=await trackingStorageRead208(db9);return {revision:b.ticket.revision,water:b.state.days[day()].water,workouts:b.state.workouts.length,name:b.state.name}});
  assert.equal(saved.water,40);assert.equal(saved.workouts,1);assert.equal(saved.name,'Primary migration fixture');
@@ -755,6 +778,7 @@ try{
  await pick('runGPSStart234').click();await poll(()=>q.evaluate(()=>typeof window.primaryGeo235==='function'),'primary GPS started');
  await q.evaluate(()=>{const t=Date.now()-300000;for(const [longitude,timestamp] of [[0,t],[.004,t+180000]])window.primaryGeo235({coords:{latitude:0,longitude,accuracy:5},timestamp})});
  await poll(()=>q.evaluate(async()=>trackingUtilityData235(await trackingUtilityStore235(db9)).gps?.points.length===2),'primary GPS durably checkpointed');
+ if(engine!==chromium)await primary235.setOffline(false);
  await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});await q.locator('#trackingOpen235').click();await pick('runTitle234').waitFor({state:'visible'});
  assert.match(await pick('runGPSStatus234').textContent(),/2 accepted locations.*Stopped/);assert.match(await pick('runTimerStatus234').textContent(),/Paused/);
  await pick('runGPSReview234').click();await pick('runReview234').waitFor({state:'visible'});await pick('runConfirm234').click();await status('runStatus234',/Run saved and acknowledged/);
@@ -764,8 +788,38 @@ try{
  const final=await q.evaluate(async()=>{const d=await trackingStorageRead208(db9);return {name:d.state.name,water:d.state.days[day()].water,food:d.state.days[day()].foods[0].name,complete:d.state.v6.completeDays[day()],w:d.state.workouts.length,r:d.state.v6.runs.length}});
  assert.deepEqual(final,{name:saved.name,water:40,food:'Combined diary meal',complete:true,w:1,r:1});
  await pick('workspaceExit218').click();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await q.evaluate(async()=>{const d=await trackingStorageRead208(db9);return d.state.workouts.length===1&&d.state.v6.runs.length===1}));
- assert.deepEqual(errors235,[]);
-}finally{await primary235.close()}
+ // Stale legacy page must stay fenced after offline writes and recovery.
+ const beforeReconnect236=await q.evaluate(async()=>{const d=await read9(db9);return {revision:d.revision,records:JSON.stringify([...d.map]),undo:JSON.stringify(d.undo208)}});
+ assert.equal(await old.evaluate(()=>mutation124(()=>{state.name='Stale offline writer'},null,'fixture')),false);
+ const exact236=()=>q.evaluate(async prior=>{const d=await read9(db9);return d.revision===prior.revision&&!delta9(d.map,new Map(JSON.parse(prior.records))).length&&JSON.stringify(d.undo208)===prior.undo},beforeReconnect236);
+ await primary235.setOffline(false);await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'reconnection preserves exact records and undo');
+ if(engine===chromium){
+  // A verified network repair must reconstruct a missing HTML cache, and
+  // a worker-only rebuild must activate its distinct cache without losing IDB.
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1372-'+release;
+  const htmlURL=new URL('index.html',url).href;
+  await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
+  await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
+  assert.equal(await q.evaluate(async ({oldCache,htmlURL})=>!!(await (await caches.open(oldCache)).match(htmlURL)),{oldCache,htmlURL}),true,'network HTML repair persisted');
+  await primary235.setOffline(true);await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
+  const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
+  const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1372-'+newRelease;
+  workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
+  assert.notEqual(newCache,oldCache);
+  await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
+  await poll(()=>q.evaluate(async()=> (await navigator.serviceWorker.getRegistration())?.waiting?.state==='installed'),'worker-only update installed and waiting');
+  assert.ok(await q.evaluate(async ({oldCache,newCache})=>{const keys=await caches.keys();return keys.includes(oldCache)&&keys.includes(newCache)}, {oldCache,newCache}));
+  assert.ok(await exact236(),'waiting update preserves exact database and old release cache');
+  await old.close();await q.goto('about:blank');
+  await poll(async()=>{for(const w of primary235.serviceWorkers()){try{if(await w.evaluate(async ({oldCache,newCache})=>{const k=await caches.keys();return k.includes(newCache)&&!k.includes(oldCache)}, {oldCache,newCache}))return true}catch{}}return false},'updated worker activates only after old clients close');
+  await q.goto(url);await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'activated update preserves exact database');
+  await poll(()=>q.evaluate(()=>!!navigator.serviceWorker.controller),'updated worker controls page');
+  await primary235.setOffline(true);await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'updated worker offline database roundtrip');
+  await primary235.setOffline(false);
+ }
+ assert.deepEqual(errors235,[]);console.log('PASS '+engine.name()+' primary offline writes, backup and recovery'+(engine===chromium?' plus cached launch, repair and worker-only upgrade':' plus reconnect'));
+}finally{workerOverride236=null;await primary235.close()}
 
 // Stage 20E2a: real version-2 primary reader and account/planner UI.
 // Only this disposable browser context performs fixture migration/activation.

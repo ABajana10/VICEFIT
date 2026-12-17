@@ -3779,24 +3779,43 @@ const title=sw.match(/RELEASE='([^']+)'/)[1],handlers={},db=new Map();let offlin
 const caches={async open(name){if(failCache)throw Error('cache denied');if(!db.has(name))db.set(name,new Map());let m=db.get(name);let key=x=>typeof x==='string'?x:x.url||x.href;return {match:async x=>m.get(key(x)),put:async(x,r)=>{if(failPut)throw Error('cache write denied');m.set(key(x),r)},delete:async x=>m.delete(key(x))}},async keys(){return [...db.keys()]},async delete(k){return db.delete(k)}};
 const self={location:{href:'https://example.test/VICEFIT/sw.js'},addEventListener:(k,v)=>handlers[k]=v,clients:{claim:async()=>{claimed++}}};
 const fetch=async x=>{if(offline)throw Error('offline');let u=x.url||x.href;return new R(u.includes('index.html')||u.endsWith('/VICEFIT/')?(wrong?html+'<!-- modified -->':html):'asset',{type:opaque?'opaque':'basic'})};
-new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);check(sw.includes("HTML_SHA256='"+createHash('sha256').update(html).digest('hex')+"'"),'SW pins exact application bytes');check(title==='<title>VICEFIT v13.72</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v1372-'+HTML_SHA256;"),'release title and offline namespace agree');
+const hash=x=>createHash('sha256').update(x).digest('hex'),assetHashes=['manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>hash(readFileSync(new URL('../'+name,import.meta.url))));
+const canonical=worker=>worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'");
+const buildHash=(worker,body,assets=assetHashes)=>hash([hash(canonical(worker)),hash(body),...assets].join('\n'));
+const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9]{64}'/,"HTML_SHA256='"+hash(body)+"'");return htmlPinned.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+buildHash(htmlPinned,body)+"'")};
+new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
+check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
+const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
+check(title==='<title>VICEFIT v13.72</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v1372-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
 await life('install');check([...db.values()][0].size===4,'SW installs all core assets');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'SW offline navigation uses matching cached HTML');offline=false;
-const oldCache=[...db.keys()][0],nextHash=createHash('sha256').update(html+'<!-- modified -->').digest('hex'),nextHandlers={};
-const nextSW=sw.replace(/HTML_SHA256='[a-f0-9]+'/,"HTML_SHA256='"+nextHash+"'");
+const oldCache=[...db.keys()][0],nextBody=html+'<!-- modified -->',nextHandlers={};
+const nextSW=seal(sw,nextBody),nextHash=buildHash(nextSW,nextBody);
 new Function('self','caches','fetch','URL','Response','crypto',nextSW)({...self,addEventListener:(k,v)=>nextHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 let pending;wrong=true;failPut=true;nextHandlers.install({waitUntil:x=>pending=x});let failed=false;try{await pending}catch{failed=true}finally{failPut=false}
 check(failed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed same-version update preserves active release cache');
 nextHandlers.install({waitUntil:x=>pending=x});await pending;wrong=false;
 check(db.size===2&&db.has(oldCache)&&[...db.keys()].some(k=>k.endsWith(nextHash)),'distinct HTML builds receive distinct cache names');
+const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=buildHash(workerOnly,html),workerOnlyHandlers={};
+check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
+new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
+failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v1372-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
+check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;
 await caches.delete([...db.keys()].find(k=>k.endsWith(nextHash)));
 wrong=true;let rejected=false;try{await life('install')}catch{rejected=true}check(rejected&&[...db.values()][0].size===4,'failed prefetch preserves existing cache');wrong=false;
 failCache=true;check((await request('https://example.test/VICEFIT/')).body===html,'cache denial falls back to matching network HTML');wrong=true;check((await request('https://example.test/VICEFIT/')).status===503,'mismatched network release refused');wrong=false;offline=true;check((await request('https://example.test/VICEFIT/')).status===503,'offline cache failure provides recovery message');offline=false;failCache=false;
 const scanner='https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js';check(request(scanner,'cors')===undefined,'unverified third-party script not intercepted or cached');db.set('vicefit-scanner-v1',new Map());let core=[...db.values()][0];core.set('https://example.test/VICEFIT/index.html',new R(html+'<!-- modified -->'));offline=true;check((await request('https://example.test/VICEFIT/')).status===503,'modified offline HTML with correct title rejected');offline=false;check((await request('https://example.test/VICEFIT/')).body===html,'valid network HTML recovered after cache tampering');
-db.set('vicefit-v1000',new Map());db.set('vicefit-v1000-'+'a'.repeat(64),new Map());await life('activate');check(!db.has('vicefit-v1000')&&!db.has('vicefit-v1000-'+'a'.repeat(64))&&!db.has('vicefit-scanner-v1')&&claimed===1,'activation removes obsolete releases');check(request('https://example.test/api','cors','POST')===undefined,'non-GET requests untouched');
+offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'verified online repair repopulates cache for next offline launch');offline=false;
+core.delete('https://example.test/VICEFIT/icon-192.png');
+check((await request('https://example.test/VICEFIT/icon-192.png?refresh=1','cors')).ok,'missing core asset recovered from network');
+offline=true;check((await request('https://example.test/VICEFIT/icon-192.png?refresh=2','cors')).ok,'repaired asset uses canonical cache key offline');offline=false;
+db.set('unrelated-site-cache',new Map());db.set('vicefit-v1000',new Map());db.set('vicefit-v1000-'+'a'.repeat(64),new Map());await life('activate');check(!db.has('vicefit-v1000')&&!db.has('vicefit-v1000-'+'a'.repeat(64))&&!db.has('vicefit-scanner-v1')&&claimed===1,'activation removes obsolete releases');check(db.has('unrelated-site-cache'),'activation preserves unrelated caches');check(request('https://example.test/api','cors','POST')===undefined,'non-GET requests untouched');
 return results}
 
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');const tests=[...await runSuite(html,sw),...await serviceWorkerSuite(sw,html)];for(const t of tests)console.log('PASS '+t);console.log(tests.length+' checks passed');
