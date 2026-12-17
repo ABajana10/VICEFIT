@@ -745,6 +745,18 @@ try{
   assert.equal(await q.locator('#session212-0-'+j+'-reps').inputValue(),'10');
  }
  assert.doesNotMatch(await bench.innerText(),/Suggested weight|Previous weight/);
+ await q.evaluate(async()=>{
+  const today=day(),library=exerciseLibrary();
+  const plan={id:'aerobic-source',name:'Easy aerobic',start:today,duration:2,cycle:['a',''],carryMode:'prescribed',templates:[{id:'a',name:'Easy aerobic endurance',exercises:[{name:'Easy Run',sets:1,reps:1,weight:0}]}],trackingModes139:{'easy run':'weighted'}};
+  const raw=JSON.stringify({format:'VICEFIT-routine',version:2,units:{weight:'lb',duration:'sec'},plan});
+  const initial=trackingMigration208(records9(prepareBackup146(defaults())),today,library).state;
+  const preview=trackingRoutinePreview206(initial,raw,{today,start:today,id:'exercise240'},library);
+  const saved=JSON.parse(trackingRoutineActivate206(initial,preview,{today,confirmed:true},library).next);
+  const controller=await trackingSessionController212(trackingSessionMemory212(saved,today,library),{today,date:today,library,token:'cardio240'});
+  const host=document.createElement('div');document.querySelector('#primaryWorkspace235').replaceChildren(host);
+  trackingRenderSession212(host,{primary:true,workspace:true,controller,today,library,unit:'lb',message:'',pending:false},()=>{});
+ });
+ assert.equal(await q.locator('#sessionMeta212 select[name=activity]').inputValue(),'Cardio');
 }finally{await setup237.close()}
 // Stage 20E4: opt-in primary migration through actual controls, then integrated account.
 const primary235=await testContext(browser,{viewport:{width:390,height:844},hasTouch:true,serviceWorkers:engine===chromium?'allow':'block',bypassCSP:true});
@@ -893,7 +905,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1377-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1378-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -901,7 +913,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1377-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1378-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});

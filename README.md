@@ -2,7 +2,15 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.77
+**Application version:** v13.78
+
+## Schedule integration
+
+New saved-account workouts containing only recognized aerobic or assessment entries default to Cardio. Split actual minutes on mixed days. Run and assessment placeholders entered as a single unweighted repetition are excluded from lifting records. Existing activity allocations are preserved.
+
+With schedule matching enabled, saving a deload updates today's targets. A manual nutrition override still wins. Starting a future plan preserves today's target and archives the previous plan immediately.
+
+Regular weighted sets can receive an optional increase when the plan calls for fewer sets. Repeating the same reps requires two separate qualifying performances with effort recorded. Check days are excluded.
 
 ## Protected weights
 
@@ -98,6 +106,6 @@ node tests/browser.mjs
 - Hydration goals and game XP are not medical recommendations.
 - Automated WebKit testing is not a substitute for testing the deployed app on an actual iPhone.
 
-After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.77 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.78 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
 
 **Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.
