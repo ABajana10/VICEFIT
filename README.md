@@ -2,9 +2,15 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.74
+**Application version:** v13.75
 
 **Web app:** https://abajana10.github.io/VICEFIT/
+
+## v13.75 workout activation
+
+In Train, import a version 2 routine, choose the start date and targets, then tap **Activate workout plan**. If prompted, download and keep your verified account backup and confirm the one-time upgrade. The upgrade switches off legacy editing and replaces legacy undo with the account journal. Check the date and tap **Confirm activation**. Your previous plan is archived.
+
+Already upgraded? Open the saved account, choose a workout file, check the date and target carry mode, then use **Review program** and **Confirm activation**. Finish or resolve unfinished workouts before switching. Draft edits remain temporary until you activate or download a copy.
 
 ## Getting started on iPhone
 
@@ -82,6 +88,6 @@ node tests/browser.mjs
 - Hydration goals and game XP are not medical recommendations.
 - Automated WebKit testing is not a substitute for testing the deployed app on an actual iPhone.
 
-After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.74 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.75 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
 
 **Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.
