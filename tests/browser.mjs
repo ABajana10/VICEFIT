@@ -889,7 +889,10 @@ try{
  // same-day hydration already acknowledged, not a separate sample diary.
  await pick('workspaceFood228').click();await pick('workspaceFoodTitle228').waitFor({state:'visible'});
  const realMeal=pick('workspaceFoodForm228');await realMeal.locator('[name=name]').fill('Combined diary meal');await realMeal.locator('[name=meal]').selectOption('Lunch');
- for(const [key,value] of Object.entries({calories:'400',protein:'25',carbs:'50',fat:'10',fiber:'5'}))await realMeal.locator('[name='+key+']').fill(value);
+ await pick('label242').locator('summary').click();
+ await pick('facts242').fill('Calories 400\nProtein 25g\nTotal Carbohydrate 50g\nTotal Fat 10g\nDietary Fiber 5g');
+ await pick('extract242').click();
+ for(const [key,value] of Object.entries({calories:'400',protein:'25',carbs:'50',fat:'10',fiber:'5'}))assert.equal(await realMeal.locator('[name='+key+']').inputValue(),value);
  await realMeal.locator('button[type=submit]').click();await pick('workspaceFoodReview228').waitFor({state:'visible'});await pick('workspaceFoodConfirm228').click();await status('workspaceFoodStatus228',/saved and acknowledged/);
  await pick('workspaceFoodComplete228').click();await pick('workspaceFoodReview228').waitFor({state:'visible'});await pick('workspaceFoodConfirm228').click();await status('workspaceFoodStatus228',/saved and acknowledged/);
  assert.deepEqual(await q.evaluate(async()=>{const {state:s}=await trackingStorageRead208(db9);return {water:s.days[day()].water,food:s.days[day()].foods[0].name,complete:s.v6.completeDays[day()],workouts:s.workouts.length}}),{water:40,food:'Combined diary meal',complete:true,workouts:1});
@@ -980,6 +983,37 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'updated worker offline database roundtrip');
   await primary235.setOffline(false);
  }
+ const reopenedXP242=(await read240()).xp;
+ await q.locator('#trackingOpen235').click();await pick('tools238').click();
+ const section242=async id=>pick(id).locator('summary').first().click();
+ await section242('personal242');
+ const goal242=pick('milestone242');
+ await goal242.locator('[name=label]').fill('Test pull-up goal');
+ await goal242.locator('[name=metric]').selectOption('pull');
+ await goal242.locator('[name=target]').fill('21');
+ await goal242.locator('button').click();await confirmTool240();
+ await section242('personal242');
+ await pick('pin242').locator('select').selectOption({label:'Test pull-up goal'});
+ await pick('pin242').locator('button').click();await confirmTool240();
+ await section242('personal242');assert.match(await pick('personal242').textContent(),/Current focus · Test pull-up goal/);
+ assert.equal(await pick('personal242').locator('[data-emblem12=crown]').isDisabled(),true);
+ await pick('personal242').locator('[data-delete-goal242]').first().click();await confirmTool240();
+ assert.equal(await pick('personal242').locator('[data-delete-goal242]').count(),0);
+ const photoBytes242=Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAACAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDZooorwD1T/9k=','base64');
+ for(let i=0;i<2;i++){
+  await section242('progress242');
+  await pick('photo242').setInputFiles({name:'progress.jpg',mimeType:'image/jpeg',buffer:photoBytes242});
+  await confirmTool240();
+ }
+ await q.reload();await q.locator('#trackingOpen235').click();await pick('tools238').click();await section242('progress242');
+ await poll(()=>q.evaluate(()=>[0,1].every(i=>document.getElementById('compare242_'+i)?.naturalWidth>0)),'both saved progress images decoded after reload');
+ assert.notEqual(await pick('choosePhoto242_0').inputValue(),await pick('choosePhoto242_1').inputValue());
+ for(let i=0;i<2;i++){
+  if(i)await section242('progress242');
+  await pick('removePhoto242').click();await confirmTool240();
+ }
+ assert.equal(await q.evaluate(async()=> (await trackingStorageRead208(db9)).state.v6.photos.length),0);
+ assert.equal((await read240()).xp,reopenedXP242);
  assert.deepEqual(errors235,[]);console.log('PASS '+engine.name()+' primary offline writes, backup and recovery'+(engine===chromium?' plus cached launch, repair and worker-only upgrade':' plus reconnect'));
 }finally{workerOverride236=null;await primary235.close()}
 

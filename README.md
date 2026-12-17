@@ -87,3 +87,5 @@ Keep the version 1 pre-upgrade file and export a version 2 backup immediately af
 For a new split, use **Generate a routine by equipment**. Save or remove equipment profiles in Account Tools. Review every generated draft before activation. The account also supports separate activity and food diary CSV downloads.
 
 If an offline browser cannot read a local file, retry from a downloaded copy or use the text entry under the Health, custom food or backup file selector. Treat clipboard contents as private. Review changes and keep the current account backup before a restore.
+
+Account Tools also includes Character Studio, personal milestones, and private progress photo comparison. In the food diary, paste nutrition facts and check the extracted amounts and serving size before saving. Photos are included in account backups.
