@@ -2,7 +2,8 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.72  
+**Application version:** v13.73
+
 **Web app:** https://abajana10.github.io/VICEFIT/
 
 ## Getting started on iPhone
@@ -20,6 +21,14 @@ A local-first fitness journal and RPG-style progression web application.
 - Nutrition, hydration, recovery, running, military fitness records, character progression and analytics.
 - Local data persistence and backup/restore; offline core application after successful caching.
 - Light and dark themes, text size preferences and high-contrast options.
+
+## v13.73: timed repetitions and verified saved account
+
+This release adds an independent timed-repetition measurement (load, repetitions and seconds). Legacy timed holds remain unchanged. To enable the new account, use More → Settings → Version 2 storage readiness. Review the saved database, download and retain the verified backup, then explicitly confirm the migration. Reopen using **Open saved account**. Account migration disables legacy writes; it is not necessary just to keep using the existing version-1 workflows.
+
+Inside the saved account, review/import version-2 routines, select a program day, log measured timed repetitions (including valid zero-rep attempts), save/resume drafts or partial workouts, and review history/records, hydration, nutrition, rewards, military evidence and recovery. Imported workouts do not automatically count as official CFT tests. Legacy records without sufficient evidence remain protected; review or export them instead of guessing missing values.
+
+Use the saved account's recovery controls to export verified plain or encrypted backups and review recovery/undo/redo. Retain a pre-recovery backup before confirming any replacement. External food search and initially loading the optional scanner remain network-dependent; manual and saved-food logging can work offline. Do not clear website data. For offline use, first finish installation online, close/reopen the app and test airplane mode. Legacy Settings checks the controlling service worker's exact core cache; its readiness message does not guarantee browser retention or physical iPhone installation.
 
 ## v13.72: AI-assisted workout program creation
 
@@ -41,9 +50,9 @@ Apple Health file import respects existing manual water records and the same rew
 
 ## Release verification
 
-The pre-release source audit at commit `09231dd47f0c779b64762f40ff05fdf2cbafdd94` passed 8,858 automated regression checks and Chromium and WebKit browser suites, including large journals, repeated hydration edits/undo, shared XP limits, IndexedDB persistence, backup recovery, and mobile reflow. Chromium also verified offline hydration XP, unit conversion, reopening and undo.
+The v13.73 final source audit at commit `43f364482cd4994b8593cb0c2c33dd73316f7fdc` passed 13,013 automated regression checks and Chromium and WebKit browser suites, including large plans and histories, concurrent IndexedDB writers, opt-in migration, mixed-mode logging, hydration/nutrition rewards, backup recovery, and mobile reflow. Chromium also verified cached launch, repair and worker-only offline upgrade; WebKit verified open-page offline writes and reconnect.
 
-[Verified pre-release workflow](https://github.com/ABajana10/VICEFIT/actions/runs/49634769771)
+[Verified pre-release workflow](https://github.com/ABajana10/VICEFIT/actions/runs/49979882664)
 
 The final version-stamped build must pass the repository CI before deployment. Run the checks locally from the repository root:
 
@@ -63,4 +72,6 @@ node tests/browser.mjs
 - Hydration goals and game XP are not medical recommendations.
 - Automated WebKit testing is not a substitute for testing the deployed app on an actual iPhone.
 
-After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.72 in More, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.73 in More, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+
+**Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.

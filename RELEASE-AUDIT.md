@@ -1,4 +1,23 @@
-# Release audit — v13.58
+# Release audit — v13.73
+
+## Final Stage 24 bounded audit
+
+Baseline: development commit `a54abe1497f443dfff2cdbf9f0757edd70f705d6`, verified CI [49978647200](https://github.com/ABajana10/VICEFIT/actions/runs/49978647200), job 154054127217: 13,001 regression checks, Chromium and WebKit. The production version is not changed by this audit.
+
+| Scope | Source review and evidence |
+|---|---|
+| Measurements and identities | Reviewed explicit timed-reps branches and legacy timed branches, strict `trackingRead192` / `trackingStorage192` projections and mode registry/identity guards (192–199). Separate weight/reps/seconds, optional target reps, measured zero distinct from blank, legacy holds retain their old seconds field. Stages 2–9 exact-head regression evidence in master plan. |
+| Measurement consumers | Reviewed memory/overload, PR, history/chart/CSV projections (200–203, 209, 213). Timed comparisons require compatible load, time or repetition context; summary-only timed reps rejected; no conversion of legacy history. Stages 10–13 and Stage 21 combined-account regression fixture. |
+| Military, rewards and diary | Reviewed CFT practice/official evidence distinction (204), capped reward calculations and durable receipts (205/208/213), hydration provenance and recovery union, food diary completion. Stages 14–15, 20E3, 21, 22 and 23 cross-feature/stress/offline tests. |
+| Imports, storage and recovery | Reviewed explicit v1/v2 routine/backup formats (206–209), independent duration validation, v2 marker and legacy write fence (208/211), raw records/revision CAS, immutable reviewed recovery and protected old histories. Stage 18/19/20E4 and eight-writer IndexedDB stress gate. |
+| Code structure | Inspected named function occurrences (975 declarations before this audit, 961 distinct names; repeated names are local helper names such as draw/paint and recoverySnapshot/reviewRecovery, not competing top-level implementations). Legacy mode helpers remain intentional for version-1 routes; complete deletion/rewrite would risk old accounts. Existing stage comments are historical, not proof of current feature availability. |
+| Offline and release integrity | **Fixed** obsolete v12 cache inquiry in Settings, and manifest/icon bytes not checked when served. The active worker alone reports readiness for its exact sealed cache without creating a missing cache; install/hit/repair checks all four core file hashes. Test tampered assets, mismatched network bytes, failed reinstall and readiness restoration. Chromium checks actual Settings status. Stage 23 actual offline writes/recovery/reconnect passed on both engines; cold launch/update tested Chromium only. |
+| Privacy and external dependencies | Reviewed inline CSP, no-referrer and restricted food lookup destination, version-pinned optional scanner URL, cache and export safeguards. Independent penetration test, byte-integrity pinning of the third-party scanner and physical permission testing remain limitations; no new network dependency introduced. |
+| Documentation and UI | README now explains opt-in saved-account migration, recovery and offline limits rather than implying automatic upgrade. Existing mobile/browser tests cover primary and legacy routes. Actual iPhone install, lock-screen/timer behavior, GPS/camera, screen-reader and device profiling are not certified. |
+
+Stage 24 verification: [CI 49979882664](https://github.com/ABajana10/VICEFIT/actions/runs/49979882664), commit 43f364482cd4994b8593cb0c2c33dd73316f7fdc, job 154058191048, passed all 13,013 regression checks plus Chromium and WebKit. Worker/app parse and sealed hashes are deterministic. Stage 24 closed; exact stamped release must pass separately. Stage 25 alone handles release version stamping, merging, post-merge validation and Pages deployment. No open elective feature expansion; defer nonblocking enhancements to a later cycle. Preserve backups and never force updates by clearing website data.
+
+## Historical release audit — v13.58
 
 Living acceptance checklist, not a certification. Run `node tests/regression.mjs` and `node tests/browser.mjs` (requires Playwright and installed browsers).
 
