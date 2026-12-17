@@ -662,6 +662,68 @@ try{
  assert.ok(await q.evaluate(async ({revision})=>{const disk=await read9(db9);return disk.revision===revision&&disk.map.get(TRACKING_STORAGE_KEY208)==='{"version":99}'},migration));
  assert.deepEqual(qErrors,[]);
 }finally{await isolated211.close()}
+// Stage 20E4: opt-in primary migration through actual controls, then integrated account.
+const primary235=await testContext(browser,{viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
+try{
+ const q=await primary235.newPage(),errors235=[];q.on('pageerror',e=>errors235.push(e.message));q.on('dialog',d=>d.accept());await q.goto(url);await settle(q);
+ if(await q.locator('#tourSkip122').isVisible()){await q.locator('#tourSkip122').click();await settle(q)}
+ assert.ok(await q.evaluate(()=>mutation124(()=>{state.name='Primary migration fixture';state.days[day()]={water:24}},null,'fixture saved')));await settle(q);
+ const old=await primary235.newPage();old.on('pageerror',e=>errors235.push(e.message));await old.goto(url);await settle(old);await q.bringToFront();
+ await q.evaluate(()=>show('settings'));await q.locator('#trackingPrepare211').click();await q.locator('#trackingPreflightBackup211').waitFor({state:'visible'});
+ assert.equal(await q.locator('#trackingActivate235').isEnabled(),false);
+ const [backup]=await Promise.all([q.waitForEvent('download'),q.locator('#trackingPreflightBackup211').click()]);
+ const text=await readFile(await backup.path(),'utf8');
+ const initial=await q.evaluate(async text=>{const d=await trackingBackupDecode209(text),b=await read9(db9);if(d.sourceVersion!==1||delta9(d.map,b.map).length)throw Error('Backup mismatch');return {revision:b.revision,map:JSON.stringify([...b.map])}},text);
+ await q.locator('#trackingKeep235').check();
+ await q.evaluate(()=>localStorage.setItem('vicefit.restEnd',String(Date.now()+60000)));
+ await q.locator('#trackingActivate235').click();await poll(async()=>/Finish or discard/.test(await q.locator('#trackingPreflightStatus211').textContent()),'active legacy timer blocks upgrade');
+ assert.equal(await q.evaluate(async()=> (await read9(db9)).revision),initial.revision);
+ await q.evaluate(()=>localStorage.removeItem('vicefit.restEnd'));
+ await q.locator('#trackingActivate235').click();await q.locator('#trackingOpen235').waitFor({state:'visible'});
+ assert.ok(await q.evaluate(async before=>{const d=await read9(db9),changes=delta9(new Map(JSON.parse(before.map)),d.map);return d.revision===before.revision+1&&changes.length===2&&changes.every(([k])=>k==='meta'||k===TRACKING_STORAGE_KEY208)},initial));
+ assert.equal(await old.evaluate(()=>mutation124(()=>{state.name='Stale legacy overwrite'},null,'fixture')),false);
+ // Utility checkpoint compare-and-swap is independent from record revision.
+ assert.ok(await q.evaluate(async()=>{const before=await read9(db9),empty=await trackingUtilityStore235(db9),raw=JSON.stringify({gps:null,timer:{start:Date.now(),pause:null,rounds:1,work:60,rest:0}});if(empty!==null)return false;await trackingUtilityStore235(db9,null,raw);let rejected=false;try{await trackingUtilityStore235(db9,null,null)}catch{rejected=true}await trackingUtilityStore235(db9,raw,null);const after=await read9(db9);return rejected&&before.revision===after.revision&&!delta9(before.map,after.map).length}));
+ await q.locator('#trackingOpen235').click();await q.locator('#workspaceTitle218').waitFor({state:'visible'});
+ const host=q.locator('#primaryWorkspace235'),pick=id=>host.locator('#'+id),status=(id,re)=>poll(async()=>re.test(await pick(id).textContent()),id+' '+re);
+ assert.match(await pick('workspaceTitle218').textContent(),/Saved account/);assert.equal(await pick('workspaceExit218').textContent(),'Close account');
+ assert.match(await host.textContent(),/Changes are written to your saved account/);
+ const raw=await q.evaluate(()=>JSON.stringify(aiRoutineExample207(day()))),today=await q.evaluate(()=>day()),start=await q.evaluate(()=>shiftDate(day(),-2));
+ await pick('workspaceRoutine218').fill(raw);await pick('workspaceStart218').fill(start);await pick('workspaceReview218').click();await pick('workspaceReviewSummary218').waitFor({state:'visible'});
+ await pick('workspaceActivate218').click();await status('workspaceStatus218',/Program activated and acknowledged/);
+ await pick('workspaceDay218').selectOption('2');await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});assert.equal(await pick('sessionTitle212').textContent(),'Workout session');
+ const row=host.locator('[data-session-set212="0,0"]');
+ await row.locator('[name=weight]').fill('30');await row.locator('[name=reps]').fill('12');await row.locator('[name=seconds]').fill('15');await row.locator('[name=done]').check();await row.locator('button[type=submit]').click();
+ const meta=pick('sessionMeta212');await meta.locator('[name=minutes]').fill('10');await meta.locator('button[type=submit]').click();await pick('sessionSaveWorkout212').click();await status('sessionStatus212',/Partial.*workout saved/);
+ await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await pick('workspaceBody226').click();await pick('workspaceBodyTitle226').waitFor({state:'visible'});
+ const body=pick('workspaceBodyForm226');await body.locator('[name=water]').fill('40');await body.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await status('workspaceBodyStatus226',/saved and acknowledged/);
+ await pick('workspaceBodyBack226').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});assert.match(await pick('resultsTitle213').textContent(),/Saved account results/);
+ await host.locator('[data-results-tab213=rewards]').click();assert.ok(await host.locator('[data-reward-total213="Total XP"]').isVisible());
+ await pick('resultsBack213').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ const saved=await q.evaluate(async()=>{const b=await trackingStorageRead208(db9);return {revision:b.ticket.revision,water:b.state.days[day()].water,workouts:b.state.workouts.length,name:b.state.name}});
+ assert.equal(saved.water,40);assert.equal(saved.workouts,1);assert.equal(saved.name,'Primary migration fixture');
+ // Durable foreground route and timer: recover stopped route and paused timer after reload.
+ await pick('workspaceRun234').click();await pick('runTitle234').waitFor({state:'visible'});
+ await pick('runTimerRest234').click();await poll(async()=>/Work/.test(await pick('runTimerStatus234').textContent()),'primary timer started');
+ await pick('runTimerPause234').click();await poll(async()=>/Paused/.test(await pick('runTimerStatus234').textContent()),'primary timer paused');
+ await q.evaluate(()=>Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition(fn){window.primaryGeo235=fn;return 77},clearWatch(){}}}));
+ await pick('runGPSStart234').click();await poll(()=>q.evaluate(()=>typeof window.primaryGeo235==='function'),'primary GPS started');
+ await q.evaluate(()=>{const t=Date.now()-300000;for(const [longitude,timestamp] of [[0,t],[.004,t+180000]])window.primaryGeo235({coords:{latitude:0,longitude,accuracy:5},timestamp})});
+ await poll(()=>q.evaluate(async()=>trackingUtilityData235(await trackingUtilityStore235(db9)).gps?.points.length===2),'primary GPS durably checkpointed');
+ await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});await q.locator('#trackingOpen235').click();await pick('runTitle234').waitFor({state:'visible'});
+ assert.match(await pick('runGPSStatus234').textContent(),/2 accepted locations.*Stopped/);assert.match(await pick('runTimerStatus234').textContent(),/Paused/);
+ await pick('runGPSReview234').click();await pick('runReview234').waitFor({state:'visible'});await pick('runConfirm234').click();await status('runStatus234',/Run saved and acknowledged/);
+ await pick('runTimerClear234').click();await poll(()=>q.evaluate(async()=>await trackingUtilityStore235(db9)===null),'checkpoint cleared after acknowledged save');
+ await pick('runBack234').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'primary account reflow '+width)}
+ const final=await q.evaluate(async()=>{const d=await trackingStorageRead208(db9);return {name:d.state.name,water:d.state.days[day()].water,w:d.state.workouts.length,r:d.state.v6.runs.length}});
+ assert.deepEqual(final,{name:saved.name,water:40,w:1,r:1});
+ await pick('workspaceExit218').click();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await q.evaluate(async()=>{const d=await trackingStorageRead208(db9);return d.state.workouts.length===1&&d.state.v6.runs.length===1}));
+ assert.deepEqual(errors235,[]);
+}finally{await primary235.close()}
+
 // Stage 20E2a: real version-2 primary reader and account/planner UI.
 // Only this disposable browser context performs fixture migration/activation.
 const accountContext217=await testContext(browser,{viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block',bypassCSP:true});
