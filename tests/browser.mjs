@@ -1159,6 +1159,19 @@ try{
  assert.equal(await ef225.locator('[name=eligible]').isChecked(),false);
  await enter225();await ef225.locator('button[type=submit]').click();await pick('workspaceGoalsReview224').waitFor({state:'visible'});await pick('workspaceGoalsConfirm224').click();await waitStatus('workspaceGoalsStatus224',/no write/);
  assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().revision),confirmed225.revision);
+ await pick('fuelGoal235').selectOption('military');
+ await pick('fuelOK235').check();
+ await pick('fuelForm235').locator('button[type=submit]').click();
+ await pick('workspaceGoalsReview224').waitFor({state:'visible'});
+ await pick('workspaceGoalsConfirm224').click();await waitStatus('workspaceGoalsStatus224',/saved and acknowledged/);
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.nutrition.focus235),'military');
+ assert.match(await pick('workspaceGoalsTitle224').locator('xpath=../..').textContent(),/Military performance/);
+ await pick('workspaceGoalForm224').locator('[name=calories]').fill('2200');
+ await pick('workspaceGoalForm224').locator('button[type=submit]').click();
+ await pick('workspaceGoalsReview224').waitFor({state:'visible'});
+ await pick('workspaceGoalsConfirm224').click();await waitStatus('workspaceGoalsStatus224',/saved and acknowledged/);
+ assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.goals.calories),2200);
+ assert.match(await pick('workspaceGoalsTitle224').locator('xpath=../..').textContent(),/Manual targets/);
  for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'maintenance settings reflow '+width)}
  await pick('workspaceGoalsBack224').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  assert.ok(await q.evaluate(async before=>{const disk=await read9(db9);return disk.revision===before.revision&&!delta9(disk.map,new Map(JSON.parse(before.map))).length},primary),'primary untouched by maintenance estimate');
