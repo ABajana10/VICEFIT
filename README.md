@@ -2,13 +2,15 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.78
+**Application version:** v13.79
 
 ## Schedule integration
 
 New saved-account workouts containing only recognized aerobic or assessment entries default to Cardio. Split actual minutes on mixed days. Run and assessment placeholders entered as a single unweighted repetition are excluded from lifting records. Existing activity allocations are preserved.
 
-With schedule matching enabled, saving a deload updates today's targets. A manual nutrition override still wins. Starting a future plan preserves today's target and archives the previous plan immediately.
+With schedule matching enabled, saving a deload updates today's targets. A manual nutrition override still wins. When you already have a program, a future replacement keeps the current schedule and targets active. Open the saved account on or after the start date to switch automatically. You can cancel beforehand and keep the replacement in the archive.
+
+Bench and squat checks, assessments and submaximal sessions are excluded from working weight history. Reopening a workout draft refreshes stale carried weights while preserving completed sets and different weights entered by hand. Review the targets before lifting. Substituting a lift for a run updates the default activity. Check the minutes split if you set one yourself.
 
 Regular weighted sets can receive an optional increase when the plan calls for fewer sets. Repeating the same reps requires two separate qualifying performances with effort recorded. Check days are excluded.
 
@@ -26,7 +28,7 @@ When the plan reduces repetitions, a completed session of uniform working sets c
 
 ## v13.75 workout activation
 
-In Train, import a version 2 routine, choose the start date and targets, then tap **Activate workout plan**. If prompted, download and keep your verified account backup and confirm the one-time upgrade. The upgrade switches off legacy editing and replaces legacy undo with the account journal. Check the date and tap **Confirm activation**. Your previous plan is archived.
+In Train, import a version 2 routine, choose the start date and targets, then tap **Activate workout plan**. If prompted, download and keep your verified account backup and confirm the one-time upgrade. The upgrade switches off legacy editing and replaces legacy undo with the account journal. Check the date and tap **Confirm activation** for an immediate switch or **Confirm schedule** for a future replacement. Your previous plan is archived when the switch happens.
 
 Already upgraded? Open the saved account, choose a workout file, check the date and target carry mode, then use **Review program** and **Confirm activation**. Finish or resolve unfinished workouts before switching. Draft edits remain temporary until you activate or download a copy.
 
@@ -106,6 +108,6 @@ node tests/browser.mjs
 - Hydration goals and game XP are not medical recommendations.
 - Automated WebKit testing is not a substitute for testing the deployed app on an actual iPhone.
 
-After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.78 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.79 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
 
 **Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.

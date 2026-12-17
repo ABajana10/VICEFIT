@@ -847,6 +847,58 @@ let r=harness();await r.boot9();
   const removed=await c.deleteWorkout({id:w.id,confirmed:true,expectedRecord:JSON.stringify(w)});
   assert(kcal(removed.state)===kcal(x),'deleting deload restores demand')
  }
+ for(const name of ['5K Run','3-Mile Run','Indoor Cycling','Swimming','Boots and Utes Run','Easy Run']){
+  const db=r.trackingSessionMemory212(initial(schedule(name,2)),today,lib),c=await open(db);
+  const saved=await commit(c);
+  assert(r.trackingReward205(saved,{today}).totals.Cardio===30&&!r.trackingPRRecords202(saved,today).length,name+' cardio sets');
+ }
+ {
+  const c=await open(r.trackingSessionMemory212(initial(schedule()),today,lib));
+  c.change({action:'layout',op:{action:'substitute',i:0,exercise:{name:'Bench Press',weight:140,reps:10,sets:3},mode:'weighted',confirmed:true}});
+  const reward=r.trackingReward205(await commit(c,140),{today});
+  assert(reward.totals.Strength===30&&reward.totals.Cardio===0,'substitution updates XP');
+ }
+ for(const title of ['Bench check','Squat assessment','Submaximal bench']){
+  const raw=JSON.parse(schedule('Bench Press',3,6,'Strength'));
+  raw.plan.templates[0].name=title;
+  const db=r.trackingSessionMemory212(initial(JSON.stringify(raw)),today,lib);
+  await commit(await open(db,start),170);
+  const c=await open(db);
+  assert(c.snapshot().session.model.exercises[0].rows.every(x=>!x.weight)&&!c.progression(0).actionable,title+' excluded from history');
+ }
+ for(const remove of [true,false]){
+  const db=r.trackingSessionMemory212(initial(schedule('Bench Press',3,5,'Strength')),today,lib);
+  const w=(await commit(await open(db,start),170)).workouts[0],c=await open(db);
+  c.change({action:'set',i:0,j:0,changes:{weight:'155'},unit:'lb',done:false});
+  c.change({action:'set',i:0,j:1,changes:{},unit:'lb',done:true});
+  await c.saveDraft();
+  const u=await open(db,start);
+  if(remove)await u.deleteWorkout({id:w.id,confirmed:true,expectedRecord:JSON.stringify(w)});
+  else{
+   for(let j=0;j<3;j++)u.change({action:'set',i:0,j,unit:'lb',changes:{weight:'140'},done:true});
+   await u.saveWorkout({id:w.id,confirmed:true})
+  }
+  const v=await open(db),rows=v.snapshot().session.model.exercises[0].rows;
+  assert(rows[0].weight===155&&rows[1].weight===170&&rows[1].done&&rows[2].weight===(remove?0:140),'refresh only untouched loads '+remove);
+  await v.saveDraft();
+  assert((await open(db)).snapshot().session.model.exercises[0].rows[2].weight===rows[2].weight,'resave refreshed draft '+remove)
+ }
+ {
+  const date=r.shiftDate(today,4),db=r.trackingSessionMemory212(s,today,lib);
+  const root=await r.trackingRootController216(db,{today,library:lib});
+  const queue=async()=>root.activateRoutine(await root.reviewRoutine(raw,{id:token(),start:date}),true);
+  const queued=(await queue()).state,id=queued.v9.scheduled241;
+  assert(id&&queued.plan.id===s.plan.id&&r.trackingRoutineGoal206(queued,tomorrow).calories===r.trackingRoutineGoal206(s,tomorrow).calories,'current program and macros until scheduled start');
+  await root.cancelSchedule241();
+  assert(!root.snapshot().state.v9.scheduled241,'cancel scheduled activation');
+  const staged=(await queue()).state;
+  const future=r.trackingSessionMemory212(staged,date,lib);
+  const recovered=await r.trackingRootController216(future,{today:date,library:lib});
+  assert(recovered.snapshot().state.plan.id===s.plan.id,'read-only access does not activate a program');
+  await recovered.startScheduled241();
+  const activated=recovered.snapshot().state;
+  assert(activated.plan.id===staged.v9.scheduled241&&!activated.v9.scheduled241&&activated.v9.archives[s.plan.id],'activate on scheduled date');
+ }
 }
 
 
@@ -4021,7 +4073,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.78</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v1378-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.79</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v1379-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -4044,7 +4096,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v1378-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v1379-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;
