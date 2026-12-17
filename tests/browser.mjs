@@ -735,6 +735,16 @@ try{
   assert.equal(await q.locator('#session212-0-'+j+'-reps').inputValue(),'10');
  }
  assert.equal(await q.locator('[data-session-progress212]').count(),0);
+ const details239=q.locator('#sessionMeta212');
+ await details239.locator('[name=minutes]').fill('20');
+ await details239.locator('[name=deload]').check();
+ await details239.locator('button[type=submit]').click();
+ assert.equal(await q.locator('#sessionCarry212').isDisabled(),true);
+ for(let j=0;j<3;j++){
+  assert.equal(await q.locator('#session212-0-'+j+'-weight').inputValue(),'0');
+  assert.equal(await q.locator('#session212-0-'+j+'-reps').inputValue(),'10');
+ }
+ assert.doesNotMatch(await bench.innerText(),/Suggested weight|Previous weight/);
 }finally{await setup237.close()}
 // Stage 20E4: opt-in primary migration through actual controls, then integrated account.
 const primary235=await testContext(browser,{viewport:{width:390,height:844},hasTouch:true,serviceWorkers:engine===chromium?'allow':'block',bypassCSP:true});
@@ -883,7 +893,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1376-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1377-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -891,7 +901,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1376-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1377-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
