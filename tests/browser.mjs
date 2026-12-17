@@ -742,6 +742,29 @@ try{
  const bytes237=await readFile(await routine237.path(),'utf8');
  assert.equal(routine237.suggestedFilename(),'VICEFIT-routine-v2.json');
  assert.ok(await q.evaluate(async ({bytes,rev})=>{const saved=await trackingStorageRead208(db9);return saved.ticket.revision===rev&&bytes===trackingRoutineExport206(saved.state,{version:2},exerciseLibrary())}, {bytes:bytes237,rev:preExport237}));
+ const read240=()=>q.evaluate(async()=>{
+  const {state:s,ticket}=await trackingStorageRead208(db9);
+  return {rev:ticket.revision,pft:s.v6.tests.filter(x=>x.type==='PFT').map(x=>x.values),rucks:s.v9.military?.rucks?.map(x=>x.load)??[],water:s.days[day()].water,sleep:s.days[day()].sleep??null,health:s.healthWorkouts.map(x=>x.id),profile:s.v9.loadProfiles124?.['ex:bench press']?.weight??null,goal:s.v9.military?.goal??null,folders:Object.values(s.v10?.folders??{}),xp:trackingReward205(s,{today:day()}).days.find(x=>x.date===day())?.overall??0};
+ });
+ const confirmTool240=async()=>{
+  try{await pick('saveTools238').waitFor({state:'visible',timeout:5000})}catch{throw Error('Account review did not open · '+await pick('notice238').textContent()+' · '+JSON.stringify(errors235))}
+  const rev=(await read240()).rev;
+  await pick('saveTools238').click();
+  await poll(async()=> (await read240()).rev===rev+1,'account save committed exactly once');
+  await status('notice238',/Saved to your account/);
+ };
+ const before240=await read240();
+ await pick('coach240').locator('summary').click();
+ await pick('generator240').locator('[value=bench]').check();
+ await pick('generator240').locator('button').click();
+ await pick('reviewTitle210').waitFor({state:'visible'});
+ await pick('delay239').locator('button').click();await status('reviewStatus210',/Recovery days inserted/);
+ assert.equal(await pick('reviewMeta210').locator('[name=duration]').inputValue(),'91');
+ const [draft240]=await Promise.all([q.waitForEvent('download'),pick('reviewDownload210').click()]);
+ const plan240=JSON.parse(await readFile(await draft240.path(),'utf8')).plan;
+ assert.equal(plan240.schedule[0],'');assert.equal(plan240.schedule[1],'full');assert.ok(plan240.templates[0].exercises.length);
+ await pick('reviewClose210').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.deepEqual(await read240(),before240,'draft changes and download never mutate the account');
  await pick('new238').click();
  await pick('reviewMeta210').locator('[name=name]').fill('Offline draft');
  await pick('reviewMeta210').locator('button[type=submit]').click();
@@ -760,25 +783,37 @@ try{
  await openTool239('plates239');await pick('plates239').locator('button').click();
  await status('plateResult239',/loaded/);
  await openTool239('goal239');await pick('goal239').locator('[name=goal]').fill('Training goal');
- await pick('goal239').locator('button').click();await pick('cancelTools238').click();
+ await pick('goal239').locator('button').click();await confirmTool240();
  await openTool239('lookup239');
  await pick('lookup239').locator('[name=exercise]').fill('Bench Press');
  await pick('lookup239').locator('button').click();
  await pick('rules239').locator('[name=weight]').fill('100');
- await pick('rules239').locator('button').click();await pick('cancelTools238').click();
+ await pick('rules239').locator('button').click();await confirmTool240();
  await openTool239('foodsExport239');
  const [file239]=await Promise.all([q.waitForEvent('download'),pick('foodsExport239').click()]);
  assert.equal(JSON.parse(await readFile(await file239.path(),'utf8')).format,'VICEFIT-food-v1');
  await pick('folders238').locator('[name=folder]').fill('Training');
  await pick('folders238').locator('button').click();
- await pick('saveTools238').click();await status('notice238',/Saved to your account/);
+ await confirmTool240();
  assert.match(await pick('folders238').textContent(),/Training/);
  for(const [id,values] of [['pft238',{pull:15,plank:150,run:1440}],['ruck238',{distance:3,minutes:45,load:30}]]){
   for(const [name,value] of Object.entries(values))await pick(id).locator('[name='+name+']').fill(String(value));
-  await pick(id).locator('button').click();await pick('cancelTools238').click();
+  await pick(id).locator('button').click();await confirmTool240();
  }
- await pick('health238').setInputFiles({name:'health.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'vicefit-health-v1',days:{[today]:{sleepHours:8}},workouts:[]}))});
- await pick('import238').click();await pick('cancelTools238').click();
+ const health240={format:'vicefit-health-v1',days:{[today]:{sleepHours:8,waterFlOz:199}},workouts:[{id:'health240',activity:'Walk',date:today,minutes:30}]};
+ await pick('health238').setInputFiles({name:'health.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(health240))});
+ await pick('import238').click();await confirmTool240();
+ const saved240=await read240();
+ assert.deepEqual(saved240.health,['health240']);assert.equal(saved240.sleep,8);assert.equal(saved240.water,24);assert.equal(saved240.xp,before240.xp);
+ assert.deepEqual(saved240.pft,[[15,150,1440]]);assert.deepEqual(saved240.rucks,[30]);
+ assert.equal(saved240.profile,100);assert.equal(saved240.goal,'Training goal');assert.ok(saved240.folders.includes('Training'));
+ await pick('toolsBack238').click();await pick('tools238').click();
+ await pick('removeHealth238_0').click();await pick('cancelTools238').click();
+ assert.deepEqual(await read240(),saved240,'cancel removal does not write');
+ await pick('removeHealth238_0').click();await confirmTool240();
+ assert.deepEqual((await read240()).health,[]);assert.equal((await read240()).sleep,8);
+ const [example240]=await Promise.all([q.waitForEvent('download'),pick('healthExample240').click()]);
+ assert.equal(JSON.parse(await readFile(await example240.path(),'utf8')).format,'vicefit-health-v1');
  const [csv238]=await Promise.all([q.waitForEvent('download'),pick('progress238').click()]);
  assert.match(await readFile(await csv238.path(),'utf8'),/hydration_focus_xp/);
  await pick('toolsBack238').click();
@@ -816,6 +851,14 @@ try{
  await pick('workspaceFoodComplete228').click();await pick('workspaceFoodReview228').waitFor({state:'visible'});await pick('workspaceFoodConfirm228').click();await status('workspaceFoodStatus228',/saved and acknowledged/);
  assert.deepEqual(await q.evaluate(async()=>{const {state:s}=await trackingStorageRead208(db9);return {water:s.days[day()].water,food:s.days[day()].foods[0].name,complete:s.v6.completeDays[day()],workouts:s.workouts.length}}),{water:40,food:'Combined diary meal',complete:true,workouts:1});
  await pick('workspaceFoodBack228').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await pick('tools238').click();
+ for(const [kind,expected] of [['food',/Combined diary meal,400,25,50,10,5/],['activity',/partial,10,/],['progress',/40,/]]){
+  const [file]=await Promise.all([q.waitForEvent('download'),pick(kind==='progress'?'progress238':kind+'CSV240').click()]);
+  const data=await readFile(await file.path(),'utf8');assert.match(data.replace(/"/g,''),expected);assert.ok(data.includes(today));
+ }
+ await openTool239('search239');await pick('search239').locator('[name=query]').fill('Combined diary');
+ await pick('search239').locator('button').click();await status('matches239',/Combined diary meal/);
+ await pick('toolsBack238').click();
  await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});assert.match(await pick('resultsTitle213').textContent(),/Saved account results/);
  await host.locator('[data-results-tab213=rewards]').click();assert.ok(await host.locator('[data-reward-total213="Total XP"]').isVisible());
  await host.locator('[data-results-tab213=recovery]').click();
@@ -840,6 +883,9 @@ try{
  await poll(()=>q.evaluate(async()=>trackingUtilityData235(await trackingUtilityStore235(db9)).gps?.points.length===2),'primary GPS durably checkpointed');
  if(engine!==chromium)await primary235.setOffline(false);
  await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});await q.locator('#trackingOpen235').click();await pick('runTitle234').waitFor({state:'visible'});
+ const reopened240=await read240();
+ assert.deepEqual(reopened240.pft,saved240.pft);assert.deepEqual(reopened240.rucks,saved240.rucks);
+ assert.equal(reopened240.profile,100);assert.equal(reopened240.goal,'Training goal');assert.deepEqual(reopened240.health,[]);
  assert.match(await pick('runGPSStatus234').textContent(),/2 accepted locations.*Stopped/);assert.match(await pick('runTimerStatus234').textContent(),/Paused/);
  await pick('runGPSReview234').click();await pick('runReview234').waitFor({state:'visible'});await pick('runConfirm234').click();await status('runStatus234',/Run saved and acknowledged/);
  await pick('runTimerClear234').click();await poll(()=>q.evaluate(async()=>await trackingUtilityStore235(db9)===null),'checkpoint cleared after acknowledged save');
