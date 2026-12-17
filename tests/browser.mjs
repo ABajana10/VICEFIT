@@ -757,7 +757,25 @@ try{
  try{
   const path=resolve(dir237,'plan.json');await writeFile(path,raw);
   await pick('planFile237').waitFor({state:'visible'});await poll(()=>pick('planFile237').isEnabled(),'picker enabled');await pick('planFile237').setInputFiles(path);
-  await poll(async()=>await pick('workspaceRoutine218').inputValue()===raw,'picker loads offline');
+  await poll(async()=>await pick('workspaceRoutine218').inputValue()===raw||/Cannot read this routine/.test(await pick('workspaceStatus218').textContent()),'offline picker result');
+  if(engine===webkit&&await pick('workspaceRoutine218').inputValue()!==raw){
+   // WebKit's offline emulator can block local Blob reads as well as HTTP.
+   // Require a clean rejection. Block all HTTP(S) independently during the retry.
+   assert.equal(await pick('workspaceActivate218').count(),0);
+   assert.equal(await pick('workspaceRoutine218').inputValue(),'');
+   const block237=route=>route.abort('internetdisconnected');
+   const http237=/^https?:/;
+   await primary235.route(http237,block237);
+   await primary235.setOffline(false);
+   try{
+    assert.ok(await q.evaluate(async()=>{try{await fetch('/offline-probe-237',{cache:'no-store'});return false}catch{return true}}));
+    await pick('planFile237').setInputFiles([]);
+    await pick('planFile237').setInputFiles(path);
+    await poll(async()=>await pick('workspaceRoutine218').inputValue()===raw,'WebKit picker without HTTP');
+    console.log('WebKit offline emulator blocked local reads. File import verified with all HTTP(S) blocked.');
+   }finally{await primary235.setOffline(true);await primary235.unroute(http237,block237)}
+  }
+  assert.equal(await pick('workspaceRoutine218').inputValue(),raw);
  }catch(e){throw Error('Offline file picker: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
  finally{await rm(dir237,{recursive:true,force:true})}
  await pick('workspaceStart218').fill(start);
