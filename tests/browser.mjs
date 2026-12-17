@@ -682,6 +682,7 @@ try{
  assert.ok(await q.evaluate(()=>mutation124(()=>{state.name='Primary migration fixture';state.days[day()]={water:24}},null,'fixture saved')));await settle(q);
  const old=await primary235.newPage();old.on('pageerror',e=>errors235.push(e.message));await old.goto(url);await settle(old);await q.bringToFront();
  await q.evaluate(()=>show('settings'));await q.locator('#trackingPrepare211').click();await q.locator('#trackingPreflightBackup211').waitFor({state:'visible'});
+ assert.match(await q.locator('#trackingReadiness211').textContent(),/cannot be restored directly/);
  assert.equal(await q.locator('#trackingActivate235').isEnabled(),false);
  const [backup]=await Promise.all([q.waitForEvent('download'),q.locator('#trackingPreflightBackup211').click()]);
  const text=await readFile(await backup.path(),'utf8');
@@ -724,6 +725,10 @@ try{
  if(engine===chromium)await poll(()=>q.evaluate(()=>!!navigator.serviceWorker.controller),'primary verified service worker control');
  await primary235.setOffline(true);
  assert.equal(await q.evaluate(async()=>{try{await fetch('/offline-probe-236',{cache:'no-store'});return false}catch{return true}}),true,'primary browser cannot reach the server');
+ await pick('routineGuide237').locator('summary').click();
+ await poll(async()=> (await pick('routinePrompt237').inputValue()).includes('routine format version 2'),'offline prompt available');
+ assert.equal(await pick('routinePrompt237').inputValue(),await q.evaluate(()=>aiRoutinePrompt207(day())));
+ await pick('routineGuide237').locator('summary').click();
  await pick('workspaceRoutine218').fill('{');await pick('workspaceReview218').click();try{await status('workspaceStatus218',/Invalid JSON routine/)}catch(e){throw Error('Primary malformed review: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
  assert.equal(await pick('workspaceReviewSummary218').count(),0);
  await pick('workspaceRoutine218').fill(raw);await pick('workspaceStart218').fill(start);
@@ -732,6 +737,17 @@ try{
  try{await pick('workspaceReviewSummary218').waitFor({state:'visible',timeout:5000})}
  catch(e){throw Error('Primary routine review: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
  await pick('workspaceActivate218').click();await status('workspaceStatus218',/Program activated and acknowledged/);
+ const preExport237=await q.evaluate(async()=> (await read9(db9)).revision);
+ const [routine237]=await Promise.all([q.waitForEvent('download'),pick('routineExport237').click()]);
+ const bytes237=await readFile(await routine237.path(),'utf8');
+ assert.equal(routine237.suggestedFilename(),'VICEFIT-routine-v2.json');
+ assert.ok(await q.evaluate(async ({bytes,rev})=>{const saved=await trackingStorageRead208(db9);return saved.ticket.revision===rev&&bytes===trackingRoutineExport206(saved.state,{version:2},exerciseLibrary())}, {bytes:bytes237,rev:preExport237}));
+ await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});
+ await host.locator('[data-results-tab213=military]').click();
+ assert.equal(await pick('militaryAdd214').textContent(),'Add CFT');
+ await pick('militaryAdd214').click();
+ assert.equal(await pick('militaryForm214').locator('button[type=submit]').textContent(),'Confirm & save CFT');
+ await pick('militaryCancel214').click();await pick('resultsBack213').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  await pick('workspaceDay218').selectOption('2');await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});assert.equal(await pick('sessionTitle212').textContent(),'Workout session');
  assert.equal(await pick('sessionSaveWorkout212').textContent(),'Save workout');assert.equal(await pick('sessionReopen212').textContent(),'Reopen saved workout');assert.equal(await pick('sessionDiscardDraft212').textContent(),'Discard draft');
  const row=host.locator('[data-session-set212="0,0"]');
