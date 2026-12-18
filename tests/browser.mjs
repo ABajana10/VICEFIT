@@ -798,6 +798,19 @@ try{
  }),{open:[true,true,true,true],blocked:[false,false,false,false],exclusive:[false,false,false,false],legacyReady:false,legacyLocked:true});
 
  const raw=await q.evaluate(()=>JSON.stringify(aiRoutineExample207(day()))),today=await q.evaluate(()=>day()),start=await q.evaluate(()=>shiftDate(day(),-2));
+ await pick('guide242').locator('summary').click();
+ assert.match(await pick('prompt242').inputValue(),/routine format version 2/);
+ await pick('version242').selectOption('1');
+ assert.equal(await pick('prompt242').inputValue(),await q.evaluate(()=>aiRoutineGuide207(1).prompt));
+ await pick('version242').selectOption('2');
+ await pick('copy242').click();await status('copied242',/Copied|selected/);
+ await pick('apple242').locator('summary').click();
+ const summary242={format:'vicefit-health-v1',days:{[today]:{waterFlOz:88}},workouts:[{id:'browser242',date:today,activity:'Health jog',minutes:20}]};
+ await pick('healthFile242').setInputFiles({name:'summary.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(summary242))});
+ await status('healthStatus242',/Added 0 measurements and 1 workout/);
+ assert.match(await pick('healthRows242').textContent(),/Health jog/);
+ await pick('clearHealth242').click();await status('healthStatus242',/Imported workouts cleared/);
+ assert.equal(await pick('healthRows242').textContent(),'');
  // Prove the migrated real account can review the routine without mutating
  // anything, then independently exercise the actual textarea/date controls.
  assert.ok(await q.evaluate(async ({raw,start})=>{const before=await read9(db9),root=await trackingRootController216(trackingSessionDurable212(db9,day(),exerciseLibrary()),{today:day(),library:exerciseLibrary()});const review=await root.reviewRoutine(raw,{id:'primary-probe235',start});const after=await read9(db9);return review.trainingDays===3&&trackingPrimarySame211(before,after)}, {raw,start}));
@@ -841,6 +854,13 @@ try{
  try{await pick('workspaceReviewSummary218').waitFor({state:'visible',timeout:5000})}
  catch(e){throw Error('Primary routine review: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
  await pick('workspaceActivate218').click();await status('workspaceStatus218',/Program activated and acknowledged/);
+ await pick('programTools242').locator('summary').click();
+ await pick('folder242').fill('Upper and lower');
+ await pick('assign242').click();await status('workspaceStatus218',/Folder saved/);
+ assert.equal(await pick('folder242').inputValue(),'Upper and lower');
+ const [portableDownload]=await Promise.all([q.waitForEvent('download'),pick('export242').click()]);
+ const exported242=JSON.parse(await readFile(await portableDownload.path(),'utf8'));
+ assert.equal(exported242.version,2);assert.equal(exported242.plan.name,JSON.parse(raw).plan.name);assert.ok(!exported242.workouts&&!exported242.days);
  await pick('workspaceDay218').selectOption('2');await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});assert.equal(await pick('sessionTitle212').textContent(),'Workout session');
  assert.equal(await pick('sessionSaveWorkout212').textContent(),'Save workout');assert.equal(await pick('sessionReopen212').textContent(),'Reopen saved workout');assert.equal(await pick('sessionDiscardDraft212').textContent(),'Discard draft');
  const row=host.locator('[data-session-set212="0,0"]');
@@ -905,7 +925,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1379-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1380-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -913,7 +933,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1379-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1380-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
