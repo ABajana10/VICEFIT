@@ -953,7 +953,7 @@ try{
  await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});assert.equal(await pick('sessionTitle212').textContent(),'Workout session');
  assert.equal(await pick('sessionSaveWorkout212').textContent(),'Save workout');assert.equal(await pick('sessionReopen212').textContent(),'Reopen saved workout');assert.equal(await pick('sessionDiscardDraft212').textContent(),'Discard draft');
  const row=host.locator('[data-session-set212="0,0"]');
- await row.locator('[name=weight]').fill('30');await row.locator('[name=reps]').fill('12');await row.locator('[name=seconds]').fill('15');await row.locator('[name=done]').check();await row.locator('button[type=submit]').click();
+ await row.locator('[name=weight]').fill('30');await row.locator('[name=reps]').fill('12');await row.locator('[name=seconds]').fill('15');await row.locator('[name=done]').check();assert.match(await row.locator('[data-rest247]').textContent(),/Rest · /);assert.notEqual(await pick('sessionRestTime212').textContent(),'Not running');assert.equal(await row.locator('[name=reps]').inputValue(),'12');await row.locator('button[type=submit]').click();
  const meta=pick('sessionMeta212');await meta.locator('[name=minutes]').fill('10');await meta.locator('button[type=submit]').click();
  await pick('sessionSaveDraft212').click();await status('sessionStatus212',/Draft saved/);
  await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
@@ -1037,7 +1037,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1384-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1385-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1045,7 +1045,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1384-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1385-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
@@ -1059,6 +1059,17 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'updated worker offline database roundtrip');
   await primary235.setOffline(false);
  }
+ await tab244('Today');
+ const extra247=pick('extra247'),choice247=extra247.locator('select');
+ for(const name of ['Push-ups','Pull-ups','Plank','Squats','Crunches']){
+  await choice247.selectOption({label:name});assert.equal(await pick('unit247').textContent(),name==='Plank'?'Seconds':'Reps')
+ }
+ await extra247.locator('input').fill('11');await extra247.locator('button[type=submit]').click();
+ await status('result247',/Saved Crunches/);
+ await q.reload();await pick('workspaceTitle218').waitFor({state:'visible'});
+ assert.ok(await q.evaluate(async()=> (await trackingStorageRead208(db9)).state.workouts.filter(x=>x.activity==='Crunches'&&x.rep182===11).length===1));
+ await tab244('Nutrition');await pick('find247').click();await pick('catalogScan231').waitFor({state:'visible'});
+ console.log('PASS saved home extra workout, persistence, barcode shortcut and checkbox rest');
  assert.deepEqual(errors235,[]);console.log('PASS '+engine.name()+' primary offline writes, backup and recovery'+(engine===chromium?' plus cached launch, repair and worker-only upgrade':' plus reconnect'));
 }finally{workerOverride236=null;await primary235.close()}
 

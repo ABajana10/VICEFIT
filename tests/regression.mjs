@@ -77,6 +77,9 @@ let r=harness();await r.boot9();
  check(JSON.stringify(m.days[r.shiftDate(d,-1)])===saved&&JSON.stringify(m.v10.cycles[0])===old,'manual override preserves snapshots and prior rules');
  const a=r.fuelChange235(n,{...q,date:d,average236:true},d);
  check(a.nutrition.initial===140&&a.nutrition.split235,'weekly average selected without disconnecting split');
+ const future247=structuredClone(n);future247.plan.start=r.shiftDate(d,3);future247.v10.cycles=[{...c,date:future247.plan.start}];
+ const before247=r.fuelStatus236(future247,d);
+ check(before247.includes('Program starts '+future247.plan.start)&&before247.includes('Schedule matching starts')&&!before247.includes('Matching is off'),'upcoming program distinguishes future matching from disabled rules');
  check(r.fuelStatus236(n,r.shiftDate(d,110)).includes('timeline ended'),'expired timeline reminder');
  const kcal=['Deload','Easy run','1RM','Training','Heavy','Conditioning'].map(name=>r.target236(c,{name}).calories);
  check(kcal.every((v,i)=>v>(i?kcal[i-1]:c.rest.calories)),'workout demand tiers');
@@ -4172,7 +4175,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.84</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v1384-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.85</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v1385-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -4195,7 +4198,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v1384-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v1385-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;
