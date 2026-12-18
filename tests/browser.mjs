@@ -977,9 +977,13 @@ try{
  await tab244('Nutrition');assert.match(await pick('waterTotal246').textContent(),/48 oz/);
  await host.locator('[data-water246="undo"]').tap();await status('waterFeedback246',/undone/);assert.deepEqual(await hydration246(),before246);
  await tab244('Today');await host.locator('[data-jump246]').tap();
- assert.equal(await host.locator('.nodes246 span').count(),72);
+ assert.equal(await host.locator('.nodes246 span').count(),144);
+ const strength248=host.locator('.branch246').first();
+ assert.match(await strength248.locator('summary').textContent(),/\/16/);
+ assert.match(await strength248.locator('.nodes246').first().textContent(),/30 reps$/);
+ assert.match(await strength248.locator('.nodes246').last().textContent(),/(285 lb|129.27 kg)$/);
  assert.ok(await host.locator('.branch246 summary').first().isVisible());
- await tab244('More');console.log('PASS',engine.name(),'3 XP bars, quick water, nutrition sync, undo, Focus rollback and 72 skill tiers');
+ await tab244('More');console.log('PASS',engine.name(),'3 XP bars, quick water, nutrition sync, undo, Focus rollback and 144 skill tiers');
  // Stage 21: exercise the real migrated account with both a workout and
  // same-day hydration already acknowledged, not a separate sample diary.
  await pick('workspaceFood228').click();await pick('workspaceFoodTitle228').waitFor({state:'visible'});
@@ -1037,7 +1041,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1385-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1386-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1045,7 +1049,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1385-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1386-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
