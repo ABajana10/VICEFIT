@@ -23,6 +23,38 @@ try{for(const engine of [chromium,webkit]){const browser=await engine.launch({he
 const context=await testContext(browser,{viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'allow',bypassCSP:true});
 // Functional tests use a test-only CSP bypass; production CSP is unchanged.
 if(engine===chromium){const strict=await testContext(browser,{viewport:{width:390,height:844},serviceWorkers:'block',bypassCSP:false});try{const q=await strict.newPage();await q.goto(url);await q.locator('#globalStorage9').waitFor({state:'visible'});await poll(async()=>/Saved locally|Local storage fallback/.test(await q.locator('#globalStorage9').textContent()),'production CSP boots application');assert.equal(await q.evaluate(()=>document.querySelector('meta[http-equiv="Content-Security-Policy"]').content.includes("script-src-attr 'none'")),true)}finally{await strict.close()}}
+// Restart at every step. Never persist a partially filled profile.
+{
+ const trial=await testContext(browser,{viewport:{width:320,height:568},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+ try{
+  const page=await trial.newPage();await page.goto(url);await settle(page);
+  const next=page.locator('#tourNext122'),back=page.locator('#tourBack122'),name=page.locator('#tourName122'),unit=page.locator('#tourUnits122');
+  const profile=()=>page.evaluate(()=>[state.name,state.units.weight]);
+  const initial=await profile();
+  const step=async i=>{
+   await next.waitFor({state:'visible',timeout:5000});
+   assert.match(await page.locator('#tourOverlay122 .eyebrow').textContent(),new RegExp((i+1)+' / 6'));
+   assert.ok(await page.evaluate(()=>document.querySelector('main').inert&&document.querySelector('.nav').inert&&document.querySelector('#tourOverlay122').contains(document.activeElement)));
+  };
+  for(let stop=0;stop<6;stop++){
+   for(let i=0;i<=stop;i++){
+    await step(i);
+    if(i===1){await name.fill('Interrupted');await unit.selectOption('kg')}
+    if(i<stop)await next.click()
+   }
+   await page.reload();await settle(page);await step(0);assert.deepEqual(await profile(),initial)
+  }
+  await next.click();await name.fill('Walkthrough QA');await unit.selectOption('kg');await back.click();await step(0);await next.click();
+  assert.equal(await name.inputValue(),'Walkthrough QA');assert.equal(await unit.inputValue(),'kg');
+  for(let i=1;i<6;i++){await step(i);await next.click()}
+  await page.locator('#tourOverlay122').waitFor({state:'detached',timeout:5000});await settle(page);
+  assert.deepEqual(await profile(),['Walkthrough QA','kg']);
+  await page.reload();await settle(page);assert.deepEqual(await profile(),['Walkthrough QA','kg']);
+  assert.equal(await page.locator('#tourOverlay122').count(),0);
+  assert.ok(await page.evaluate(()=>!document.querySelector('main').inert&&!document.querySelector('.nav').inert));
+  console.log('PASS',engine.name(),'six walkthrough interruptions, Back, finish, saved profile, reload and focus')
+ }finally{await trial.close()}
+}
 const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());await p.goto(url);await settle(p);
 if(await p.locator('#tourSkip122').isVisible()){assert.equal(await p.evaluate(()=>document.querySelector('main').inert&&document.querySelector('.nav').inert),true);await p.locator('#tourSkip122').focus();await p.keyboard.press('Tab');assert.equal(await p.evaluate(()=>document.activeElement.id),'tourNext122');await p.locator('#tourSkip122').click();await p.locator('#tourOverlay122').waitFor({state:'detached'})}await settle(p);
 const navigate=async name=>{if(['log','history','coach','settings'].includes(name)){await p.locator('.nav [data-page="more"]').click();await p.locator('[data-more12="'+name+'"]').click()}else await p.locator('.nav [data-page="'+name+'"]').click();assert.equal(await p.evaluate(()=>page),name)};
@@ -807,6 +839,7 @@ try{
  };
  assert.ok(await pick('todayTrain244').isVisible());
  await nav244();
+ await tab244('More');await pick('quickStart245').locator('summary').click();assert.equal(await pick('quickStart245').locator('li').count(),6);
  await tab244('Nutrition');await host.locator('[data-open244="workspaceFood228"]').tap();await pick('workspaceFoodTitle228').waitFor({state:'visible'});
  await pick('workspaceFoodBack228').click();await tab244('Character');await host.locator('[data-open244="lab-character243"]').tap();await pick('back243').click();
  await tab244('Today');await pick('todayTrain244').tap();assert.ok(await pick('workspaceReview218').isVisible());await tab244('More');
@@ -912,7 +945,11 @@ try{
  const [portableDownload]=await Promise.all([q.waitForEvent('download'),pick('export242').click()]);
  const exported242=JSON.parse(await readFile(await portableDownload.path(),'utf8'));
  assert.equal(exported242.version,2);assert.equal(exported242.plan.name,JSON.parse(raw).plan.name);assert.ok(!exported242.workouts&&!exported242.days);
- await pick('workspaceDay218').selectOption('2');await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});assert.equal(await pick('sessionTitle212').textContent(),'Workout session');
+ await pick('workspaceDay218').selectOption('0');await poll(async()=>await pick('workspaceDay218').inputValue()==='0'&&await pick('workspaceDay218').isEnabled(),'prior workout');
+ await tab244('Today');await pick('todayTrain244').tap();
+ await poll(async()=>await pick('workspaceDay218').inputValue()==='2'&&await q.evaluate(()=>document.activeElement?.id==='workspaceSession218'),'Today focuses current workout after changing days');
+ console.log('PASS',engine.name(),'today shortcut restores current day and focuses workout');
+ await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});assert.equal(await pick('sessionTitle212').textContent(),'Workout session');
  assert.equal(await pick('sessionSaveWorkout212').textContent(),'Save workout');assert.equal(await pick('sessionReopen212').textContent(),'Reopen saved workout');assert.equal(await pick('sessionDiscardDraft212').textContent(),'Discard draft');
  const row=host.locator('[data-session-set212="0,0"]');
  await row.locator('[name=weight]').fill('30');await row.locator('[name=reps]').fill('12');await row.locator('[name=seconds]').fill('15');await row.locator('[name=done]').check();await row.locator('button[type=submit]').click();
@@ -980,7 +1017,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1382-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1383-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -988,7 +1025,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1382-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1383-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
