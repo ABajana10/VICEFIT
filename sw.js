@@ -1,13 +1,13 @@
 // Every core response must match the exact deployed release bytes.
 // Unverified third-party scripts are never persisted by this service worker.
 const CORE=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.82</title>',HTML_SHA256='55b0766368150b382115be1a592fe660f980377acebee1f8080b93d3206a8e35';
+const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.82</title>',HTML_SHA256='ad467b427d7321210913654c35ecc28d613c14ebe7d6033dcef5c6e6cf1410e3';
 const ASSET_SHA256={
  './manifest.webmanifest':'e454248b738ca4437b2818d75f6ac8cce2ab424af54f135510153740f9f9a01a',
  './icon-192.png':'699158492dd4805c1c754c7a195341bf48c4f118ec552bf0bf1b5e49917838c5',
  './icon-512.png':'062c8e124c96efc009bb989a45c19b096368e16f7c49f8fdb9a3f392d5691422'
 };
-const RELEASE_SHA256='11014636b4b0ecdbde72307fcf0d05e81dcbdc5ee25e49be8458d136deec58bf';
+const RELEASE_SHA256='91c94741d551d2e54ec55a835b6ebdfdbff1eb3c359f3c0c8ba6049014b63c7d';
 const CACHE='vicefit-v1382-'+RELEASE_SHA256;
 function unavailable(){return new Response('VICEFIT offline files are unavailable or an update is incomplete. Reopen when online.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
 async function matchingCore(r,expected){if(!r?.ok||r.type==='opaque'||r.redirected)return false;try{let bytes=await r.clone().arrayBuffer();if(bytes.byteLength>2000000)return false;let digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')===expected}catch{return false}}

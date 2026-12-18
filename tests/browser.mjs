@@ -921,8 +921,9 @@ try{
  await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  if(engine===chromium){await q.reload();await pick('workspaceTitle218').waitFor({state:'visible'})}
  await nav244();await tab244('Train');
- await pick('workspaceDay218').selectOption('2');await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
- assert.equal(await row.locator('[name=reps]').inputValue(),'12');assert.equal(await row.locator('[name=seconds]').inputValue(),'15');assert.equal(await row.locator('[name=done]').isChecked(),true);
+ await pick('workspaceDay218').selectOption('2');assert.match(await host.locator('.dayInstructions244').textContent(),/two distinct practice intervals/);await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
+ assert.equal(await row.locator('[name=reps]').inputValue(),'12');assert.equal(await row.locator('[name=seconds]').inputValue(),'15');assert.equal(await row.locator('[name=done]').isChecked(),true); 
+ assert.match(await host.locator('.dayInstructions244').textContent(),/two distinct practice intervals/);
  await pick('sessionSaveWorkout212').click();await status('sessionStatus212',/Partial.*workout saved/);
  await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  await tab244('More');
@@ -1023,7 +1024,7 @@ try{
   const disk=await read9(db9),view=trackingAccountView217(root.snapshot().state,{today,library:lib});
   return {revision:disk.revision,records:JSON.stringify([...disk.map]),xp:trackingNumber213(view.totalXP)}
  });
- await q.reload();await q.locator('#trackingAccountOpen217').waitFor({state:'visible'});
+ await q.reload();await q.locator('#workspaceExit218').click();await q.locator('#trackingAccountOpen217').waitFor({state:'visible'});
  await q.locator('#trackingAccountOpen217').click();await q.locator('#accountTitle217').waitFor({state:'visible'});
  const panel=q.locator('#trackingAccountPanel217');
  assert.match(await panel.textContent(),/Root account fixture/);
@@ -1504,6 +1505,19 @@ try{
   return route.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:JSON.stringify(u.pathname==='/cgi/search.pl'?{products:[product,product]}:{product})})
  });
  await pick('sourceCatalog231').click();await pick('catalogTitle231').waitFor({state:'visible'});
+ // Simulate camera permission denial. A failed scan must leave manual lookup usable.
+ await q.evaluate(()=>{
+   window.savedCamera244=Object.getOwnPropertyDescriptor(navigator,'mediaDevices');
+   window.savedDetector244=Object.getOwnPropertyDescriptor(window,'BarcodeDetector');
+   Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{throw new DOMException('Denied','NotAllowedError')}}});
+   Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:class {static async getSupportedFormats(){return ['ean_13']}}})
+ });
+ await pick('catalogScan231').click();await waitStatus('catalogStatus231',/Camera scanning unavailable/);
+ assert.ok(await pick('catalogBarcode231').isEnabled());assert.equal(await pick('cameraBox231').isVisible(),false);
+ await q.evaluate(()=>{
+   if(window.savedCamera244)Object.defineProperty(navigator,'mediaDevices',window.savedCamera244);else delete navigator.mediaDevices;
+   if(window.savedDetector244)Object.defineProperty(window,'BarcodeDetector',window.savedDetector244);else delete window.BarcodeDetector
+ });
  await pick('catalogQuery231').fill('chicken breast');await pick('catalogLocal231').click();await waitStatus('catalogStatus231',/Local results shown/);
  assert.equal(catalogRequests231,0);assert.match(await pick('catalogResults231').textContent(),/Chicken breast, cooked/);
  await panel.locator('[data-catalog231]').first().click();const catalogForm231=pick('catalogReviewForm231');await catalogForm231.locator('[name=verified]').check();await catalogForm231.locator('button[type=submit]').click();await confirm229();
