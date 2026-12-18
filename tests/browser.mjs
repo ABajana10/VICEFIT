@@ -1041,7 +1041,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1387-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1388-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1049,7 +1049,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1387-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1388-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
@@ -1083,6 +1083,21 @@ try{
   await host.locator('button[data-muscle8="'+group+'"]').tap();assert.ok((await pick('detail243').textContent()).includes(expected))
  }
  await close243();console.log('PASS',engine.name(),'saved crunches and three squats on weekly map');
+ await tab244('More');await pick('workspaceSettings223').click();
+ const form250=pick('workspaceProfileForm223'),field250=k=>form250.locator('[name='+k+']');
+ await field250('configured').check();
+ const date250=await q.evaluate(()=>day()),future250=await q.evaluate(()=>shiftDate(day(),3));
+ for(const [k,v] of Object.entries({initial:'140',target:'140',height:'64',age:'22',duration:'116',start:future250}))await field250(k).fill(v);
+ await field250('sex').selectOption('male');await field250('activity').selectOption('1.55');
+ await form250.locator('button[type=submit]').click();await status('profileError250',/future/);
+ assert.ok(await pick('profileError250').isVisible());assert.equal(await pick('workspaceSettingsReview223').count(),0);
+ await pick('profileToday250').click();assert.equal(await field250('start').inputValue(),date250);
+ await form250.locator('button[type=submit]').click();await pick('workspaceSettingsConfirm223').click();
+ await status('workspaceSettingsStatus223',/saved and acknowledged/);
+ await q.reload();await pick('workspaceTitle218').waitFor({state:'visible'});
+ const saved250=await q.evaluate(async()=> (await trackingStorageRead208(db9)).state.nutrition);
+ assert.deepEqual([saved250.initial,saved250.target,saved250.height,saved250.age,saved250.sex,saved250.activity,saved250.start,saved250.duration],[140,140,64,22,'male',1.55,date250,116]);
+ console.log('PASS',engine.name(),'future date warning, profile correction and reload');
  await tab244('Nutrition');await pick('find247').click();await pick('catalogScan231').waitFor({state:'visible'});
  console.log('PASS saved home extra workout, persistence, barcode shortcut and checkbox rest');
  assert.deepEqual(errors235,[]);console.log('PASS '+engine.name()+' primary offline writes, backup and recovery'+(engine===chromium?' plus cached launch, repair and worker-only upgrade':' plus reconnect'));
