@@ -839,6 +839,7 @@ try{
  };
  assert.ok(await pick('todayTrain244').isVisible());
  await nav244();
+ await tab244('More');await pick('toolQuery246').fill('water');await pick('toolHits246').locator('button').first().click();await pick('workspaceBodyTitle226').waitFor({state:'visible',timeout:4500});await pick('workspaceBodyBack226').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  await tab244('More');await pick('quickStart245').locator('summary').click();assert.equal(await pick('quickStart245').locator('li').count(),6);
  await tab244('Nutrition');await host.locator('[data-open244="workspaceFood228"]').tap();await pick('workspaceFoodTitle228').waitFor({state:'visible'});
  await pick('workspaceFoodBack228').click();await tab244('Character');await host.locator('[data-open244="lab-character243"]').tap();await pick('back243').click();
