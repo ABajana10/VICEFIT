@@ -658,7 +658,7 @@ try{
  assert.ok(migration.forged&&migration.version===2&&migration.revision===migration.priorRevision+1);
  assert.equal(await q.evaluate(()=>mutation124(()=>{state.name='Stale legacy write'},null,'fixture saved')),false);
  assert.ok(await q.evaluate(async()=>{const disk=await read9(db9);try{await commit9(db9,[],disk.revision,null);return false}catch(e){return /Newer tracking storage/.test(e.message)}}),'legacy writer cannot write even with current revision');
- await q.reload();await q.locator('#trackingVerified211').waitFor({state:'visible'});
+ await q.reload();await q.locator('#workspaceExit218').click();await q.locator('#trackingVerified211').waitFor({state:'visible'});
  assert.equal(await q.locator('#recoverFile9').count(),0);assert.equal(await q.locator('#trackingRaw211').isVisible(),true);
  assert.ok(await q.evaluate(()=>loadBlocked9&&!dbReady9&&trackingReadOnly211&&storageMode9==='readonly'&&document.querySelector('.nav').inert));
  await q.locator('#trackingResultsOpen213').click();await q.locator('#resultsTitle213').waitFor({state:'visible'});assert.match(await q.locator('#resultsTitle213').textContent(),/Read-only saved database snapshot/);
@@ -775,13 +775,42 @@ try{
  await q.locator('#trackingActivate235').click();await poll(async()=>/Finish or discard/.test(await q.locator('#trackingPreflightStatus211').textContent()),'active legacy timer blocks upgrade');
  assert.equal(await q.evaluate(async()=> (await read9(db9)).revision),initial.revision);
  await q.evaluate(()=>localStorage.removeItem('vicefit.restEnd'));
- await q.locator('#trackingActivate235').click();await q.locator('#trackingOpen235').waitFor({state:'visible'});
+ await q.locator('#trackingActivate235').click();await q.locator('#workspaceTitle218').waitFor({state:'visible'});
  assert.ok(await q.evaluate(async before=>{const d=await read9(db9),changes=delta9(new Map(JSON.parse(before.map)),d.map);return d.revision===before.revision+1&&changes.length===2&&changes.every(([k])=>k==='meta'||k===TRACKING_STORAGE_KEY208)},initial));
  assert.equal(await old.evaluate(()=>mutation124(()=>{state.name='Stale legacy overwrite'},null,'fixture')),false);
  // Utility checkpoint compare-and-swap is independent from record revision.
  assert.ok(await q.evaluate(async()=>{const before=await read9(db9),empty=await trackingUtilityStore235(db9),raw=JSON.stringify({gps:null,timer:{start:Date.now(),pause:null,rounds:1,work:60,rest:0}});if(empty!==null)return false;await trackingUtilityStore235(db9,null,raw);let rejected=false;try{await trackingUtilityStore235(db9,null,null)}catch{rejected=true}await trackingUtilityStore235(db9,raw,null);const after=await read9(db9);return rejected&&before.revision===after.revision&&!delta9(before.map,after.map).length}));
- await q.locator('#trackingOpen235').click();await q.locator('#workspaceTitle218').waitFor({state:'visible'});
+ await q.locator('#workspaceTitle218').waitFor({state:'visible'});
  const host=q.locator('#primaryWorkspace235'),pick=id=>host.locator('#'+id),status=(id,re)=>poll(async()=>re.test(await pick(id).textContent()),id+' '+re);
+ const tab244=async name=>{
+  const b=host.locator('[data-tab244="'+name+'"]');
+  await b.waitFor({state:'visible',timeout:6000});
+  assert.ok(await b.evaluate(b=>{const r=b.getBoundingClientRect();return !b.closest('[inert]')&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}),name+' owns its tap target');
+  await b.tap({timeout:4000});
+  assert.equal(await b.getAttribute('aria-current'),'page');
+  assert.equal(await pick('workspaceTitle218').getAttribute('data-current244'),name);
+  const target={Today:'#todayTrain244',Train:'#workspaceReview218',Nutrition:'[data-open244="workspaceFood228"]',Character:'[data-open244="lab-character243"]',More:'#workspaceSettings223'}[name];
+  assert.ok(await host.locator(target).isVisible(),name+' destination visible');
+  assert.equal(await q.locator('.nav:visible').count(),1);
+  assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' fits viewport')
+ };
+ const nav244=async()=>{
+  const before=await q.evaluate(async()=>{const d=await read9(db9);return JSON.stringify([d.revision,[...d.map],d.undo208])});
+  for(const width of [320,390,430]){
+   await q.setViewportSize({width,height:844});
+   await q.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
+   for(const name of ['Train','Nutrition','Character','Today','More'])await tab244(name)
+  }
+  assert.equal(await q.evaluate(async()=>{const d=await read9(db9);return JSON.stringify([d.revision,[...d.map],d.undo208])}),before);
+  await q.setViewportSize({width:390,height:844});
+  console.log('PASS '+engine.name()+' saved navigation, 15 tap targets and unchanged storage')
+ };
+ assert.ok(await pick('todayTrain244').isVisible());
+ await nav244();
+ await tab244('Nutrition');await host.locator('[data-open244="workspaceFood228"]').tap();await pick('workspaceFoodTitle228').waitFor({state:'visible'});
+ await pick('workspaceFoodBack228').click();await tab244('Character');await host.locator('[data-open244="lab-character243"]').tap();await pick('back243').click();
+ await tab244('Today');await pick('todayTrain244').tap();assert.ok(await pick('workspaceReview218').isVisible());await tab244('More');
+
  assert.match(await pick('workspaceTitle218').textContent(),/Saved account/);assert.equal(await pick('workspaceExit218').textContent(),'Close account');
  assert.match(await host.textContent(),/Changes are written to your saved account/);
  // Capture-phase integration: only the exact verified mount is exempt from
@@ -819,6 +848,7 @@ try{
  await close243();
  await tool243('split');await pick('rotation243').getByText('Add exercise',{exact:true}).click();await pick('rotation243').getByPlaceholder('Bench Press').fill('Bench Press');
  await pick('day243').click();await pick('preview243').click();await pick('workspaceReviewSummary218').waitFor({state:'visible',timeout:5000});assert.match(await pick('workspaceReviewSummary218').textContent(),/28 workouts/);await pick('workspaceCancel218').click();await pick('workspaceActivate218').waitFor({state:'detached'});
+ await tab244('More');
  await pick('guide242').locator('summary').click();
  assert.match(await pick('prompt242').inputValue(),/routine format version 2/);
  await pick('version242').selectOption('1');
@@ -889,11 +919,14 @@ try{
  const meta=pick('sessionMeta212');await meta.locator('[name=minutes]').fill('10');await meta.locator('button[type=submit]').click();
  await pick('sessionSaveDraft212').click();await status('sessionStatus212',/Draft saved/);
  await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
- if(engine===chromium){await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});await q.locator('#trackingOpen235').click();await pick('workspaceTitle218').waitFor({state:'visible'})}
- await pick('workspaceDay218').selectOption('2');await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
- assert.equal(await row.locator('[name=reps]').inputValue(),'12');assert.equal(await row.locator('[name=seconds]').inputValue(),'15');assert.equal(await row.locator('[name=done]').isChecked(),true);
+ if(engine===chromium){await q.reload();await pick('workspaceTitle218').waitFor({state:'visible'})}
+ await nav244();await tab244('Train');
+ await pick('workspaceDay218').selectOption('2');assert.match(await host.locator('.dayInstructions244').textContent(),/two distinct practice intervals/);await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
+ assert.equal(await row.locator('[name=reps]').inputValue(),'12');assert.equal(await row.locator('[name=seconds]').inputValue(),'15');assert.equal(await row.locator('[name=done]').isChecked(),true); 
+ assert.match(await host.locator('.dayInstructions244').textContent(),/two distinct practice intervals/);
  await pick('sessionSaveWorkout212').click();await status('sessionStatus212',/Partial.*workout saved/);
  await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await tab244('More');
  await pick('workspaceBody226').click();await pick('workspaceBodyTitle226').waitFor({state:'visible'});
  const body=pick('workspaceBodyForm226');await body.locator('[name=water]').fill('40');await body.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await status('workspaceBodyStatus226',/saved and acknowledged/);
  await pick('workspaceBodyBack226').click();await pick('workspaceTitle218').waitFor({state:'visible'});
@@ -929,11 +962,12 @@ try{
  await q.evaluate(()=>{const t=Date.now()-300000;for(const [longitude,timestamp] of [[0,t],[.004,t+180000]])window.primaryGeo235({coords:{latitude:0,longitude,accuracy:5},timestamp})});
  await poll(()=>q.evaluate(async()=>trackingUtilityData235(await trackingUtilityStore235(db9)).gps?.points.length===2),'primary GPS durably checkpointed');
  if(engine!==chromium)await primary235.setOffline(false);
- await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});await q.locator('#trackingOpen235').click();await pick('runTitle234').waitFor({state:'visible'});
+ await q.reload();await pick('runTitle234').waitFor({state:'visible'});
  assert.match(await pick('runGPSStatus234').textContent(),/2 accepted locations.*Stopped/);assert.match(await pick('runTimerStatus234').textContent(),/Paused/);
  await pick('runGPSReview234').click();await pick('runReview234').waitFor({state:'visible'});await pick('runConfirm234').click();await status('runStatus234',/Run saved and acknowledged/);
  await pick('runTimerClear234').click();await poll(()=>q.evaluate(async()=>await trackingUtilityStore235(db9)===null),'checkpoint cleared after acknowledged save');
  await pick('runBack234').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await nav244();
  for(const width of [320,390,430]){await q.setViewportSize({width,height:844});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'primary account reflow '+width)}
  const final=await q.evaluate(async()=>{const d=await trackingStorageRead208(db9);return {name:d.state.name,water:d.state.days[day()].water,food:d.state.days[day()].foods[0].name,complete:d.state.v6.completeDays[day()],w:d.state.workouts.length,r:d.state.v6.runs.length}});
  assert.deepEqual(final,{name:saved.name,water:40,food:'Combined diary meal',complete:true,w:1,r:1});
@@ -942,19 +976,19 @@ try{
  const beforeReconnect236=await q.evaluate(async()=>{const d=await read9(db9);return {revision:d.revision,records:JSON.stringify([...d.map]),undo:JSON.stringify(d.undo208)}});
  assert.equal(await old.evaluate(()=>mutation124(()=>{state.name='Stale offline writer'},null,'fixture')),false);
  const exact236=()=>q.evaluate(async prior=>{const d=await read9(db9);return d.revision===prior.revision&&!delta9(d.map,new Map(JSON.parse(prior.records))).length&&JSON.stringify(d.undo208)===prior.undo},beforeReconnect236);
- await primary235.setOffline(false);await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'reconnection preserves exact records and undo');
+ await primary235.setOffline(false);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'reconnection preserves exact records and undo');
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1381-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1382-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
-  await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
+  await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
   assert.equal(await q.evaluate(async ({oldCache,htmlURL})=>!!(await (await caches.open(oldCache)).match(htmlURL)),{oldCache,htmlURL}),true,'network HTML repair persisted');
-  await primary235.setOffline(true);await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
+  await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1381-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1382-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
@@ -963,9 +997,9 @@ try{
   assert.ok(await exact236(),'waiting update preserves exact database and old release cache');
   await old.close();await q.goto('about:blank');
   await poll(async()=>{for(const w of primary235.serviceWorkers()){try{if(await w.evaluate(async ({oldCache,newCache})=>{const k=await caches.keys();return k.includes(newCache)&&!k.includes(oldCache)}, {oldCache,newCache}))return true}catch{}}return false},'updated worker activates only after old clients close');
-  await q.goto(url);await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'activated update preserves exact database');
+  await q.goto(url);await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'activated update preserves exact database');
   await poll(()=>q.evaluate(()=>!!navigator.serviceWorker.controller),'updated worker controls page');
-  await primary235.setOffline(true);await q.reload();await q.locator('#trackingOpen235').waitFor({state:'visible'});assert.ok(await exact236(),'updated worker offline database roundtrip');
+  await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'updated worker offline database roundtrip');
   await primary235.setOffline(false);
  }
  assert.deepEqual(errors235,[]);console.log('PASS '+engine.name()+' primary offline writes, backup and recovery'+(engine===chromium?' plus cached launch, repair and worker-only upgrade':' plus reconnect'));
@@ -990,7 +1024,7 @@ try{
   const disk=await read9(db9),view=trackingAccountView217(root.snapshot().state,{today,library:lib});
   return {revision:disk.revision,records:JSON.stringify([...disk.map]),xp:trackingNumber213(view.totalXP)}
  });
- await q.reload();await q.locator('#trackingAccountOpen217').waitFor({state:'visible'});
+ await q.reload();await q.locator('#workspaceExit218').click();await q.locator('#trackingAccountOpen217').waitFor({state:'visible'});
  await q.locator('#trackingAccountOpen217').click();await q.locator('#accountTitle217').waitFor({state:'visible'});
  const panel=q.locator('#trackingAccountPanel217');
  assert.match(await panel.textContent(),/Root account fixture/);
@@ -1471,6 +1505,19 @@ try{
   return route.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:JSON.stringify(u.pathname==='/cgi/search.pl'?{products:[product,product]}:{product})})
  });
  await pick('sourceCatalog231').click();await pick('catalogTitle231').waitFor({state:'visible'});
+ // Simulate camera permission denial. A failed scan must leave manual lookup usable.
+ await q.evaluate(()=>{
+   window.savedCamera244=Object.getOwnPropertyDescriptor(navigator,'mediaDevices');
+   window.savedDetector244=Object.getOwnPropertyDescriptor(window,'BarcodeDetector');
+   Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{throw new DOMException('Denied','NotAllowedError')}}});
+   Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:class {static async getSupportedFormats(){return ['ean_13']}}})
+ });
+ await pick('catalogScan231').click();await waitStatus('catalogStatus231',/Camera scanning unavailable/);
+ assert.ok(await pick('catalogBarcode231').isEnabled());assert.equal(await pick('cameraBox231').isVisible(),false);
+ await q.evaluate(()=>{
+   if(window.savedCamera244)Object.defineProperty(navigator,'mediaDevices',window.savedCamera244);else delete navigator.mediaDevices;
+   if(window.savedDetector244)Object.defineProperty(window,'BarcodeDetector',window.savedDetector244);else delete window.BarcodeDetector
+ });
  await pick('catalogQuery231').fill('chicken breast');await pick('catalogLocal231').click();await waitStatus('catalogStatus231',/Local results shown/);
  assert.equal(catalogRequests231,0);assert.match(await pick('catalogResults231').textContent(),/Chicken breast, cooked/);
  await panel.locator('[data-catalog231]').first().click();const catalogForm231=pick('catalogReviewForm231');await catalogForm231.locator('[name=verified]').check();await catalogForm231.locator('button[type=submit]').click();await confirm229();
