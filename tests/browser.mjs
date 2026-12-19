@@ -953,6 +953,19 @@ try{
  await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});assert.equal(await pick('sessionTitle212').textContent(),'Workout session');
  assert.equal(await pick('sessionSaveWorkout212').textContent(),'Save workout');assert.equal(await pick('sessionReopen212').textContent(),'Reopen saved workout');assert.equal(await pick('sessionDiscardDraft212').textContent(),'Discard draft');
  const row=host.locator('[data-session-set212="0,0"]');
+ await pick('next252').click();
+ const guide252=host.locator('[data-guide252="0"]'),chart252=host.locator('[data-graph252="0"]');
+ await guide252.locator('summary').click();await guide252.locator('canvas').waitFor({state:'visible'});
+ for(let k=0;k<10;k++)await guide252.locator('select').selectOption(String(k));
+ await guide252.locator('button').click();await guide252.locator('summary').click();
+ await chart252.locator('summary').click();await chart252.locator('select').selectOption('sets');
+ await chart252.locator('summary').click();
+ await row.locator('[name=weight]').fill('30');await row.locator('[name=reps]').fill('12');await row.locator('[name=seconds]').fill('15');
+ await row.locator('[data-quick252]').click();await status('sessionStatus212',/Set applied/);
+ assert.equal(await row.locator('[name=done]').isChecked(),true);
+ assert.match(await row.locator('[data-rest247]').textContent(),/Rest · /);
+ await row.locator('[name=done]').uncheck();await row.locator('button[type=submit]').click();
+ console.log('PASS',engine.name(),'ten movement guides, graph selector, quick log, rest and correction');
  await row.locator('[name=weight]').fill('30');await row.locator('[name=reps]').fill('12');await row.locator('[name=seconds]').fill('15');await row.locator('[name=done]').check();assert.match(await row.locator('[data-rest247]').textContent(),/Rest · /);assert.notEqual(await pick('sessionRestTime212').textContent(),'Not running');assert.equal(await row.locator('[name=reps]').inputValue(),'12');await row.locator('button[type=submit]').click();
  const meta=pick('sessionMeta212');await meta.locator('[name=minutes]').fill('10');await meta.locator('button[type=submit]').click();
  await pick('sessionSaveDraft212').click();await status('sessionStatus212',/Draft saved/);
@@ -963,7 +976,17 @@ try{
  assert.equal(await row.locator('[name=reps]').inputValue(),'12');assert.equal(await row.locator('[name=seconds]').inputValue(),'15');assert.equal(await row.locator('[name=done]').isChecked(),true); 
  assert.match(await host.locator('.dayInstructions244').textContent(),/two distinct practice intervals/);
  await pick('sessionSaveWorkout212').click();await status('sessionStatus212',/Partial.*workout saved/);
+ await chart252.locator('summary').click();await chart252.locator('select').selectOption('sets');
+ await chart252.locator('svg').waitFor({state:'visible',timeout:4000});
+ await chart252.locator('summary').click();
  await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await tab244('Character');const month252=pick('month252');await month252.locator('summary').click();
+ await month252.locator('[data-day252][aria-pressed=true]').click();
+ assert.match(await pick('day252').textContent(),/partial/i);
+ await month252.locator('[aria-label="Previous month"]').click();await month252.locator('[aria-label="Next month"]').click();
+ assert.match(await month252.innerText(),/Current streak/);
+ assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ console.log('PASS',engine.name(),'saved exercise graph, monthly highlights, partial day detail, calendar navigation and streaks');
  await tab244('More');
  await pick('workspaceBody226').click();await pick('workspaceBodyTitle226').waitFor({state:'visible'});
  const body=pick('workspaceBodyForm226');await body.locator('[name=water]').fill('40');await body.locator('button[type=submit]').click();await pick('workspaceBodyReview226').waitFor({state:'visible'});await pick('workspaceBodyConfirm226').click();await status('workspaceBodyStatus226',/saved and acknowledged/);
@@ -1041,7 +1064,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1389-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1390-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1049,7 +1072,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1389-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1390-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
