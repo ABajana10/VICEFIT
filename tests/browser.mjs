@@ -1041,7 +1041,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1388-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1389-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1049,7 +1049,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1388-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1389-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
@@ -1098,6 +1098,42 @@ try{
  const saved250=await q.evaluate(async()=> (await trackingStorageRead208(db9)).state.nutrition);
  assert.deepEqual([saved250.initial,saved250.target,saved250.height,saved250.age,saved250.sex,saved250.activity,saved250.start,saved250.duration],[140,140,64,22,'male',1.55,date250,116]);
  console.log('PASS',engine.name(),'future date warning, profile correction and reload');
+ const visible251=async(id,re)=>{
+  await status(id,re);
+  await poll(()=>pick(id).evaluate(n=>{const r=n.getBoundingClientRect();return r.top>=0&&r.bottom<innerHeight&&n.getAttribute('role')==='alert'}),'visible error '+id)
+ };
+ await tab244('Train')
+ await pick('workspaceReview218').click();await visible251('workspaceStatus218',/Choose a workout plan/);
+ await tab244('Today');assert.equal(await pick('workspaceStatus218').textContent(),'');
+ await tab244('More');await pick('workspaceFood228').click();
+ const meal251=pick('workspaceFoodForm228');
+ await meal251.locator('button[type=submit]').click();await visible251('workspaceFoodStatus228',/food name/);
+ await meal251.locator('[name=name]').fill('Unsaved meal');
+ await pick('workspaceFoodBack228').click();const dlg251=host.locator('dialog[open]');
+ await dlg251.getByText('Keep editing').click();assert.equal(await meal251.locator('[name=name]').inputValue(),'Unsaved meal');
+ await pick('workspaceFoodBack228').click();await dlg251.getByText('Discard and leave').click();
+ await pick('workspaceTitle218').waitFor({state:'visible'});assert.doesNotMatch(await pick('workspaceStatus218').textContent(),/discarded/i);
+ await tab244('More');await pick('workspaceBody226').click();
+ const body251=pick('workspaceBodyForm226');await body251.locator('[name=water]').fill('999999');
+ await body251.locator('button[type=submit]').click();await visible251('workspaceBodyStatus226',/Water.*supported limits/);
+ await pick('workspaceBodyBack226').click();await dlg251.getByText('Discard and leave').click();
+ await tab244('More');await pick('workspaceGoals224').click();
+ const gf251=pick('workspaceGoalForm224');await gf251.locator('[name=calories]').fill('-1');
+ await gf251.locator('button[type=submit]').click();await visible251('workspaceGoalsStatus224',/Calories.*15000/);
+ await pick('workspaceGoalsBack224').click();await dlg251.getByText('Discard and leave').click();
+ await tab244('More');await pick('workspaceSettings223').click();
+ await pick('workspaceDashboard234').locator('[name=backupDays]').selectOption('7');
+ await pick('workspaceSettingsBack223').click();await dlg251.getByText('Review before saving').click();
+ await pick('workspaceSettingsConfirm223').click();await status('workspaceSettingsStatus223',/saved and acknowledged/);
+ await q.evaluate(()=>localStorage.removeItem('vicefit.ui251.backup'));
+ await pick('workspaceSettingsBack223').click();await tab244('Today');
+ const [export251]=await Promise.all([q.waitForEvent('download'),pick('alerts251').getByText('Download verified backup').click()]);
+ assert.equal(export251.suggestedFilename(),'VICEFIT-backup-v2.json');
+ await status('alerts251',/Download requested/);await tab244('More');await tab244('Today');assert.doesNotMatch(await pick('alerts251').textContent(),/Backup reminder/);
+ const after251=await q.evaluate(async()=> (await trackingStorageRead208(db9)).state);
+ assert.deepEqual(after251.nutrition,saved250);assert.ok(!JSON.stringify(after251).includes('Unsaved meal'));
+ console.log('PASS',engine.name(),'visible validation, clean tab navigation, keep edits, discard, review and verified backup reminder');
+
  await tab244('Nutrition');await pick('find247').click();await pick('catalogScan231').waitFor({state:'visible'});
  console.log('PASS saved home extra workout, persistence, barcode shortcut and checkbox rest');
  assert.deepEqual(errors235,[]);console.log('PASS '+engine.name()+' primary offline writes, backup and recovery'+(engine===chromium?' plus cached launch, repair and worker-only upgrade':' plus reconnect'));

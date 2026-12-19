@@ -1,14 +1,14 @@
 // Every core response must match the exact deployed release bytes.
 // Unverified third-party scripts are never persisted by this service worker.
 const CORE=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.88</title>',HTML_SHA256='8a9a99155acb09eb3c3c3045a58870b5e1f07dabb2c233708d0a58f36322491b';
+const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.89</title>',HTML_SHA256='d48ddc5763de3069b7da8720109113ef990656c2d887100fb43054f0ba4567fb';
 const ASSET_SHA256={
  './manifest.webmanifest':'e454248b738ca4437b2818d75f6ac8cce2ab424af54f135510153740f9f9a01a',
  './icon-192.png':'699158492dd4805c1c754c7a195341bf48c4f118ec552bf0bf1b5e49917838c5',
  './icon-512.png':'062c8e124c96efc009bb989a45c19b096368e16f7c49f8fdb9a3f392d5691422'
 };
-const RELEASE_SHA256='24eec907582801e9679eda789e44d3db4efb87b1730e5ae7f453fecc3c1c3912';
-const CACHE='vicefit-v1388-'+RELEASE_SHA256;
+const RELEASE_SHA256='32b3320d78beca1279c9c815febf61e9aac9110d830b7d79525c1c10d4ea7b2d';
+const CACHE='vicefit-v1389-'+RELEASE_SHA256;
 function unavailable(){return new Response('VICEFIT offline files are unavailable or an update is incomplete. Reopen when online.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
 async function matchingCore(r,expected){if(!r?.ok||r.type==='opaque'||r.redirected)return false;try{let bytes=await r.clone().arrayBuffer();if(bytes.byteLength>2000000)return false;let digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')===expected}catch{return false}}
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -36,6 +36,10 @@ self.addEventListener('fetch',e=>{
 });
 // Query only this worker's exact cache without creating a cache or guessing a version.
 self.addEventListener('message',e=>{
+ if(e.data?.type==='VICEFIT_UPDATE251'&&e.ports?.[0]){
+ e.waitUntil((async()=>{const p=e.ports[0];try{const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});if(windows.some(w=>w.id!==e.source?.id&&w.url.startsWith(ROOT.href)))return p.postMessage('busy');await self.skipWaiting();p.postMessage('ready')}catch{p.postMessage('busy')}})())
+ return;
+ }
  if(e.data?.type!=='VICEFIT_CACHE_STATUS'||!e.ports?.[0])return;
  const port=e.ports[0];
  e.waitUntil((async()=>{
@@ -47,3 +51,4 @@ self.addEventListener('message',e=>{
   port.postMessage({type:'VICEFIT_CACHE_STATUS',ready});
  })());
 });
+
