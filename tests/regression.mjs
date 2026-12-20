@@ -33,6 +33,9 @@ let r=harness();await r.boot9();
  const catalog=r.trackingCatalog195(r.get(),r.exerciseLibrary());
  check(catalog.length>=575,'movement catalog baseline');
  for(const {name} of catalog)check(r.guide253(name)===name,'direct movement match '+name);
+ for(const n of r.demos252.filter(n=>/crunch/i.test(n)))check(!/alternate steps/.test(r.pose253(n,0).cue),'crunch never selects running '+n);
+ check(r.pose253('Cable Crunch',0).prop==='high'&&r.pose253('Cable Crunch',1).S[1]>r.pose253('Cable Crunch',0).S[1],'cable crunch kneels and flexes');
+ check(r.pose253('Leg Press Calf Raise',1).prop==='calf','calf press uses ankle movement');
  check(!r.guide253('User custom movement'),'no false custom guide');
  for(const name of r.demos252){
   const frames=new Set();
