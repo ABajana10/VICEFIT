@@ -957,7 +957,20 @@ try{
  await pick('next252').click();
  const guide252=host.locator('[data-guide252="0"]'),chart252=host.locator('[data-graph252="0"]');
  await guide252.locator('summary').click();await guide252.locator('canvas').waitFor({state:'visible'});
- for(let k=0;k<18;k++)await guide252.locator('select').selectOption(String(k));
+ const size253=await guide252.locator('option').count();
+ assert.ok(size253>=575);
+ await guide252.evaluate(el=>{
+  const select=el.querySelector('select'),canvas=el.querySelector('canvas'),ctx=canvas.getContext('2d');
+  for(const opt of [...select.options]){
+   select.value=opt.value;select.dispatchEvent(new Event('change'));
+   if(!el.querySelector('p').textContent.startsWith(opt.textContent+' · ')||!ctx.getImageData(0,0,600,476).data.some((v,i)=>i%4===0&&v>180))throw Error('Missing guide '+opt.textContent);
+  }
+ });
+ const find253=guide252.locator('input[type=search]');
+ await find253.fill('zzznomatch');assert.equal(await guide252.locator('option').count(),0);
+ await find253.fill('forearm twist');assert.equal(await guide252.locator('option').count(),1);
+ await find253.fill('');assert.equal(await guide252.locator('option').count(),size253);
+ assert.match(await guide252.locator('p').textContent(),/Barbell Forearm Twist/);
  await guide252.locator('button').click();await guide252.locator('summary').click();
  await chart252.locator(':scope > summary').click();await chart252.locator('select').selectOption('sets');
  await chart252.locator(':scope > summary').click();
@@ -966,7 +979,7 @@ try{
  assert.equal(await row.locator('[name=done]').isChecked(),true);
  assert.match(await row.locator('[data-rest247]').textContent(),/Rest · /);
  await row.locator('[name=done]').uncheck();await row.locator('button[type=submit]').click();
- console.log('PASS',engine.name(),'18 movement guides, graph selector, quick log, rest and correction');
+ console.log('PASS',engine.name(),size253,'movement guides, graph selector, quick log, rest and correction');
  await row.locator('[name=weight]').fill('30');await row.locator('[name=reps]').fill('12');await row.locator('[name=seconds]').fill('15');await row.locator('[name=done]').check();assert.match(await row.locator('[data-rest247]').textContent(),/Rest · /);assert.notEqual(await pick('sessionRestTime212').textContent(),'Not running');assert.equal(await row.locator('[name=reps]').inputValue(),'12');await row.locator('button[type=submit]').click();
  const meta=pick('sessionMeta212');await meta.locator('[name=minutes]').fill('10');await meta.locator('button[type=submit]').click();
  await pick('sessionSaveDraft212').click();await status('sessionStatus212',/Draft saved/);
@@ -1065,7 +1078,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1390-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1391-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1073,7 +1086,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1390-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1391-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
