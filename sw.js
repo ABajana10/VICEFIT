@@ -1,14 +1,14 @@
 // Every core response must match the exact deployed release bytes.
 // Unverified third-party scripts are never persisted by this service worker.
 const CORE=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.92</title>',HTML_SHA256='a4118b24f92c1ff217d515d8fa26bd08166be7ee47519d6a1ff1215c02594b13';
+const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.93</title>',HTML_SHA256='4e618d9102cd87092401df9586d41b93d0235d8788f2b4b710fa36cfbae808d1';
 const ASSET_SHA256={
  './manifest.webmanifest':'e454248b738ca4437b2818d75f6ac8cce2ab424af54f135510153740f9f9a01a',
  './icon-192.png':'699158492dd4805c1c754c7a195341bf48c4f118ec552bf0bf1b5e49917838c5',
  './icon-512.png':'062c8e124c96efc009bb989a45c19b096368e16f7c49f8fdb9a3f392d5691422'
 };
-const RELEASE_SHA256='bea6d3c6fc036d829270fcdb6cf0d15463bd28ddb82fe97e3af34d63d2153fcd';
-const CACHE='vicefit-v1392-'+RELEASE_SHA256;
+const RELEASE_SHA256='c1b286dd6e66ca3c9c221bd7012384ce070bff2c2669bf995db9ded9edc73ef3';
+const CACHE='vicefit-v1393-'+RELEASE_SHA256;
 function unavailable(){return new Response('VICEFIT offline files are unavailable or an update is incomplete. Reopen when online.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
 async function matchingCore(r,expected){if(!r?.ok||r.type==='opaque'||r.redirected)return false;try{let bytes=await r.clone().arrayBuffer();if(bytes.byteLength>2000000)return false;let digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')===expected}catch{return false}}
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -37,7 +37,24 @@ self.addEventListener('fetch',e=>{
 // Query only this worker's exact cache without creating a cache or guessing a version.
 self.addEventListener('message',e=>{
  if(e.data?.type==='VICEFIT_UPDATE251'&&e.ports?.[0]){
- e.waitUntil((async()=>{const p=e.ports[0];try{const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});if(windows.some(w=>w.id!==e.source?.id&&w.url.startsWith(ROOT.href)))return p.postMessage('busy');await self.skipWaiting();p.postMessage('ready')}catch{p.postMessage('busy')}})())
+ e.waitUntil((async()=>{const p=e.ports[0];try{const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});  if(!windows.some(w=>w.id===e.source?.id&&w.url.startsWith(ROOT.href)))return p.postMessage('busy');
+  // This inline release has the same storage schema and journal as 13.92.
+  // Only the requesting window reloads. Other clients keep all in-memory work.
+  const peers=windows.filter(w=>w.id!==e.source.id&&w.url.startsWith(ROOT.href));
+  if(peers.length){
+   const previous='vicefit-v1392-bea6d3c6fc036d829270fcdb6cf0d15463bd28ddb82fe97e3af34d63d2153fcd';
+   const keys=await caches.keys();
+   const compatible=keys.includes(previous)&&await matchingCore(await (await caches.open(previous)).match(INDEX.href),'a4118b24f92c1ff217d515d8fa26bd08166be7ee47519d6a1ff1215c02594b13');
+   if(!compatible){
+    const ready=await Promise.all(peers.map(w=>new Promise(resolve=>{
+     const ch=new MessageChannel(),timer=setTimeout(()=>{ch.port1.close();resolve(false)},2400);
+     ch.port1.onmessage=msg=>{clearTimeout(timer);ch.port1.close();resolve(msg.data==='vf-storage-1393')};
+     w.postMessage('VICEFIT_SCHEMA255',[ch.port2])
+    })));
+    if(!ready.every(Boolean))return p.postMessage('busy')
+   }
+  }
+await self.skipWaiting();p.postMessage('ready')}catch{p.postMessage('busy')}})())
  return;
  }
  if(e.data?.type!=='VICEFIT_CACHE_STATUS'||!e.ports?.[0])return;

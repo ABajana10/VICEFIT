@@ -884,6 +884,8 @@ try{
  }
  await close243();
  await tool243('split');await pick('rotation243').getByText('Add exercise',{exact:true}).click();await pick('rotation243').getByPlaceholder('Bench Press').fill('Bench Press');
+ await pick('tool243').getByText('Deload and 1RM schedule',{exact:true}).click();await pick('deload243').check();await pick('interval243').fill('4');
+ await pick('addTest243').click();await pick('tests243').locator('input').first().fill('3');await pick('tests243').locator('input').last().fill('Bench Press');
  await pick('day243').click();await pick('preview243').click();await pick('workspaceReviewSummary218').waitFor({state:'visible',timeout:5000});assert.match(await pick('workspaceReviewSummary218').textContent(),/28 workouts/);await pick('workspaceCancel218').click();await pick('workspaceActivate218').waitFor({state:'detached'});
  await tab244('More');
  await pick('guide242').locator('summary').click();
@@ -995,6 +997,8 @@ try{
  await pick('sessionSaveWorkout212').click();await status('sessionStatus212',/Partial.*workout saved/);
  await chart252.locator(':scope > summary').click();await chart252.locator('select').selectOption('sets');
  await chart252.locator('svg').waitFor({state:'visible',timeout:4000});
+ await chart252.locator('[data-scope254]').click();assert.match(await chart252.innerText(),/Sets · Working/);
+ await chart252.locator('[data-scope254]').click();assert.match(await chart252.innerText(),/Sets · All/);
  await chart252.locator(':scope > summary').click();
  await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  await tab244('Character');const month252=pick('month252');await month252.locator('summary').click();
@@ -1081,7 +1085,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1392-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1393-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1089,13 +1093,22 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1392-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1393-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
   await poll(()=>q.evaluate(async()=> (await navigator.serviceWorker.getRegistration())?.waiting?.state==='installed'),'worker-only update installed and waiting');
   assert.ok(await q.evaluate(async ({oldCache,newCache})=>{const keys=await caches.keys();return keys.includes(oldCache)&&keys.includes(newCache)}, {oldCache,newCache}));
   assert.ok(await exact236(),'waiting update preserves exact database and old release cache');
+  await old.evaluate(()=>{const field=document.createElement('input');field.id='peer255';field.value='unsaved';document.body.append(field)});
+  assert.equal(await q.evaluate(async()=>{
+   const w=(await navigator.serviceWorker.getRegistration()).waiting;
+   return new Promise(resolve=>{const c=new MessageChannel();c.port1.onmessage=e=>resolve(e.data);w.postMessage({type:'VICEFIT_UPDATE251'},[c.port2]);setTimeout(()=>resolve('timeout'),6500)})
+  }),'ready');
+  await poll(()=>q.evaluate(async()=> (await navigator.serviceWorker.getRegistration()).active?.state==='activated'&&!(await navigator.serviceWorker.getRegistration()).waiting),'compatible tabs activate');
+  assert.equal(await old.locator('#peer255').inputValue(),'unsaved');
+  assert.ok(await exact236(),'two-window activation preserves journal');
+  console.log('PASS two-window update retains unsaved peer input and verified account');
   await old.close();await q.goto('about:blank');
   await poll(async()=>{for(const w of primary235.serviceWorkers()){try{if(await w.evaluate(async ({oldCache,newCache})=>{const k=await caches.keys();return k.includes(newCache)&&!k.includes(oldCache)}, {oldCache,newCache}))return true}catch{}}return false},'updated worker activates only after old clients close');
   await q.goto(url);await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'activated update preserves exact database');
@@ -1176,6 +1189,17 @@ try{
 
  await tab244('Character');await pick('filter254').selectOption('next');await pick('filter254').selectOption('all');
  await tab244('Nutrition');await pick('find247').click();await pick('catalogScan231').waitFor({state:'visible'});await pick('qr254').waitFor({state:'visible'});
+ await q.evaluate(()=>{
+  Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[]})}});
+  Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:class {
+   static async getSupportedFormats(){return ['qr_code']}
+   async detect(){return [{rawValue:'https://id.gs1.org/01/09506000134352'}]}
+  }});
+  Object.defineProperty(document.querySelector('#barcodeVideo231'),'srcObject',{value:null,writable:true,configurable:true});document.querySelector('#barcodeVideo231').play=async()=>{};
+ });
+ await pick('qr254').click();await poll(async()=>await pick('catalogBarcode231').inputValue()==='09506000134352','QR product code populated without auto lookup');
+ assert.equal(await pick('cameraBox231').isVisible(),false);
+ console.log('PASS QR product recognition with simulated detector and camera shutdown');
  console.log('PASS saved home extra workout, persistence, barcode shortcut and checkbox rest');
  assert.deepEqual(errors235,[]);console.log('PASS '+engine.name()+' primary offline writes, backup and recovery'+(engine===chromium?' plus cached launch, repair and worker-only upgrade':' plus reconnect'));
 }finally{workerOverride236=null;await primary235.close()}
