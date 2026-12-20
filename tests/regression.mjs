@@ -30,6 +30,25 @@ return new Function("document","window","navigator","localStorage","structuredCl
 }
 let r=harness();await r.boot9();
 {
+ for(const n of ['Dead Hang','Bodyweight Back Squat','Tricep Pushdown','Cable Tricep Pushdown'])check(!!r.guide253(n),'recovered guide '+n);
+ for(const [a,b] of [['Arnold Press','Dumbbell Shoulder Press'],['Leg Press Calf Raise','Calf Raise'],['Barbell Sumo Deadlift','Conventional Deadlift'],['Side-lying Crunch','Crunch'],['Bodyweight Curtsy Lunge','Bodyweight Forward Lunge'],['Barbell Front Squat','Barbell Back Squat']]){
+  const frames=n=>Array.from({length:9},(_,i)=>{const {H,S,F,W,knee,elbow,leg}=r.pose253(n,i/8);return JSON.stringify([H,S,F,W,knee,elbow,leg])});
+  const other=frames(b);check(frames(a).filter((x,i)=>x!==other[i]).length>=7,'distinct joint paths '+a)
+ }
+ const today='2026-12-20',sample=(name,extra=false)=>{const s=structuredClone(r.get());s.workouts=[{id:'test',date:today,minutes:extra?0:20,type:'Strength',activity:name,xp:0,notes:'',...(extra?{rep182:30}:{exercises:[{name,sets:1,reps:10,weight:140}],status124:'complete'})}];s.days={};s.plan=null;r.recalc123(s);return s};
+ for(const [n,k] of [['Cable Wrist Curl','Forearms'],['Reverse Cable Wrist Curl','Forearms'],['Barbell Forearm Twist','Forearms'],['Hanging Knee Tuck','Core'],['Tibialis Raise','Shins']])check(r.volume243(sample(n),today).counts[k]===1,'weekly muscle '+n);
+ const c=r.trackingCharacter205(sample('Pull-ups',true),today);
+ check(c.m.pull===30&&c.attributes[0].todayXP===15,'extra pull mastery and XP');
+ for(const n of ['Bench Press','Barbell Flat Bench Press'])check(r.trackingCharacter205(sample(n),today).m.bench===140,'bench mastery '+n);
+ for(const kind of ['normal','drop','warmup','failure','partial']){
+  const s=sample('Bench Press'),w=s.workouts[0];if(kind==='partial')w.status124='partial';
+  else if(kind!=='normal')w.exercises[0].setDetails=[{kind,reps:10,weight:140}];
+  const chart=workingOnly254=>r.trackingChart203(s,{today,from:today,metric:'externalVolumeLbReps',scope:'all',workingOnly254,name:'Bench Press',mode:'weighted'})[0]?.value;
+  check(chart(false)===1400&&(chart(true)??0)===(kind==='normal'?1400:0)&&(r.volume243(s,today).counts.Chest??0)===(kind==='normal'?1:0),'volume scope '+kind)
+ }
+}
+
+{
  const catalog=r.trackingCatalog195(r.get(),r.exerciseLibrary());
  check(catalog.length>=575,'movement catalog baseline');
  for(const {name} of catalog)check(r.guide253(name)===name,'direct movement match '+name);
@@ -1022,6 +1041,20 @@ let r=harness();await r.boot9();
  added249.splice(5,1);assert(!map249().extras.has('Quads'),'deleted extra clears group');
 
  assert(r.find243(s,'bench press').length&&r.find243(s,'ruck').length,'search history');
+ {
+  const days=[{name:'Upper',exercises:[{name:'Bench Press',sets:3,weight:140,reps:10,drop:true}]},{name:'Rest',exercises:[]}];
+  const advanced=JSON.parse(r.split243(s,days,28,'Rotation',today,lib,{deload:true,testing:3,lift:'Bench Press'})).plan;
+  const [regular,test]=advanced.templates,last=advanced.templates.at(-1);
+  assert(regular.exercises[0].setDetails.at(-1).weight===112&&test.exercises[0].reps===1&&last.deload124&&last.exercises[0].weight===98&&last.exercises[0].sets===2,'reviewed drop, 1RM and recovery');
+  const old=JSON.stringify(view().workouts);
+  await set({action:'goal254',name:'Pull record',metric:'pull',target:30});
+  const pin=view().v9.preferences.character12.pin;
+  assert(pin.type==='goal','pinned milestone saved');await set({action:'delete254',id:pin.id});
+  await set({action:'preference254',name:'Bench Press',weight:120,range:true});
+  await set({action:'rename254',name:'Bench Press',alias:'My bench test'});
+  const saved=view();
+  assert(saved.v9.loadProfiles124['ex:bench press'].repRange&&saved.v9.aliases['my bench test']==='ex:bench press'&&old===JSON.stringify(saved.workouts),'exercise preferences and alias preserve history')
+ }
  const split=r.split243(s,[{name:'Upper',exercises:[{name:'Bench Press',sets:3,weight:0,reps:10}]},{name:'Rest',exercises:[]}],28,'Rotation',today,lib);
   const timed=JSON.parse(r.split243(s,[{name:'CFT',exercises:[{name:'Ammo-can lifts (timed-reps)',weight:30,sets:1,reps:15,seconds:30}]}],7,'Timed',today,lib));
   assert(timed.plan.templates[0].exercises[0].seconds===30&&timed.plan.trackingModes139['ammo-can lifts (timed-reps)']==='timed-reps','builder retains independent seconds');
@@ -4224,7 +4257,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.91</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v1391-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.92</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v1392-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -4247,7 +4280,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v1391-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v1392-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;
