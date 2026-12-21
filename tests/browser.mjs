@@ -841,6 +841,12 @@ try{
  await nav244();
  await tab244('More');await pick('toolQuery246').fill('water');await pick('toolHits246').locator('button').first().click();await pick('workspaceBodyTitle226').waitFor({state:'visible',timeout:4500});await pick('workspaceBodyBack226').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  await tab244('More');await pick('quickStart245').locator('summary').click();assert.equal(await pick('quickStart245').locator('li').count(),6);
+ await pick('tour259').click();
+ for(let step=1;step<=6;step++){
+  assert.match(await pick('tourBody259').locator('h3').textContent(),new RegExp('Step '+step+' of 6'));
+  if(step<6)await pick('next259').click()
+ }
+ await pick('prev259').click();await pick('skip259').click();assert.ok(await pick('tour259').isVisible());
  await tab244('Nutrition');await host.locator('[data-open244="workspaceFood228"]').tap();await pick('workspaceFoodTitle228').waitFor({state:'visible'});
  await pick('workspaceFoodBack228').click();await tab244('Character');await host.locator('[data-open244="lab-character243"]').tap();await pick('back243').click();
  await tab244('Today');await pick('todayTrain244').tap();assert.ok(await pick('workspaceReview218').isVisible());await tab244('More');
@@ -870,6 +876,8 @@ try{
  await tool243('rules');await pick('name243').fill('Goblet Squat');
  await pick('seconds243').fill('135');await pick('priority243').selectOption('favorite');await pick('prefs243').click();await saved243();await close243();
  await tool243('rules');await pick('name243').fill('Goblet Squat');assert.equal(await pick('seconds243').inputValue(),'135');assert.equal(await pick('priority243').inputValue(),'favorite');await close243();
+ await tool243('rules');await pick('customName243').fill('Sample static hold');await pick('customMode243').selectOption('timed');
+ await pick('register243').click();await saved243();await close243();
  console.log('PASS',engine.name(),'saved integrity report, XP chart, generator preference and exercise rest persistence');
  await tool243('gear');await pick('equipment243').selectOption('home');await pick('profile243').fill('Home 257');
  await pick('storeGear243').click();await saved243();await close243();
@@ -981,6 +989,12 @@ try{
  const [portableDownload]=await Promise.all([q.waitForEvent('download'),pick('export242').click()]);
  const exported242=JSON.parse(await readFile(await portableDownload.path(),'utf8'));
  assert.equal(exported242.version,2);assert.equal(exported242.plan.name,JSON.parse(raw).plan.name);assert.ok(!exported242.workouts&&!exported242.days);
+ const templateKey259=await pick('routine242').locator('option').filter({hasText:'Reusable test'}).first().getAttribute('value');
+ await pick('routine242').selectOption(templateKey259);await pick('use259').click();
+ await pick('workspaceReviewSummary218').waitFor({state:'visible',timeout:8000});
+ assert.match(await pick('workspaceReviewSummary218').textContent(),/Reusable test/);
+ await pick('workspaceCancel218').click();await status('workspaceStatus218',/Review cancelled/);
+ console.log('PASS',engine.name(),'six-step walkthrough, registered custom exercise, reviewed template without activating');
  await pick('workspaceDay218').selectOption('0');await poll(async()=>await pick('workspaceDay218').inputValue()==='0'&&await pick('workspaceDay218').isEnabled(),'prior workout');
  await tab244('Today');await pick('todayTrain244').tap();
  await poll(async()=>await pick('workspaceDay218').inputValue()==='2'&&await q.evaluate(()=>document.activeElement?.id==='workspaceSession218'),'Today focuses current workout after changing days');
@@ -1120,7 +1134,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1396-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1397-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1128,7 +1142,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1396-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1397-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
@@ -1669,7 +1683,7 @@ try{
  await food228.locator('[name=meal]').selectOption('Dinner');await food228.locator('button[type=submit]').click();await confirmFood228();
  assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.days[day()].foods[0].meal),'Dinner');
  await pick('workspaceFoodDate228').fill(primary.start);await waitStatus('workspaceFoodStatus228',/date selected/);
- await pick('workspaceFoodCopyDate228').selectOption(primary.today);await pick('workspaceFoodCopy228').click();await confirmFood228();
+ await pick('workspaceFoodCopyDate228').selectOption(primary.today);await pick('copyMeal259').selectOption('Dinner');await pick('workspaceFoodCopy228').click();await confirmFood228();
  const copiedFood228=await q.evaluate(d=>window.workspaceFixture218.root.snapshot().state.days[d].foods[0],primary.start);
  assert.notEqual(copiedFood228.id,savedFood228.state.days[primary.today].foods[0].id);assert.equal(copiedFood228.copiedFrom228.date,primary.today);
  await panel.locator('[data-food-delete228]').first().click();await confirmFood228();
