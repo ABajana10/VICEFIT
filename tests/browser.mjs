@@ -1069,6 +1069,7 @@ try{
  await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  if(engine===chromium){await q.reload();await pick('workspaceTitle218').waitFor({state:'visible'})}
  await pick('restDock261').waitFor({state:'visible',timeout:5000});
+ assert.match(await pick('restDock261').textContent(),/Rest · [0-9]+:[0-9]{2}/);
  await nav244();await tab244('Train');
  await pick('workspaceDay218').selectOption('2');assert.match(await host.locator('.dayInstructions244').textContent(),/two distinct practice intervals/);await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
  assert.equal(await row.locator('[name=reps]').inputValue(),'12');assert.equal(await row.locator('[name=seconds]').inputValue(),'15');assert.equal(await row.locator('[name=done]').isChecked(),true); 
