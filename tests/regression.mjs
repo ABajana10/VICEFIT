@@ -82,6 +82,15 @@ let r=harness();await r.boot9();
  for(const n of r.demos252.filter(n=>/crunch/i.test(n)))check(!/alternate steps/.test(r.pose253(n,0).cue),'crunch never selects running '+n);
  check(r.pose253('Cable Crunch',0).prop==='high'&&r.pose253('Cable Crunch',1).S[1]>r.pose253('Cable Crunch',0).S[1],'cable crunch kneels and flexes');
  check(r.pose253('Leg Press Calf Raise',1).prop==='calf','calf press uses ankle movement');
+ for(const n of ['Wrist Flexion Stretch (timed)','Wrist Extension Stretch (timed)']){
+  const q=r.pose253(n,0);check(q.hold&&q.prop==='stretch'&&!q.load,'static wrist stretch '+n)
+ }
+ check(r.pose253('Cable Wrist Curl',0).prop==='wrist','wrist curl remains dynamic');
+ check(r.pose253('Ammo Can Lift',0).front&&r.pose253('Ammo Can Lift',1).W[1]<r.pose253('Ammo Can Lift',0).W[1],'two-hand ammo can lift');
+ for(const [x,y] of [['Bayesian Cable Curl','Curl'],['High Cable Curl','Curl'],['Cable Hip Abduction','Standing Hip Extension'],['Goblet Squat','Back Squat'],['Reverse Crunch','Bent-knee Leg Raise'],['Wide-grip Pull-up','Pull-up']]){
+  const path=n=>JSON.stringify([0,.5,1].map(t=>{const {S,H,F,D,W,elbow,knee}=r.pose253(n,t);return [S,H,F,D,W,elbow,knee]}));
+  check(path(x)!==path(y),'distinct guide paths '+x)
+ }
  check(!r.guide253('User custom movement'),'no false custom guide');
  for(const name of r.demos252){
   const frames=new Set();
@@ -943,7 +952,14 @@ let r=harness();await r.boot9();
   assert(c.snapshot().session.model.exercises[0].rows.every(x=>!x.weight)&&!c.progression(0).actionable,title+' excluded from history');
  }
  for(const remove of [true,false]){
-  const db=r.trackingSessionMemory212(initial(schedule('Bench Press',3,5,'Strength')),today,lib);
+  for(const [label,reps,expected] of [['Strength',10,115],['Deload',10,0],['1RM',1,0]]){
+  const empty=r.trackingSessionMemory212(initial(schedule('Bench Press',3,reps,label)),today,lib);
+  const prefs=await r.trackingRootController216(empty,{today,library:lib});
+  await prefs.change242({action:'preference254',name:'Bench Press',range:true,weight:115},true);
+  const first=await open(empty);
+  assert(first.snapshot().session.model.exercises[0].targets.every(t=>t.weight===expected),'starting load on first open '+label);
+ }
+ const db=r.trackingSessionMemory212(initial(schedule('Bench Press',3,5,'Strength')),today,lib);
   const w=(await commit(await open(db,start),170)).workouts[0],c=await open(db);
   c.change({action:'set',i:0,j:0,changes:{weight:'155'},unit:'lb',done:false});
   c.change({action:'set',i:0,j:1,changes:{},unit:'lb',done:true});
