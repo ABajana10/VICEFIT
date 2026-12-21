@@ -871,6 +871,7 @@ try{
  const tool243=async key=>{await pick('lab-'+key+'243').click();await pick('labTitle243').waitFor({state:'visible',timeout:5000})};
  const close243=async()=>{await pick('back243').click();await pick('workspaceTitle218').waitFor({state:'visible',timeout:5000})};
  const saved243=()=>status('note243',/Saved to your account/);
+ await tool243('memory');await pick('lookup243').fill('zzznomatch');assert.match(await pick('result243').textContent(),/No matching working sets/);await close243();
  await tool243('storage');await pick('verify243').click();await status('note243',/Verified saved records/);await close243();
  await tool243('charts');await pick('metric243').selectOption('overall');assert.equal(await pick('plotArea243').locator('svg').count(),1);await close243();
  await tool243('rules');await pick('name243').fill('Goblet Squat');
@@ -885,6 +886,11 @@ try{
  await pick('equipment243').selectOption({label:'Home 257'});await pick('build243').click();
  assert.equal(await pick('rotation243').locator('section').count(),7,await pick('note243').textContent());
  assert.equal(await pick('rotation243').getByPlaceholder('Bench Press').count(),15);
+ const linked260=pick('rotation243').locator('section').nth(2);
+ await linked260.locator('select').selectOption({index:1});
+ assert.equal(await linked260.getByPlaceholder('Bench Press').first().isVisible(),false);
+ await linked260.locator('select').selectOption({index:0});
+ assert.equal(await linked260.getByPlaceholder('Bench Press').first().isVisible(),true);
  await close243();
  await tool243('pft');await pick('aim243').fill('21 pull-ups');await pick('storeGoal243').click();await saved243();
  assert.match(await pick('tool243').textContent(),/0 days remaining/);
@@ -896,6 +902,7 @@ try{
  await pick('target243').fill('200');await pick('trend243').click();assert.match(await pick('result243').textContent(),/Relative strength/);await close243();
  console.log('PASS '+engine.name()+' saved gear, automatic split, PFT scoring and history, test countdown and training reports');
  await tool243('plates');await pick('plates243').click();await status('note243',/140 lb loaded/);assert.match(await pick('result243').textContent(),/Warm-up examples/);await close243();
+ await tool243('plates');await pick('target243').fill('245');await pick('bar243').fill('45');await pick('inventory243').fill('45,10,5');await pick('plates243').click();await status('note243',/245 lb loaded/);await close243();
  await tool243('military');await pick('test243').selectOption('Both');await pick('generate243').click();assert.equal(await pick('result243').locator('section').count(),16);await close243();
  await tool243('rules');await pick('name243').fill('Bench Press');await pick('method243').selectOption('percent');await pick('setRule243').click();await saved243();assert.match(await pick('result243').textContent(),/75%/);await pick('result243').getByText('Remove',{exact:true}).click();await poll(async()=>!(await pick('result243').textContent()).includes('bench press'),'saved rule removed');await close243();
  await tool243('measure');await pick('waist243').fill('32');await pick('measure243').click();await saved243();assert.equal(await pick('waist243').inputValue(),'32');await close243();
@@ -981,6 +988,9 @@ try{
  await tab244('More');await tool243('manage');
  const [ics258]=await Promise.all([q.waitForEvent('download'),pick('ics243').click()]);
  assert.match(await readFile(await ics258.path(),'utf8'),/BEGIN:VEVENT/);
+ await pick('policy243').selectOption('last');await pick('savePolicy243').click();await saved243();
+ assert.equal(await pick('policy243').inputValue(),'last');
+ await pick('policy243').selectOption('prescribed');await pick('savePolicy243').click();await saved243();
  await pick('copyName243').fill('Reusable test');await pick('copyPlan243').click();await saved243();await close243();
  await pick('programTools242').locator('summary').click();
  await pick('folder242').fill('Upper and lower');
@@ -999,7 +1009,11 @@ try{
  await tab244('Today');await pick('todayTrain244').tap();
  await poll(async()=>await pick('workspaceDay218').inputValue()==='2'&&await q.evaluate(()=>document.activeElement?.id==='workspaceSession218'),'Today focuses current workout after changing days');
  console.log('PASS',engine.name(),'today shortcut restores current day and focuses workout');
- await host.locator('#guides252 > summary').click();await host.locator('#guides252 canvas').waitFor({state:'visible'});await host.locator('#guides252 > summary').click();
+ await host.locator('#guides252 > summary').click();await host.locator('#guides252 canvas').waitFor({state:'visible'});
+ await pick('muscle260').selectOption('Chest');
+ assert.ok(await host.locator('#guides252 select:not(#muscle260) option').count()>=70);
+ console.log('PASS',engine.name(),'memory search, linked days, size-only plates, active policy and muscle filter');
+ await host.locator('#guides252 > summary').click();
  await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});assert.equal(await pick('sessionTitle212').textContent(),'Workout session');
  assert.equal(await pick('sessionSaveWorkout212').textContent(),'Save workout');assert.equal(await pick('sessionReopen212').textContent(),'Reopen saved workout');assert.equal(await pick('sessionDiscardDraft212').textContent(),'Discard draft');
  const row=host.locator('[data-session-set212="0,0"]');
@@ -1021,7 +1035,7 @@ try{
  await find253.fill('');assert.equal(await guide252.locator('option').count(),size253);
  assert.match(await guide252.locator('p').textContent(),/Barbell Forearm Twist/);
  await guide252.locator('button').click();await guide252.locator('summary').click();
- await chart252.locator(':scope > summary').click();await chart252.locator('select').selectOption('sets');
+ await chart252.locator(':scope > summary').click();await chart252.locator('select').selectOption('maxReps');assert.equal(await chart252.locator('select').inputValue(),'maxReps');await chart252.locator('select').selectOption('sets');
  await chart252.locator(':scope > summary').click();
  await row.locator('[name=weight]').fill('30');await row.locator('[name=reps]').fill('12');await row.locator('[name=seconds]').fill('15');
  await row.locator('[data-quick252]').click();await status('sessionStatus212',/Set applied/);
@@ -1134,7 +1148,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1397-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1398-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1142,7 +1156,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1397-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1398-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});

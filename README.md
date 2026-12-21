@@ -2,7 +2,14 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.97
+**Application version:** v13.98
+
+## Saved-account controls in v13.98
+
+- Substitutions preserve set counts. Matching tracking types retain rep or time targets and look up the replacement’s working loads. Different tracking types start with fresh targets. Review the preview before confirming.
+- In **More → Training lab**, search **Exercise memory** for last working sets. In **Schedule, templates & Calendar export**, change the active program’s progression setting. In **Build your split**, select an earlier workout under **Reuse a workout** to share its prescription.
+- Choose **Most reps in one set** on individual exercise charts. The repetition total remains available. In **Train → Movement library**, filter by muscle group.
+- The plate calculator accepts sizes such as `45,10,5` with unlimited quantities or per-side counts such as `45:2,10:1,5:2`. In **Storage & integrity**, export recovered records separately when present.
 
 ## Saved-account shortcuts in v13.97
 
@@ -149,6 +156,6 @@ node tests/browser.mjs
 - Hydration goals and game XP are not medical recommendations.
 - Automated WebKit testing is not a substitute for testing the deployed app on an actual iPhone.
 
-After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.97 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.98 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
 
 **Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.
