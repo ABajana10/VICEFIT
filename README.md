@@ -2,7 +2,15 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.95
+**Application version:** v13.96
+
+## Restored saved-account controls
+
+Open **More → Training lab**. In **Schedule, templates & Calendar export**, download the active program as an ICS file, save a reusable copy or insert 1–30 recovery days within the 180-day limit. Save a draft or workout first to copy its targets to future unlogged repeats. Earlier sessions, actual measurements and existing drafts stay unchanged.
+
+**Exercise progression & % 1RM** includes generator preferences and per-exercise rest seconds. Choose **Adjust training** inside a session to reduce unchecked sets, lighten a standard exercise or apply the current block range. Removing planned sets may make the workout partial. **Nutrition, body, XP & effort charts** includes date filters and rating-of-perceived-exertion summaries.
+
+**Storage & integrity** checks saved data and requests persistent storage where the browser supports it. Reset replaces the active account after a backup download request and explicit confirmation. Keep a verified backup outside the browser. In Apple Health history, use the individual delete button to remove just one import.
 
 ## Training lab
 
@@ -132,6 +140,6 @@ node tests/browser.mjs
 - Hydration goals and game XP are not medical recommendations.
 - Automated WebKit testing is not a substitute for testing the deployed app on an actual iPhone.
 
-After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.95 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.96 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
 
 **Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.

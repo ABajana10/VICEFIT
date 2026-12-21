@@ -865,6 +865,12 @@ try{
  const tool243=async key=>{await pick('lab-'+key+'243').click();await pick('labTitle243').waitFor({state:'visible',timeout:5000})};
  const close243=async()=>{await pick('back243').click();await pick('workspaceTitle218').waitFor({state:'visible',timeout:5000})};
  const saved243=()=>status('note243',/Saved to your account/);
+ await tool243('storage');await pick('verify243').click();await status('note243',/Verified saved records/);await close243();
+ await tool243('charts');await pick('metric243').selectOption('overall');assert.equal(await pick('plotArea243').locator('svg').count(),1);await close243();
+ await tool243('rules');await pick('name243').fill('Goblet Squat');
+ await pick('seconds243').fill('135');await pick('priority243').selectOption('favorite');await pick('prefs243').click();await saved243();await close243();
+ await tool243('rules');await pick('name243').fill('Goblet Squat');assert.equal(await pick('seconds243').inputValue(),'135');assert.equal(await pick('priority243').inputValue(),'favorite');await close243();
+ console.log('PASS',engine.name(),'saved integrity report, XP chart, generator preference and exercise rest persistence');
  await tool243('gear');await pick('equipment243').selectOption('home');await pick('profile243').fill('Home 257');
  await pick('storeGear243').click();await saved243();await close243();
  await tool243('split');await pick('auto257').locator('summary').click();
@@ -881,7 +887,7 @@ try{
  await tool243('report');assert.match(await pick('tool243').textContent(),/28-day performance/);
  await pick('target243').fill('200');await pick('trend243').click();assert.match(await pick('result243').textContent(),/Relative strength/);await close243();
  console.log('PASS '+engine.name()+' saved gear, automatic split, PFT scoring and history, test countdown and training reports');
- await tool243('plates');await pick('plates243').click();await status('note243',/140 lb loaded/);await close243();
+ await tool243('plates');await pick('plates243').click();await status('note243',/140 lb loaded/);assert.match(await pick('result243').textContent(),/Warm-up examples/);await close243();
  await tool243('military');await pick('test243').selectOption('Both');await pick('generate243').click();assert.equal(await pick('result243').locator('section').count(),16);await close243();
  await tool243('rules');await pick('name243').fill('Bench Press');await pick('method243').selectOption('percent');await pick('setRule243').click();await saved243();assert.match(await pick('result243').textContent(),/75%/);await pick('result243').getByText('Remove',{exact:true}).click();await poll(async()=>!(await pick('result243').textContent()).includes('bench press'),'saved rule removed');await close243();
  await tool243('measure');await pick('waist243').fill('32');await pick('measure243').click();await saved243();assert.equal(await pick('waist243').inputValue(),'32');await close243();
@@ -915,6 +921,10 @@ try{
  await pick('healthFile242').setInputFiles({name:'summary.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(summary242))});
  await status('healthStatus242',/Added 0 measurements and 1 workout/);
  assert.match(await pick('healthRows242').textContent(),/Health jog/);
+ await pick('healthRows242').getByText('Delete imported workout',{exact:true}).click();await status('healthStatus242',/Imported workout removed/);
+ assert.equal(await pick('healthRows242').textContent(),'');
+ await pick('healthFile242').setInputFiles({name:'again.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(summary242))});
+ await status('healthStatus242',/Added 0 measurements and 1 workout/);
  await pick('clearHealth242').click();await status('healthStatus242',/Imported workouts cleared/);
  assert.equal(await pick('healthRows242').textContent(),'');
  // Prove the migrated real account can review the routine without mutating
@@ -960,6 +970,10 @@ try{
  try{await pick('workspaceReviewSummary218').waitFor({state:'visible',timeout:5000})}
  catch(e){throw Error('Primary routine review: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
  await pick('workspaceActivate218').click();await status('workspaceStatus218',/Program activated and acknowledged/);
+ await tab244('More');await tool243('manage');
+ const [ics258]=await Promise.all([q.waitForEvent('download'),pick('ics243').click()]);
+ assert.match(await readFile(await ics258.path(),'utf8'),/BEGIN:VEVENT/);
+ await pick('copyName243').fill('Reusable test');await pick('copyPlan243').click();await saved243();await close243();
  await pick('programTools242').locator('summary').click();
  await pick('folder242').fill('Upper and lower');
  await pick('assign242').click();await status('workspaceStatus218',/Folder saved/);
@@ -1106,7 +1120,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1395-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1396-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1114,7 +1128,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1395-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1396-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
