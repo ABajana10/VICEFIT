@@ -869,8 +869,8 @@ try{
  await pick('storeGear243').click();await saved243();await close243();
  await tool243('split');await pick('auto257').locator('summary').click();
  await pick('equipment243').selectOption({label:'Home 257'});await pick('build243').click();
- assert.equal(await pick('rotation243').locator('section').count(),7);
- assert.ok(await pick('rotation243').getByPlaceholder('Bench Press').count()>2);
+ assert.equal(await pick('rotation243').locator('section').count(),7,await pick('note243').textContent());
+ assert.equal(await pick('rotation243').getByPlaceholder('Bench Press').count(),15);
  await close243();
  await tool243('pft');await pick('aim243').fill('21 pull-ups');await pick('storeGoal243').click();await saved243();
  assert.match(await pick('tool243').textContent(),/0 days remaining/);

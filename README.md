@@ -2,11 +2,16 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.81
+**Application version:** v13.95
 
 ## Training lab
 
-Open your saved account and scroll to **Training lab**. The tools use the same local database as the planner.
+In a saved account, open **More → Training lab**. Training tools use the same local database as the planner.
+
+- **Equipment profiles** saves individual equipment selections and reads older gym, home and bodyweight profiles. Open **Build your split → Automatic workout generator** and choose a profile, split, experience level, objective and time budget. Review the seven editable days before activating a plan. Zero loads leave starting weights open.
+- **PFT calculator, results & test goals** estimates points and saves raw pull-up, plank and three-mile run results separately. Enter times in seconds. A push-up or rowing calculation cannot be saved as a pull-up or run. Set a target date for either test. Use Results for CFT entry.
+- **Recovery, workload & strength trends** shows rolling training totals, recovery feedback, primary and secondary involvement, and individual rep records. Enter a target load to see a simple projection when enough training dates exist.
+- In the **food diary**, open **Paste nutrition label** to extract per-serving macros from English text. Adjust for the portion and review before saving. **Adaptive energy expenditure** needs at least 21 complete eating days and four weigh-ins in each outer week of a 28-day period. It leaves calorie targets unchanged.
 
 - Build a repeating split of up to 14 days for a program lasting up to 180 days. Add exercises on training days and leave rest days empty. Review and confirm the plan before switching. The PFT/CFT generator also creates a separate 4–16 week text guide you can download.
 - Edit or remove exercise rules. Preview the last qualifying performance. The percentage method uses an estimated max from 2–10 rep working sets and rounds down to your selected increment. Saved workouts keep prescribed reps. Fixed weights, recovery and test days remain protected. Review changes in the session before accepting them.
@@ -127,6 +132,6 @@ node tests/browser.mjs
 - Hydration goals and game XP are not medical recommendations.
 - Automated WebKit testing is not a substitute for testing the deployed app on an actual iPhone.
 
-After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.81 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.95 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
 
 **Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.
