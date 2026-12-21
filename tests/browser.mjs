@@ -865,6 +865,22 @@ try{
  const tool243=async key=>{await pick('lab-'+key+'243').click();await pick('labTitle243').waitFor({state:'visible',timeout:5000})};
  const close243=async()=>{await pick('back243').click();await pick('workspaceTitle218').waitFor({state:'visible',timeout:5000})};
  const saved243=()=>status('note243',/Saved to your account/);
+ await tool243('gear');await pick('equipment243').selectOption('home');await pick('profile243').fill('Home 257');
+ await pick('storeGear243').click();await saved243();await close243();
+ await tool243('split');await pick('auto257').locator('summary').click();
+ await pick('equipment243').selectOption({label:'Home 257'});await pick('build243').click();
+ assert.equal(await pick('rotation243').locator('section').count(),7);
+ assert.ok(await pick('rotation243').getByPlaceholder('Bench Press').count()>2);
+ await close243();
+ await tool243('pft');await pick('aim243').fill('21 pull-ups');await pick('storeGoal243').click();await saved243();
+ assert.match(await pick('tool243').textContent(),/0 days remaining/);
+ for(const [key,value] of Object.entries({scoreAge10:21,scorePull10:10,scorePlank10:180,scoreTime10:1440}))await pick(key+'saved').fill(String(value));
+ await pick('scorePFT10saved').click();assert.match(await pick('pftResult10saved').textContent(),/ = /);
+ await pick('storePft243').click();await saved243();await close243();
+ await tool243('pft');assert.match(await pick('tool243').textContent(),/10 pull-ups/);await close243();
+ await tool243('report');assert.match(await pick('tool243').textContent(),/28-day performance/);
+ await pick('target243').fill('200');await pick('trend243').click();assert.match(await pick('result243').textContent(),/Relative strength/);await close243();
+ console.log('PASS '+engine.name()+' saved gear, automatic split, PFT scoring and history, test countdown and training reports');
  await tool243('plates');await pick('plates243').click();await status('note243',/140 lb loaded/);await close243();
  await tool243('military');await pick('test243').selectOption('Both');await pick('generate243').click();assert.equal(await pick('result243').locator('section').count(),16);await close243();
  await tool243('rules');await pick('name243').fill('Bench Press');await pick('method243').selectOption('percent');await pick('setRule243').click();await saved243();assert.match(await pick('result243').textContent(),/75%/);await pick('result243').getByText('Remove',{exact:true}).click();await poll(async()=>!(await pick('result243').textContent()).includes('bench press'),'saved rule removed');await close243();
@@ -1032,6 +1048,11 @@ try{
  // same-day hydration already acknowledged, not a separate sample diary.
  await pick('workspaceFood228').click();await pick('workspaceFoodTitle228').waitFor({state:'visible'});
  const realMeal=pick('workspaceFoodForm228');await realMeal.locator('[name=name]').fill('Combined diary meal');await realMeal.locator('[name=meal]').selectOption('Lunch');
+ await pick('label257').locator('summary').click();
+ await pick('label257').locator('textarea').fill('Calories 400 Total Fat 10g Total Carbohydrate 50g Dietary Fiber 5g Protein 25g');
+ await pick('label257').locator('button').click();
+ assert.equal(await realMeal.locator('[name=protein]').inputValue(),'25');
+ assert.match(await host.textContent(),/Adaptive energy expenditure/);
  for(const [key,value] of Object.entries({calories:'400',protein:'25',carbs:'50',fat:'10',fiber:'5'}))await realMeal.locator('[name='+key+']').fill(value);
  await realMeal.locator('button[type=submit]').click();await pick('workspaceFoodReview228').waitFor({state:'visible'});await pick('workspaceFoodConfirm228').click();await status('workspaceFoodStatus228',/saved and acknowledged/);
  assert.equal(await host.locator('[data-macro246]').count(),5);
@@ -1085,7 +1106,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1394-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1395-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1093,7 +1114,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1394-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1395-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
