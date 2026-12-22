@@ -190,9 +190,14 @@ await p.locator('[data-results-tab213="rewards"]').click();assert.equal(await p.
 await p.locator('[data-results-tab213="military"]').click();assert.match(await p.locator('[data-cft-attempt213]').textContent(),/No official points or test count/);assert.equal(await p.locator('[data-cft-best213]').textContent(),'None');
 await p.locator('#resultsUnit213').selectOption('kg');await p.locator('[data-results-tab213="history"]').click();
 assert.match(await p.locator('[data-history-workout213]').textContent(),/13.608 kg · 0 reps · 15 sec/);
-for(const width of [320,390,430]){await p.setViewportSize({width,height:844});for(const tab of ['history','analytics','records','rewards','military','export']){await p.locator('[data-results-tab213="'+tab+'"]').click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'results mobile layout '+width+' '+tab)}}
+for(const width of [320,390,430]){await p.setViewportSize({width,height:844});for(const tab of ['history','diary','analytics','records','rewards','military','export']){await p.locator('[data-results-tab213="'+tab+'"]').click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'results mobile layout '+width+' '+tab)}}
 await p.setViewportSize({width:390,height:844});await p.locator('[data-results-tab213="export"]').click();const [csv213]=await Promise.all([p.waitForEvent('download'),p.locator('#resultsCSV213').click()]);
 assert.equal(csv213.suggestedFilename(),'VICEFIT-practice-workouts.csv');const csvText213=await readFile(await csv213.path(),'utf8');assert.match(csvText213,/"weight_lb","reps","type","RPE","tracking_mode","assistance_lb","seconds"/);assert.match(csvText213,/,"30","0","normal","8","timed-reps","","15",/);
+await p.locator('#allCSV266').check();
+const [all266]=await Promise.all([p.waitForEvent('download'),p.locator('#resultsCSV213').click()]);
+assert.equal(await readFile(await all266.path(),'utf8'),csvText213);
+await p.locator('[data-results-tab213="diary"]').click();
+assert.match(await p.locator('.tracking-results213').innerText(),/Body & recovery log/);
 // Save a verified sample backup while the original workout is still present.
 await p.locator('[data-results-tab213="recovery"]').click();
 const [backup215]=await Promise.all([p.waitForEvent('download'),p.locator('#recoveryPlain215').click()]);
@@ -1208,7 +1213,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13103-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13104-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1216,7 +1221,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13103-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13104-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});

@@ -2,7 +2,13 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.103
+**Application version:** v13.104
+
+## History and exports in v13.104
+
+- Results and Training lab support custom ranges up to 3,650 days.
+- Results → Body & recovery combines diary totals, hydration XP, weight, sleep and recovery dates in 30-entry pages.
+- Results → Export defaults to the selected dates. Select All saved workouts to export measured sets across the full history. The incomplete coverage warning applies to both choices.
 
 ## Workout and diary updates in v13.103
 
@@ -190,6 +196,6 @@ node tests/browser.mjs
 - Hydration goals and game XP are not medical recommendations.
 - Automated WebKit testing is not a substitute for testing the deployed app on an actual iPhone.
 
-After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.103 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.104 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
 
 **Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.
