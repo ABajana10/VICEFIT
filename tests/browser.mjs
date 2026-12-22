@@ -1206,7 +1206,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13101-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13102-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1214,7 +1214,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13101-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13102-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
@@ -1908,6 +1908,10 @@ try{
  const factor234=unit234==='km'?1.609344:1;
  await runForm234.locator('[name=distance]').fill(String(factor234));await runForm234.locator('[name=seconds]').fill('610');await runForm234.locator('[name=xp]').check();await runForm234.locator('[name=separate]').check();
  await runForm234.locator('button[type=submit]').click();await confirm234();
+ const allRuns264=panel.locator('[data-run-day264]');
+ assert.ok((await allRuns264.allTextContents()).some(x=>x.includes(unit234==='km'?'6:19/km':'10:10/mi')));
+ assert.match(await panel.innerText(),/total time[\s\S]*Best average pace/);
+ await allRuns264.first().click();
  const manual234=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.v6.runs.at(-1));assert.equal(manual234.seconds,610);assert.equal(manual234.miles,1);
  assert.ok(await q.evaluate(id=>window.workspaceFixture218.root.snapshot().state.workouts.some(w=>w.runId123===id&&w.minutes===10),manual234.id));
  await panel.locator('[data-run-edit234="'+manual234.id+'"]').click();await poll(async()=>/Correct run/.test(await runForm234.locator('h3').textContent()),'correct run form rendered');
