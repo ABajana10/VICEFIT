@@ -789,6 +789,15 @@ try{
   trackingRenderSession212(host,{primary:true,workspace:true,controller,today,library,unit:'lb',message:'',pending:false},()=>{});
  });
  assert.equal(await q.locator('#sessionMeta212 select[name=activity]').inputValue(),'Cardio');
+ const runner263=q.locator('#sessionMeta212');
+ await runner263.locator('[name=minutes]').fill('25');
+ await runner263.locator('[name=runDistance263]').fill('3');
+ await runner263.locator('[name=runTime263]').fill('24:30');
+ assert.match(await q.locator('#pace263').textContent(),/8:10/);
+ await runner263.locator('button[type=submit]').click();
+ assert.equal(await runner263.locator('[name=runTime263]').inputValue(),'24:30');
+ assert.match(await q.locator('#sessionStatus212').textContent(),/Session details applied/);
+ console.log('PASS',engine.name(),'planned distance, duration and pace');
 }finally{await setup237.close()}
 // Stage 20E4: opt-in primary migration through actual controls, then integrated account.
 const primary235=await testContext(browser,{viewport:{width:390,height:844},hasTouch:true,serviceWorkers:engine===chromium?'allow':'block',bypassCSP:true});
@@ -1150,6 +1159,13 @@ try{
  await pick('resultsBack213').click();await pick('workspaceTitle218').waitFor({state:'visible'});await tab244('More');
  console.log('PASS',engine.name(),'search opens guide with alternatives, matching meal and workout');
  await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});assert.match(await pick('resultsTitle213').textContent(),/Saved account results/);
+ assert.match(await pick('adherence263').innerText(),/1 partial/);
+ await host.locator('[data-edit263]').click();
+ await pick('sessionTitle212').waitFor({state:'visible'});
+ assert.equal(await row.locator('[name=done]').isChecked(),true);
+ await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await tab244('More');await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});
+ console.log('PASS',engine.name(),'history edit reopens partial session and adherence');
  await host.locator('[data-results-tab213=rewards]').click();assert.ok(await host.locator('[data-reward-total213="Total XP"]').isVisible());
  await host.locator('[data-results-tab213=recovery]').click();
  const [offlineBackup236]=await Promise.all([q.waitForEvent('download'),pick('recoveryPlain215').click()]);
@@ -1190,7 +1206,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13100-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13101-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1198,7 +1214,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13100-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13101-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
@@ -1758,7 +1774,9 @@ try{
  await fillCustom229();await customForm229.locator('button[type=submit]').click();await confirm229();
  const customId229=await q.evaluate(()=>Object.values(window.workspaceFixture218.root.snapshot().state.v9.customFoods).find(f=>f.name==='Label sample').id);
  await pick('sourceSelect229').selectOption(JSON.stringify(['custom',customId229]));await waitStatus('sourceStatus229',/selected/);
- const logForm229=pick('sourceLog229');await logForm229.locator('[name=amount]').fill('75');await logForm229.locator('button[type=submit]').click();await confirm229();
+ const logForm229=pick('sourceLog229');
+ assert.equal(await logForm229.locator('[name=mass263] option').count(),3);
+ await logForm229.locator('[name=mass263]').selectOption('serving');await logForm229.locator('[name=amount]').fill('0.75');await logForm229.locator('button[type=submit]').click();await confirm229();
  const firstPortion229=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.days[day()].foods.at(-1));assert.equal(firstPortion229.calories,187.5);assert.equal(firstPortion229.micros.sodium,75);assert.equal(firstPortion229.micros.potassium,undefined);
  await pick('sourceDelete229').click();await confirm229();assert.equal(await q.evaluate(k=>window.workspaceFixture218.root.snapshot().state.v9.customFoods[k],customId229),undefined);
  const portionForm229=pick('sourcePortion229');await portionForm229.locator('[name=amount]').fill('125');await portionForm229.locator('button[type=submit]').click();await confirm229();
