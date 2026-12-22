@@ -911,6 +911,12 @@ try{
  await tool243('rules');await pick('name243').fill('Bench Press');await pick('method243').selectOption('percent');await pick('setRule243').click();await saved243();assert.match(await pick('result243').textContent(),/75%/);await pick('result243').getByText('Remove',{exact:true}).click();await poll(async()=>!(await pick('result243').textContent()).includes('bench press'),'saved rule removed');await close243();
  await tool243('measure');await pick('waist243').fill('32');await pick('measure243').click();await saved243();assert.equal(await pick('waist243').inputValue(),'32');await close243();
  await tool243('ruck');await pick('minutes243').fill('60');await pick('load243').fill('35');await pick('distance243').fill('4');await pick('record243').click();await saved243();assert.match(await pick('result243').textContent(),/60 min/);await close243();
+ await tool243('search');await pick('query243').fill('Bench Press');
+ await pick('result243').getByRole('button',{name:/^Exercise · Bench Press ·/}).click();
+ const detail262=pick('result243').locator('details');
+ await detail262.locator('canvas').waitFor({state:'visible'});
+ assert.match(await detail262.innerText(),/At home — Dumbbell Bench Press · No equipment — Push-up/);
+ await close243();
  await tool243('search');await pick('query243').fill('ruck');await pick('find243').click();assert.match(await pick('result243').textContent(),/Ruck/);await close243();
  await tool243('character');await pick('equip243').click();await saved243();
  await pick('targets243').locator('summary').click();await pick('goalName243').fill('Personal best');await pick('goalTarget243').fill('30');await pick('addGoal243').click();
@@ -1132,6 +1138,17 @@ try{
  await pick('workspaceFoodComplete228').click();await pick('workspaceFoodReview228').waitFor({state:'visible'});await pick('workspaceFoodConfirm228').click();await status('workspaceFoodStatus228',/saved and acknowledged/);
  assert.deepEqual(await q.evaluate(async()=>{const {state:s}=await trackingStorageRead208(db9);return {water:s.days[day()].water,food:s.days[day()].foods[0].name,complete:s.v6.completeDays[day()],workouts:s.workouts.length}}),{water:40,food:'Combined diary meal',complete:true,workouts:1});
  await pick('workspaceFoodBack228').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await tab244('More');await tool243('search');await pick('query243').fill('Combined diary meal');
+ await pick('result243').getByRole('button',{name:/Combined diary meal/}).click();
+ await pick('workspaceFoodTitle228').waitFor({state:'visible'});
+ assert.match(await q.evaluate(()=>document.activeElement.innerText),/Combined diary meal/);
+ await pick('workspaceFoodBack228').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await tab244('More');await tool243('search');await pick('query243').fill('Ammo-can');
+ await pick('result243').getByRole('button',{name:/^\d{4}-.*Ammo-can/}).click();
+ await host.locator('[data-history-workout213]').waitFor({state:'visible'});
+ assert.ok(await q.evaluate(()=>document.activeElement.hasAttribute('data-history-workout213')));
+ await pick('resultsBack213').click();await pick('workspaceTitle218').waitFor({state:'visible'});await tab244('More');
+ console.log('PASS',engine.name(),'search opens guide with alternatives, matching meal and workout');
  await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});assert.match(await pick('resultsTitle213').textContent(),/Saved account results/);
  await host.locator('[data-results-tab213=rewards]').click();assert.ok(await host.locator('[data-reward-total213="Total XP"]').isVisible());
  await host.locator('[data-results-tab213=recovery]').click();
@@ -1173,7 +1190,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1399-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13100-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1181,7 +1198,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1399-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13100-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
