@@ -2,11 +2,92 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.81
+**Application version:** v13.106
+
+## Movement search in v13.106
+
+- Exact titles appear first in the movement guide. Plank still defaults to a timed hold when adding a workout exercise.
+- Muscle filters and workout choices use the same catalog. Alternate names link to equivalent entries, including Pull-up (assisted) and Hanging Knee Raise.
+- Search accepts common plurals. Existing workout IDs, tracking modes and stored measurements are unchanged.
+
+## Search and chart corrections in v13.105
+
+- Exercise search recognizes alternate spellings in saved workouts, exercise selection, exercise memory and movement guides.
+- Searching for Plank prioritizes the timed hold. The original rep and load option remains available for existing programs.
+- Chart ranges use logged measurements. The goal line still uses the full scale.
+
+## History and exports in v13.104
+
+- Results and Training lab support custom ranges up to 3,650 days.
+- Results → Body & recovery combines diary totals, hydration XP, weight, sleep and recovery dates in 30-entry pages.
+- Results → Export defaults to the selected dates. Select All saved workouts to export measured sets across the full history. The incomplete coverage warning applies to both choices.
+
+## Workout and diary updates in v13.103
+
+- Logging water or food keeps the sample label until goals are set. Weekly targets require personal goals on every day.
+- Workout graphs start with separate sessions. Switch to daily totals for the combined view.
+- Training lab charts include average workout minutes, external volume, extra reps and extra plank seconds per logged day.
+
+## Workout and diary updates in v13.102
+
+- Reusing last performance supports reviewed load increases and reductions on eligible workouts.
+- Runs & timers shows pace, recent totals, longest distance, best pace, latest GPS route and a paginated journal. Select a run to open its date.
+- History can delete a workout and its attached planned run together after confirmation. Independently recorded runs remain separate.
+- Weight charts show change from the profile start and progress toward the goal. Movement guides include an optional ACE link.
+
+## Workout and diary updates in v13.101
+
+- In a planned running workout, enter distance and elapsed time, include the run in Cardio minutes and apply session details. Saving creates one linked run. Edit it from the original workout. Clearing both fields removes the linked run upon saving.
+- **Results → History** opens editable active sessions and independent activities. The active program summary counts scheduled sessions through today. Missed sessions exclude today and partial workouts.
+- **Training lab → Exercise progression** shows older rep thresholds and increments. Explicit newer rules take priority. Safety limits still apply.
+- **Training lab → Charts** shows logged-day averages and the last two weeks of weigh-ins ending on the selected date. Missing XP observations leave gaps.
+- For custom foods choose grams, ounces by mass or servings. The diary and meal planner store grams using the reference serving on the selected food.
+
+## Workout updates in v13.100
+
+- **More → Training lab → Search records** opens matching exercise guides, workouts and food entries. Guides list available home and equipment-free alternatives.
+- Review both reps and weight before applying a rule. Eligible double, fixed-step and percentage proposals use the configured minimum reps. The working minimum is two reps. A rule preview for a new workout checks the same targets as the session.
+- If two comparable days at the same load and reps have RPE 9 or higher on every working set, the workout can suggest a 10% reduction. A configured reps-in-reserve reduction takes priority and uses one increment. Approval only changes the current workout.
+
+## Workout updates in v13.99
+
+- Assign adjacent exercises the same superset letter. Apply a set or use quick log to move to the next partner. Rest starts after the round. In **Adjust training**, save exercise rest from 5 to 900 seconds or clear it to use the session default. A running countdown survives navigation and reload using a local deadline.
+- **Add exercise** previews eligible working sets. **Exercise memory** shows six rep bands. The recovery report uses all available primary training dates while workload totals keep their original windows.
+- New splits respect the saved carry preference. Without a preference they follow the prescription. With last-set reuse explicitly selected, eligible targets can prefill on opening a new session.
+- On eligible weighted sessions, review an optional extra rep at the current load when no load increase is proposed. The default ceiling is 12 reps. A configured double-progression range uses its own ceiling.
+
+## Saved-account controls in v13.98
+
+- Substitutions preserve set counts. Matching tracking types retain rep or time targets and look up the replacement’s working loads. Different tracking types start with fresh targets. Review the preview before confirming.
+- In **More → Training lab**, search **Exercise memory** for last working sets. In **Schedule, templates & Calendar export**, change the active program’s progression setting. In **Build your split**, select an earlier workout under **Reuse a workout** to share its prescription.
+- Choose **Most reps in one set** on individual exercise charts. The repetition total remains available. In **Train → Movement library**, filter by muscle group.
+- The plate calculator accepts sizes such as `45,10,5` with unlimited quantities or per-side counts such as `45:2,10:1,5:2`. In **Storage & integrity**, export recovered records separately when present.
+
+## Saved-account shortcuts in v13.97
+
+- Open **More → Quick start for saved accounts** to replay six steps. Finish saves the profile name and weight unit. Exit discards the walkthrough edits.
+- Under **More → Training lab → Exercise progression & % 1RM**, register a custom movement or save rest and generator preferences. Common spelling variants share preferences. Saving an updated choice resolves older conflicting spellings.
+- Under **Adjust training**, copy the first applied set to remaining unchecked sets. Check the confirmation carefully because this includes drop sets and warm-ups. Completed sets and targets stay unchanged.
+- Select a template in **Routine folders and exports** and choose **Use selected template**. Review the plan before switching.
+- Use the meal filter when copying diary entries. **Adaptive calorie review** opens the existing goal review and requires explicit confirmation before saving.
+- Hydration trends convert fluid ounces to the selected unit. Charts omit estimated historical targets.
+
+## Restored saved-account controls
+
+Open **More → Training lab**. In **Schedule, templates & Calendar export**, download the active program as an ICS file, save a reusable copy or insert 1–30 recovery days within the 180-day limit. Save a draft or workout first to copy its targets to future unlogged repeats. Earlier sessions, actual measurements and existing drafts stay unchanged.
+
+**Exercise progression & % 1RM** includes generator preferences and per-exercise rest seconds. Choose **Adjust training** inside a session to reduce unchecked sets, lighten a standard exercise or apply the current block range. Removing planned sets may make the workout partial. **Nutrition, body, XP & effort charts** includes date filters and rating-of-perceived-exertion summaries.
+
+**Storage & integrity** checks saved data and requests persistent storage where the browser supports it. Reset replaces the active account after a backup download request and explicit confirmation. Keep a verified backup outside the browser. In Apple Health history, use the individual delete button to remove just one import.
 
 ## Training lab
 
-Open your saved account and scroll to **Training lab**. The tools use the same local database as the planner.
+In a saved account, open **More → Training lab**. Training tools use the same local database as the planner.
+
+- **Equipment profiles** saves individual equipment selections and reads older gym, home and bodyweight profiles. Open **Build your split → Automatic workout generator** and choose a profile, split, experience level, objective and time budget. Review the seven editable days before activating a plan. Zero loads leave starting weights open.
+- **PFT calculator, results & test goals** estimates points and saves raw pull-up, plank and three-mile run results separately. Enter times in seconds. A push-up or rowing calculation cannot be saved as a pull-up or run. Set a target date for either test. Use Results for CFT entry.
+- **Recovery, workload & strength trends** shows rolling training totals, recovery feedback, primary and secondary involvement, and individual rep records. Enter a target load to see a simple projection when enough training dates exist.
+- In the **food diary**, open **Paste nutrition label** to extract per-serving macros from English text. Adjust for the portion and review before saving. **Adaptive energy expenditure** needs at least 21 complete eating days and four weigh-ins in each outer week of a 28-day period. It leaves calorie targets unchanged.
 
 - Build a repeating split of up to 14 days for a program lasting up to 180 days. Add exercises on training days and leave rest days empty. Review and confirm the plan before switching. The PFT/CFT generator also creates a separate 4–16 week text guide you can download.
 - Edit or remove exercise rules. Preview the last qualifying performance. The percentage method uses an estimated max from 2–10 rep working sets and rounds down to your selected increment. Saved workouts keep prescribed reps. Fixed weights, recovery and test days remain protected. Review changes in the session before accepting them.
@@ -127,6 +208,6 @@ node tests/browser.mjs
 - Hydration goals and game XP are not medical recommendations.
 - Automated WebKit testing is not a substitute for testing the deployed app on an actual iPhone.
 
-After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.81 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.106 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
 
 **Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.

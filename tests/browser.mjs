@@ -136,7 +136,7 @@ await p.locator('#reviewNext210').click();assert.match(await p.locator('#reviewD
 await p.locator('#reviewDayForm210 textarea').fill('Recovery & <img src=x onerror=alert(1)>');await p.locator('#reviewDayForm210 button[type=submit]').click();
 assert.equal(await p.locator('#reviewDayForm210 textarea').inputValue(),'Recovery & <img src=x onerror=alert(1)>');assert.equal(await p.locator('.tracking-review210 img').count(),0);
 await p.locator('#reviewPrev210').click();await p.locator('#reviewMode210').selectOption('timed');await p.locator('#reviewQuery210').fill('plank');
-await p.locator('#reviewChoice210').selectOption({label:'Plank (timed) — Timed hold'});await p.locator('#reviewAddExercise210').click();
+assert.equal(await p.locator('#reviewChoice210 option').first().textContent(),'Plank (timed) — Timed hold');await p.locator('#reviewChoice210').selectOption({label:'Plank (timed) — Timed hold'});await p.locator('#reviewAddExercise210').click();
 assert.equal(await p.locator('[data-review-target210]').count(),2);assert.equal(await p.locator('#review210-1-weight,#review210-1-reps').count(),0);assert.ok(await p.locator('#review210-1-seconds').isVisible());
 await p.locator('#reviewAdd210 details summary').click();await p.locator('#reviewAdd210 input[name=custom]').check();await p.locator('#reviewAdd210 input[name=customName]').fill('Long custom timed interval exercise (timed-reps)');await p.locator('#reviewAdd210 select[name=customMode]').selectOption('timed-reps');await p.locator('#reviewAddExercise210').click();assert.equal(await p.locator('[data-review-target210]').count(),3);
 for(const width of [320,390,430]){await p.setViewportSize({width,height:844});await p.evaluate(()=>{document.documentElement.dataset.textSize='19';document.body.style.fontSize='19px'});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'review screen must reflow '+width);assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.tracking-review210 button')].every(b=>b.getBoundingClientRect().height>=44)),'review touch targets '+width)}
@@ -190,9 +190,14 @@ await p.locator('[data-results-tab213="rewards"]').click();assert.equal(await p.
 await p.locator('[data-results-tab213="military"]').click();assert.match(await p.locator('[data-cft-attempt213]').textContent(),/No official points or test count/);assert.equal(await p.locator('[data-cft-best213]').textContent(),'None');
 await p.locator('#resultsUnit213').selectOption('kg');await p.locator('[data-results-tab213="history"]').click();
 assert.match(await p.locator('[data-history-workout213]').textContent(),/13.608 kg · 0 reps · 15 sec/);
-for(const width of [320,390,430]){await p.setViewportSize({width,height:844});for(const tab of ['history','analytics','records','rewards','military','export']){await p.locator('[data-results-tab213="'+tab+'"]').click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'results mobile layout '+width+' '+tab)}}
+for(const width of [320,390,430]){await p.setViewportSize({width,height:844});for(const tab of ['history','diary','analytics','records','rewards','military','export']){await p.locator('[data-results-tab213="'+tab+'"]').click();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'results mobile layout '+width+' '+tab)}}
 await p.setViewportSize({width:390,height:844});await p.locator('[data-results-tab213="export"]').click();const [csv213]=await Promise.all([p.waitForEvent('download'),p.locator('#resultsCSV213').click()]);
 assert.equal(csv213.suggestedFilename(),'VICEFIT-practice-workouts.csv');const csvText213=await readFile(await csv213.path(),'utf8');assert.match(csvText213,/"weight_lb","reps","type","RPE","tracking_mode","assistance_lb","seconds"/);assert.match(csvText213,/,"30","0","normal","8","timed-reps","","15",/);
+await p.locator('#allCSV266').check();
+const [all266]=await Promise.all([p.waitForEvent('download'),p.locator('#resultsCSV213').click()]);
+assert.equal(await readFile(await all266.path(),'utf8'),csvText213);
+await p.locator('[data-results-tab213="diary"]').click();
+assert.match(await p.locator('.tracking-results213').innerText(),/Body & recovery log/);
 // Save a verified sample backup while the original workout is still present.
 await p.locator('[data-results-tab213="recovery"]').click();
 const [backup215]=await Promise.all([p.waitForEvent('download'),p.locator('#recoveryPlain215').click()]);
@@ -789,6 +794,15 @@ try{
   trackingRenderSession212(host,{primary:true,workspace:true,controller,today,library,unit:'lb',message:'',pending:false},()=>{});
  });
  assert.equal(await q.locator('#sessionMeta212 select[name=activity]').inputValue(),'Cardio');
+ const runner263=q.locator('#sessionMeta212');
+ await runner263.locator('[name=minutes]').fill('25');
+ await runner263.locator('[name=runDistance263]').fill('3');
+ await runner263.locator('[name=runTime263]').fill('24:30');
+ assert.match(await q.locator('#pace263').textContent(),/8:10/);
+ await runner263.locator('button[type=submit]').click();
+ assert.equal(await runner263.locator('[name=runTime263]').inputValue(),'24:30');
+ assert.match(await q.locator('#sessionStatus212').textContent(),/Session details applied/);
+ console.log('PASS',engine.name(),'planned distance, duration and pace');
 }finally{await setup237.close()}
 // Stage 20E4: opt-in primary migration through actual controls, then integrated account.
 const primary235=await testContext(browser,{viewport:{width:390,height:844},hasTouch:true,serviceWorkers:engine===chromium?'allow':'block',bypassCSP:true});
@@ -841,6 +855,12 @@ try{
  await nav244();
  await tab244('More');await pick('toolQuery246').fill('water');await pick('toolHits246').locator('button').first().click();await pick('workspaceBodyTitle226').waitFor({state:'visible',timeout:4500});await pick('workspaceBodyBack226').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  await tab244('More');await pick('quickStart245').locator('summary').click();assert.equal(await pick('quickStart245').locator('li').count(),6);
+ await pick('tour259').click();
+ for(let step=1;step<=6;step++){
+  assert.match(await pick('tourBody259').locator('h3').textContent(),new RegExp('Step '+step+' of 6'));
+  if(step<6)await pick('next259').click()
+ }
+ await pick('prev259').click();await pick('skip259').click();assert.ok(await pick('tour259').isVisible());
  await tab244('Nutrition');await host.locator('[data-open244="workspaceFood228"]').tap();await pick('workspaceFoodTitle228').waitFor({state:'visible'});
  await pick('workspaceFoodBack228').click();await tab244('Character');await host.locator('[data-open244="lab-character243"]').tap();await pick('back243').click();
  await tab244('Today');await pick('todayTrain244').tap();assert.ok(await pick('workspaceReview218').isVisible());await tab244('More');
@@ -860,16 +880,57 @@ try{
   }finally{inside.remove();outside.remove()}
  }),{open:[true,true,true,true],blocked:[false,false,false,false],exclusive:[false,false,false,false],legacyReady:false,legacyLocked:true});
 
- const raw=await q.evaluate(()=>JSON.stringify(aiRoutineExample207(day()))),today=await q.evaluate(()=>day()),start=await q.evaluate(()=>shiftDate(day(),-2));
+ const raw=await q.evaluate(()=>{
+  const sample=aiRoutineExample207(day());
+  sample.plan.templates[1].exercises.push({...sample.plan.templates[0].exercises[2]});
+  return JSON.stringify(sample)
+ }),today=await q.evaluate(()=>day()),start=await q.evaluate(()=>shiftDate(day(),-2));
  // Run the actual upgraded account controls and storage, separate from legacy tests.
  const tool243=async key=>{await pick('lab-'+key+'243').click();await pick('labTitle243').waitFor({state:'visible',timeout:5000})};
  const close243=async()=>{await pick('back243').click();await pick('workspaceTitle218').waitFor({state:'visible',timeout:5000})};
  const saved243=()=>status('note243',/Saved to your account/);
- await tool243('plates');await pick('plates243').click();await status('note243',/140 lb loaded/);await close243();
+ await tool243('memory');await pick('lookup243').fill('zzznomatch');assert.match(await pick('result243').textContent(),/No matching working sets/);await close243();
+ await tool243('storage');await pick('verify243').click();await status('note243',/Verified saved records/);await close243();
+ await tool243('charts');await pick('metric243').selectOption('overall');assert.equal(await pick('plotArea243').locator('svg').count(),1);await close243();
+ await tool243('rules');await pick('name243').fill('Goblet Squat');
+ await pick('seconds243').fill('135');await pick('priority243').selectOption('favorite');await pick('prefs243').click();await saved243();await close243();
+ await tool243('rules');await pick('name243').fill('Goblet Squat');assert.equal(await pick('seconds243').inputValue(),'135');assert.equal(await pick('priority243').inputValue(),'favorite');await close243();
+ await tool243('rules');await pick('customName243').fill('Sample static hold');await pick('customMode243').selectOption('timed');
+ await pick('register243').click();await saved243();await close243();
+ console.log('PASS',engine.name(),'saved integrity report, XP chart, generator preference and exercise rest persistence');
+ await tool243('gear');await pick('equipment243').selectOption('home');await pick('profile243').fill('Home 257');
+ await pick('storeGear243').click();await saved243();await close243();
+ await tool243('split');await pick('auto257').locator('summary').click();
+ await pick('equipment243').selectOption({label:'Home 257'});await pick('build243').click();
+ assert.equal(await pick('rotation243').locator('section').count(),7,await pick('note243').textContent());
+ assert.equal(await pick('rotation243').getByPlaceholder('Bench Press').count(),15);
+ const linked260=pick('rotation243').locator('section').nth(2);
+ await linked260.locator('select').selectOption({index:1});
+ assert.equal(await linked260.getByPlaceholder('Bench Press').first().isVisible(),false);
+ await linked260.locator('select').selectOption({index:0});
+ assert.equal(await linked260.getByPlaceholder('Bench Press').first().isVisible(),true);
+ await close243();
+ await tool243('pft');await pick('aim243').fill('21 pull-ups');await pick('storeGoal243').click();await saved243();
+ assert.match(await pick('tool243').textContent(),/0 days remaining/);
+ for(const [key,value] of Object.entries({scoreAge10:21,scorePull10:10,scorePlank10:180,scoreTime10:1440}))await pick(key+'saved').fill(String(value));
+ await pick('scorePFT10saved').click();assert.match(await pick('pftResult10saved').textContent(),/ = /);
+ await pick('storePft243').click();await saved243();await close243();
+ await tool243('pft');assert.match(await pick('tool243').textContent(),/10 pull-ups/);await close243();
+ await tool243('report');assert.match(await pick('tool243').textContent(),/28-day performance/);
+ await pick('target243').fill('200');await pick('trend243').click();assert.match(await pick('result243').textContent(),/Relative strength/);await close243();
+ console.log('PASS '+engine.name()+' saved gear, automatic split, PFT scoring and history, test countdown and training reports');
+ await tool243('plates');await pick('plates243').click();await status('note243',/140 lb loaded/);assert.match(await pick('result243').textContent(),/Warm-up examples/);await close243();
+ await tool243('plates');await pick('target243').fill('245');await pick('bar243').fill('45');await pick('inventory243').fill('45,10,5');await pick('plates243').click();await status('note243',/245 lb loaded/);await close243();
  await tool243('military');await pick('test243').selectOption('Both');await pick('generate243').click();assert.equal(await pick('result243').locator('section').count(),16);await close243();
  await tool243('rules');await pick('name243').fill('Bench Press');await pick('method243').selectOption('percent');await pick('setRule243').click();await saved243();assert.match(await pick('result243').textContent(),/75%/);await pick('result243').getByText('Remove',{exact:true}).click();await poll(async()=>!(await pick('result243').textContent()).includes('bench press'),'saved rule removed');await close243();
  await tool243('measure');await pick('waist243').fill('32');await pick('measure243').click();await saved243();assert.equal(await pick('waist243').inputValue(),'32');await close243();
  await tool243('ruck');await pick('minutes243').fill('60');await pick('load243').fill('35');await pick('distance243').fill('4');await pick('record243').click();await saved243();assert.match(await pick('result243').textContent(),/60 min/);await close243();
+ await tool243('search');await pick('query243').fill('Bench Press');
+ await pick('result243').getByRole('button',{name:/^Exercise · Bench Press ·/}).click();
+ const detail262=pick('result243').locator('details');
+ await detail262.locator('canvas').waitFor({state:'visible'});
+ assert.match(await detail262.innerText(),/At home — Dumbbell Bench Press · No equipment — Push-up/);
+ await close243();
  await tool243('search');await pick('query243').fill('ruck');await pick('find243').click();assert.match(await pick('result243').textContent(),/Ruck/);await close243();
  await tool243('character');await pick('equip243').click();await saved243();
  await pick('targets243').locator('summary').click();await pick('goalName243').fill('Personal best');await pick('goalTarget243').fill('30');await pick('addGoal243').click();
@@ -899,6 +960,10 @@ try{
  await pick('healthFile242').setInputFiles({name:'summary.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(summary242))});
  await status('healthStatus242',/Added 0 measurements and 1 workout/);
  assert.match(await pick('healthRows242').textContent(),/Health jog/);
+ await pick('healthRows242').getByText('Delete imported workout',{exact:true}).click();await status('healthStatus242',/Imported workout removed/);
+ assert.equal(await pick('healthRows242').textContent(),'');
+ await pick('healthFile242').setInputFiles({name:'again.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(summary242))});
+ await status('healthStatus242',/Added 0 measurements and 1 workout/);
  await pick('clearHealth242').click();await status('healthStatus242',/Imported workouts cleared/);
  assert.equal(await pick('healthRows242').textContent(),'');
  // Prove the migrated real account can review the routine without mutating
@@ -944,6 +1009,13 @@ try{
  try{await pick('workspaceReviewSummary218').waitFor({state:'visible',timeout:5000})}
  catch(e){throw Error('Primary routine review: '+await pick('workspaceStatus218').textContent()+'; page errors: '+JSON.stringify(errors235),{cause:e})}
  await pick('workspaceActivate218').click();await status('workspaceStatus218',/Program activated and acknowledged/);
+ await tab244('More');await tool243('manage');
+ const [ics258]=await Promise.all([q.waitForEvent('download'),pick('ics243').click()]);
+ assert.match(await readFile(await ics258.path(),'utf8'),/BEGIN:VEVENT/);
+ await pick('policy243').selectOption('last');await pick('savePolicy243').click();await saved243();
+ assert.equal(await pick('policy243').inputValue(),'last');
+ await pick('policy243').selectOption('prescribed');await pick('savePolicy243').click();await saved243();
+ await pick('copyName243').fill('Reusable test');await pick('copyPlan243').click();await saved243();await close243();
  await pick('programTools242').locator('summary').click();
  await pick('folder242').fill('Upper and lower');
  await pick('assign242').click();await status('workspaceStatus218',/Folder saved/);
@@ -951,15 +1023,54 @@ try{
  const [portableDownload]=await Promise.all([q.waitForEvent('download'),pick('export242').click()]);
  const exported242=JSON.parse(await readFile(await portableDownload.path(),'utf8'));
  assert.equal(exported242.version,2);assert.equal(exported242.plan.name,JSON.parse(raw).plan.name);assert.ok(!exported242.workouts&&!exported242.days);
+ const templateKey259=await pick('routine242').locator('option').filter({hasText:'Reusable test'}).first().getAttribute('value');
+ await pick('routine242').selectOption(templateKey259);await pick('use259').click();
+ await pick('workspaceReviewSummary218').waitFor({state:'visible',timeout:8000});
+ assert.match(await pick('workspaceReviewSummary218').textContent(),/Reusable test/);
+ await pick('workspaceCancel218').click();await status('workspaceStatus218',/Review cancelled/);
+ console.log('PASS',engine.name(),'six-step walkthrough, registered custom exercise, reviewed template without activating');
+ await pick('workspaceReviewSummary218').waitFor({state:'detached'});
  await pick('workspaceDay218').selectOption('0');await poll(async()=>await pick('workspaceDay218').inputValue()==='0'&&await pick('workspaceDay218').isEnabled(),'prior workout');
  await tab244('Today');await pick('todayTrain244').tap();
  await poll(async()=>await pick('workspaceDay218').inputValue()==='2'&&await q.evaluate(()=>document.activeElement?.id==='workspaceSession218'),'Today focuses current workout after changing days');
  console.log('PASS',engine.name(),'today shortcut restores current day and focuses workout');
- await host.locator('#guides252 > summary').click();await host.locator('#guides252 canvas').waitFor({state:'visible'});await host.locator('#guides252 > summary').click();
+ await host.locator('#guides252 > summary').click();await host.locator('#guides252 canvas').waitFor({state:'visible'});
+ const guideSearch267=host.locator('#guides252 input[type=search]');
+ for(const q267 of ['Pullups','Pushups','Barbell Twist']){
+  await guideSearch267.fill(q267);
+  assert.ok(await host.locator('#guides252 select:not(#muscle260) option').count()>0);
+ }
+ for(const [query,title] of [['Pullups','Pull-up'],['Pushups','Push-up'],['Reverse Wrist Curl','Reverse Wrist Curl'],['Hanging Knee Tucks','Hanging Knee Tuck']]){
+  await guideSearch267.fill(query);
+  assert.equal(await host.locator('#guides252 select:not(#muscle260) option:checked').textContent(),title)
+ }
+ await pick('muscle260').selectOption('Core');
+ assert.equal(await host.locator('#guides252 select:not(#muscle260) option:checked').textContent(),'Hanging Knee Tuck');
+ await guideSearch267.fill('');
+ await pick('muscle260').selectOption('Chest');
+ assert.ok(await host.locator('#guides252 select:not(#muscle260) option').count()>=70);
+ console.log('PASS',engine.name(),'memory search, linked days, size-only plates, active policy and muscle filter');
+ await host.locator('#guides252 > summary').click();
  await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});assert.equal(await pick('sessionTitle212').textContent(),'Workout session');
  assert.equal(await pick('sessionSaveWorkout212').textContent(),'Save workout');assert.equal(await pick('sessionReopen212').textContent(),'Reopen saved workout');assert.equal(await pick('sessionDiscardDraft212').textContent(),'Discard draft');
  const row=host.locator('[data-session-set212="0,0"]');
  await pick('next252').click();
+ const firstTools=host.locator('[data-session-exercise212="0"] details.tools252').first();
+ await firstTools.locator('summary').first().click();
+ await host.locator('[data-rest261="0"]').fill('180');
+ await host.locator('[data-save-rest261="0"]').click();await status('sessionStatus212',/Exercise rest saved/);
+ assert.match(await firstTools.locator('summary').first().textContent(),/180 s rest/);
+ const group261=i=>host.locator('[data-session-group212="'+i+'"]');
+ await group261(0).selectOption('A');await group261(1).selectOption('A');
+ await row.locator('[name=weight]').fill('30');await row.locator('[name=reps]').fill('12');await row.locator('[name=seconds]').fill('15');
+ await row.locator('[name=done]').check();
+ assert.equal(await pick('sessionRestTime212').textContent(),'Not running');
+ await row.locator('[data-quick252]').click();
+ assert.equal(await q.evaluate(()=>document.activeElement.dataset.sessionSet212),'1,0');
+ assert.equal(await pick('sessionRestTime212').textContent(),'Not running');
+ await row.locator('[name=done]').uncheck();await row.locator('button[type=submit]').click();
+ await group261(0).selectOption('');await group261(1).selectOption('');
+ console.log('PASS',engine.name(),'saved exercise rest, superset partner focus and deferred rest');
  const guide252=host.locator('[data-guide252="0"]'),chart252=host.locator('[data-graph252="0"]');
  await guide252.locator('summary').click();await guide252.locator('canvas').waitFor({state:'visible'});
  const size253=await guide252.locator('option').count();
@@ -977,7 +1088,7 @@ try{
  await find253.fill('');assert.equal(await guide252.locator('option').count(),size253);
  assert.match(await guide252.locator('p').textContent(),/Barbell Forearm Twist/);
  await guide252.locator('button').click();await guide252.locator('summary').click();
- await chart252.locator(':scope > summary').click();await chart252.locator('select').selectOption('sets');
+ await chart252.locator(':scope > summary').click();await chart252.locator('select').selectOption('maxReps');assert.equal(await chart252.locator('select').inputValue(),'maxReps');await chart252.locator('select').selectOption('sets');
  await chart252.locator(':scope > summary').click();
  await row.locator('[name=weight]').fill('30');await row.locator('[name=reps]').fill('12');await row.locator('[name=seconds]').fill('15');
  await row.locator('[data-quick252]').click();await status('sessionStatus212',/Set applied/);
@@ -990,13 +1101,20 @@ try{
  await pick('sessionSaveDraft212').click();await status('sessionStatus212',/Draft saved/);
  await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
  if(engine===chromium){await q.reload();await pick('workspaceTitle218').waitFor({state:'visible'})}
+ await pick('restDock261').waitFor({state:'visible',timeout:5000});
+ assert.match(await pick('restDock261').textContent(),/Rest · [0-9]+:[0-9]{2}/);
  await nav244();await tab244('Train');
  await pick('workspaceDay218').selectOption('2');assert.match(await host.locator('.dayInstructions244').textContent(),/two distinct practice intervals/);await pick('workspaceSession218').click();await pick('sessionTitle212').waitFor({state:'visible'});
  assert.equal(await row.locator('[name=reps]').inputValue(),'12');assert.equal(await row.locator('[name=seconds]').inputValue(),'15');assert.equal(await row.locator('[name=done]').isChecked(),true); 
  assert.match(await host.locator('.dayInstructions244').textContent(),/two distinct practice intervals/);
+ assert.notEqual(await pick('sessionRestTime212').textContent(),'Not running');
+ assert.match(await firstTools.locator('summary').first().textContent(),/180 s rest/);
  await pick('sessionSaveWorkout212').click();await status('sessionStatus212',/Partial.*workout saved/);
+ assert.equal(await pick('sessionRestTime212').textContent(),'Not running');
  await chart252.locator(':scope > summary').click();await chart252.locator('select').selectOption('sets');
  await chart252.locator('svg').waitFor({state:'visible',timeout:4000});
+ await chart252.locator('[data-group265]').click();assert.match(await chart252.innerText(),/By day/);
+ await chart252.locator('[data-group265]').click();assert.match(await chart252.innerText(),/By session/);
  await chart252.locator('[data-scope254]').click();assert.match(await chart252.innerText(),/Sets · Working/);
  await chart252.locator('[data-scope254]').click();assert.match(await chart252.innerText(),/Sets · All/);
  await chart252.locator(':scope > summary').click();
@@ -1032,6 +1150,11 @@ try{
  // same-day hydration already acknowledged, not a separate sample diary.
  await pick('workspaceFood228').click();await pick('workspaceFoodTitle228').waitFor({state:'visible'});
  const realMeal=pick('workspaceFoodForm228');await realMeal.locator('[name=name]').fill('Combined diary meal');await realMeal.locator('[name=meal]').selectOption('Lunch');
+ await pick('label257').locator('summary').click();
+ await pick('label257').locator('textarea').fill('Calories 400 Total Fat 10g Total Carbohydrate 50g Dietary Fiber 5g Protein 25g');
+ await pick('label257').locator('button').click();
+ assert.equal(await realMeal.locator('[name=protein]').inputValue(),'25');
+ assert.match(await host.textContent(),/Adaptive energy expenditure/);
  for(const [key,value] of Object.entries({calories:'400',protein:'25',carbs:'50',fat:'10',fiber:'5'}))await realMeal.locator('[name='+key+']').fill(value);
  await realMeal.locator('button[type=submit]').click();await pick('workspaceFoodReview228').waitFor({state:'visible'});await pick('workspaceFoodConfirm228').click();await status('workspaceFoodStatus228',/saved and acknowledged/);
  assert.equal(await host.locator('[data-macro246]').count(),5);
@@ -1044,7 +1167,25 @@ try{
  await pick('workspaceFoodComplete228').click();await pick('workspaceFoodReview228').waitFor({state:'visible'});await pick('workspaceFoodConfirm228').click();await status('workspaceFoodStatus228',/saved and acknowledged/);
  assert.deepEqual(await q.evaluate(async()=>{const {state:s}=await trackingStorageRead208(db9);return {water:s.days[day()].water,food:s.days[day()].foods[0].name,complete:s.v6.completeDays[day()],workouts:s.workouts.length}}),{water:40,food:'Combined diary meal',complete:true,workouts:1});
  await pick('workspaceFoodBack228').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await tab244('More');await tool243('search');await pick('query243').fill('Combined diary meal');
+ await pick('result243').getByRole('button',{name:/Combined diary meal/}).click();
+ await pick('workspaceFoodTitle228').waitFor({state:'visible'});
+ assert.match(await q.evaluate(()=>document.activeElement.innerText),/Combined diary meal/);
+ await pick('workspaceFoodBack228').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await tab244('More');await tool243('search');await pick('query243').fill('Ammo-can');
+ await pick('result243').getByRole('button',{name:/^\d{4}-.*Ammo-can/}).click();
+ await host.locator('[data-history-workout213]').waitFor({state:'visible'});
+ assert.ok(await q.evaluate(()=>document.activeElement.hasAttribute('data-history-workout213')));
+ await pick('resultsBack213').click();await pick('workspaceTitle218').waitFor({state:'visible'});await tab244('More');
+ console.log('PASS',engine.name(),'search opens guide with alternatives, matching meal and workout');
  await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});assert.match(await pick('resultsTitle213').textContent(),/Saved account results/);
+ assert.match(await pick('adherence263').innerText(),/1 partial/);
+ await host.locator('[data-edit263]').click();
+ await pick('sessionTitle212').waitFor({state:'visible'});
+ assert.equal(await row.locator('[name=done]').isChecked(),true);
+ await pick('sessionBack212').click();await pick('workspaceTitle218').waitFor({state:'visible'});
+ await tab244('More');await pick('workspaceResults219').click();await pick('resultsTitle213').waitFor({state:'visible'});
+ console.log('PASS',engine.name(),'history edit reopens partial session and adherence');
  await host.locator('[data-results-tab213=rewards]').click();assert.ok(await host.locator('[data-reward-total213="Total XP"]').isVisible());
  await host.locator('[data-results-tab213=recovery]').click();
  const [offlineBackup236]=await Promise.all([q.waitForEvent('download'),pick('recoveryPlain215').click()]);
@@ -1085,7 +1226,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v1393-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13106-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1093,7 +1234,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v1393-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13106-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
@@ -1634,7 +1775,7 @@ try{
  await food228.locator('[name=meal]').selectOption('Dinner');await food228.locator('button[type=submit]').click();await confirmFood228();
  assert.equal(await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.days[day()].foods[0].meal),'Dinner');
  await pick('workspaceFoodDate228').fill(primary.start);await waitStatus('workspaceFoodStatus228',/date selected/);
- await pick('workspaceFoodCopyDate228').selectOption(primary.today);await pick('workspaceFoodCopy228').click();await confirmFood228();
+ await pick('workspaceFoodCopyDate228').selectOption(primary.today);await pick('copyMeal259').selectOption('Dinner');await pick('workspaceFoodCopy228').click();await confirmFood228();
  const copiedFood228=await q.evaluate(d=>window.workspaceFixture218.root.snapshot().state.days[d].foods[0],primary.start);
  assert.notEqual(copiedFood228.id,savedFood228.state.days[primary.today].foods[0].id);assert.equal(copiedFood228.copiedFrom228.date,primary.today);
  await panel.locator('[data-food-delete228]').first().click();await confirmFood228();
@@ -1653,7 +1794,9 @@ try{
  await fillCustom229();await customForm229.locator('button[type=submit]').click();await confirm229();
  const customId229=await q.evaluate(()=>Object.values(window.workspaceFixture218.root.snapshot().state.v9.customFoods).find(f=>f.name==='Label sample').id);
  await pick('sourceSelect229').selectOption(JSON.stringify(['custom',customId229]));await waitStatus('sourceStatus229',/selected/);
- const logForm229=pick('sourceLog229');await logForm229.locator('[name=amount]').fill('75');await logForm229.locator('button[type=submit]').click();await confirm229();
+ const logForm229=pick('sourceLog229');
+ assert.equal(await logForm229.locator('[name=mass263] option').count(),3);
+ await logForm229.locator('[name=mass263]').selectOption('serving');await logForm229.locator('[name=amount]').fill('0.75');await logForm229.locator('button[type=submit]').click();await confirm229();
  const firstPortion229=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.days[day()].foods.at(-1));assert.equal(firstPortion229.calories,187.5);assert.equal(firstPortion229.micros.sodium,75);assert.equal(firstPortion229.micros.potassium,undefined);
  await pick('sourceDelete229').click();await confirm229();assert.equal(await q.evaluate(k=>window.workspaceFixture218.root.snapshot().state.v9.customFoods[k],customId229),undefined);
  const portionForm229=pick('sourcePortion229');await portionForm229.locator('[name=amount]').fill('125');await portionForm229.locator('button[type=submit]').click();await confirm229();
@@ -1785,6 +1928,10 @@ try{
  const factor234=unit234==='km'?1.609344:1;
  await runForm234.locator('[name=distance]').fill(String(factor234));await runForm234.locator('[name=seconds]').fill('610');await runForm234.locator('[name=xp]').check();await runForm234.locator('[name=separate]').check();
  await runForm234.locator('button[type=submit]').click();await confirm234();
+ const allRuns264=panel.locator('[data-run-day264]');
+ assert.ok((await allRuns264.allTextContents()).some(x=>x.includes(unit234==='km'?'6:19/km':'10:10/mi')));
+ assert.match(await panel.innerText(),/total time[\s\S]*Best average pace/);
+ await allRuns264.first().click();
  const manual234=await q.evaluate(()=>window.workspaceFixture218.root.snapshot().state.v6.runs.at(-1));assert.equal(manual234.seconds,610);assert.equal(manual234.miles,1);
  assert.ok(await q.evaluate(id=>window.workspaceFixture218.root.snapshot().state.workouts.some(w=>w.runId123===id&&w.minutes===10),manual234.id));
  await panel.locator('[data-run-edit234="'+manual234.id+'"]').click();await poll(async()=>/Correct run/.test(await runForm234.locator('h3').textContent()),'correct run form rendered');
