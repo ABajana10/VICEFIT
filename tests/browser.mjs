@@ -136,7 +136,7 @@ await p.locator('#reviewNext210').click();assert.match(await p.locator('#reviewD
 await p.locator('#reviewDayForm210 textarea').fill('Recovery & <img src=x onerror=alert(1)>');await p.locator('#reviewDayForm210 button[type=submit]').click();
 assert.equal(await p.locator('#reviewDayForm210 textarea').inputValue(),'Recovery & <img src=x onerror=alert(1)>');assert.equal(await p.locator('.tracking-review210 img').count(),0);
 await p.locator('#reviewPrev210').click();await p.locator('#reviewMode210').selectOption('timed');await p.locator('#reviewQuery210').fill('plank');
-await p.locator('#reviewChoice210').selectOption({label:'Plank (timed) — Timed hold'});await p.locator('#reviewAddExercise210').click();
+assert.equal(await p.locator('#reviewChoice210 option').first().textContent(),'Plank (timed) — Timed hold');await p.locator('#reviewChoice210').selectOption({label:'Plank (timed) — Timed hold'});await p.locator('#reviewAddExercise210').click();
 assert.equal(await p.locator('[data-review-target210]').count(),2);assert.equal(await p.locator('#review210-1-weight,#review210-1-reps').count(),0);assert.ok(await p.locator('#review210-1-seconds').isVisible());
 await p.locator('#reviewAdd210 details summary').click();await p.locator('#reviewAdd210 input[name=custom]').check();await p.locator('#reviewAdd210 input[name=customName]').fill('Long custom timed interval exercise (timed-reps)');await p.locator('#reviewAdd210 select[name=customMode]').selectOption('timed-reps');await p.locator('#reviewAddExercise210').click();assert.equal(await p.locator('[data-review-target210]').count(),3);
 for(const width of [320,390,430]){await p.setViewportSize({width,height:844});await p.evaluate(()=>{document.documentElement.dataset.textSize='19';document.body.style.fontSize='19px'});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'review screen must reflow '+width);assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.tracking-review210 button')].every(b=>b.getBoundingClientRect().height>=44)),'review touch targets '+width)}
@@ -1029,11 +1029,18 @@ try{
  assert.match(await pick('workspaceReviewSummary218').textContent(),/Reusable test/);
  await pick('workspaceCancel218').click();await status('workspaceStatus218',/Review cancelled/);
  console.log('PASS',engine.name(),'six-step walkthrough, registered custom exercise, reviewed template without activating');
+ await pick('workspaceReviewSummary218').waitFor({state:'detached'});
  await pick('workspaceDay218').selectOption('0');await poll(async()=>await pick('workspaceDay218').inputValue()==='0'&&await pick('workspaceDay218').isEnabled(),'prior workout');
  await tab244('Today');await pick('todayTrain244').tap();
  await poll(async()=>await pick('workspaceDay218').inputValue()==='2'&&await q.evaluate(()=>document.activeElement?.id==='workspaceSession218'),'Today focuses current workout after changing days');
  console.log('PASS',engine.name(),'today shortcut restores current day and focuses workout');
  await host.locator('#guides252 > summary').click();await host.locator('#guides252 canvas').waitFor({state:'visible'});
+ const guideSearch267=host.locator('#guides252 input[type=search]');
+ for(const q267 of ['Pullups','Pushups','Barbell Twist']){
+  await guideSearch267.fill(q267);
+  assert.ok(await host.locator('#guides252 select:not(#muscle260) option').count()>0);
+ }
+ await guideSearch267.fill('');
  await pick('muscle260').selectOption('Chest');
  assert.ok(await host.locator('#guides252 select:not(#muscle260) option').count()>=70);
  console.log('PASS',engine.name(),'memory search, linked days, size-only plates, active policy and muscle filter');
@@ -1213,7 +1220,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13104-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13105-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1221,7 +1228,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13104-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13105-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
