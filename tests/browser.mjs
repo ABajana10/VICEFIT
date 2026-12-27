@@ -170,8 +170,8 @@ assert.equal(await p.locator('.tracking-session212 img').count(),0);
 await p.locator('#sessionSaveDraft212').click();await poll(async()=>/Practice draft saved/.test(await p.locator('#sessionStatus212').textContent()),'practice draft acknowledged');
 await p.locator('#sessionReopen212').click();await poll(async()=>/Saved practice reopened/.test(await p.locator('#sessionStatus212').textContent()),'practice reopen acknowledged');
 // First use in the actual picker, including a replacement before checkpointing.
-for(const [name,slot] of [['Push-ups (timed-reps)',''],['Burpees (timed-reps)','3']]){
- await p.locator('#sessionMode212').selectOption('timed-reps');
+for(const [name,slot] of [['Push-ups (timed-reps)',''],['Burpees (timed-reps)','3'],['Easy Run (timed)','3']]){
+ await p.locator('#sessionMode212').selectOption(name.endsWith('(timed)')?'timed':'timed-reps');
  await p.locator('#sessionSearch212').fill(name);
  assert.ok((await p.locator('#sessionChoice212 option').first().textContent()).includes(name));
  await p.locator('#sessionSubstitute212').selectOption(slot);
@@ -179,6 +179,13 @@ for(const [name,slot] of [['Push-ups (timed-reps)',''],['Burpees (timed-reps)','
  assert.equal(await p.evaluate(()=>trackingSessionUI212.controller.snapshot().session.model.exercises[3]?.name),name);
  assert.equal(await p.locator('#session212-3-0-seconds').count(),1);
 }
+assert.equal(await p.locator('#sessionMeta212 [name=runDistance263]').count(),1);
+assert.equal(await p.locator('#sessionMeta212 [name=runTime263]').count(),1);
+const duration108=p.locator('#session212-3-0-seconds');
+await duration108.fill('1470');
+assert.ok(await duration108.evaluate(el=>el.checkValidity()));
+await p.locator('[data-session-set212="3,0"] button[type=submit]').click();
+assert.equal(await p.evaluate(()=>trackingSessionUI212.controller.snapshot().session.model.exercises[3].rows[0].reps),1470);
 await p.locator('#sessionReopen212').click();
 await poll(async()=>await p.locator('#session212-3-0-seconds').count()===0,'discard unsaved timed exercises');
 assert.equal(await p.evaluate(()=>trackingSessionUI212.controller.snapshot().session.model.exercises.length),3);
@@ -1090,9 +1097,17 @@ try{
  assert.ok(size253>=575);
  await guide252.evaluate(el=>{
   const select=el.querySelector('select'),canvas=el.querySelector('canvas'),ctx=canvas.getContext('2d');
+  // Avoid allocating a full pixel buffer for every guide on WebKit.
+  const drawn=()=>{
+   for(let y=0;y<canvas.height;y+=32){
+    const data=ctx.getImageData(0,y,canvas.width,Math.min(32,canvas.height-y)).data;
+    for(let i=0;i<data.length;i+=4)if(data[i]>180)return true
+   }
+   return false
+  };
   for(const opt of [...select.options]){
    select.value=opt.value;select.dispatchEvent(new Event('change'));
-   if(!el.querySelector('p').textContent.startsWith(opt.textContent+' · ')||!ctx.getImageData(0,0,600,476).data.some((v,i)=>i%4===0&&v>180))throw Error('Missing guide '+opt.textContent);
+   if(!el.querySelector('p').textContent.startsWith(opt.textContent+' · ')||!drawn())throw Error('Missing guide '+opt.textContent);
   }
  });
  const find253=guide252.locator('input[type=search]');
@@ -1239,7 +1254,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13107-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13108-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1247,7 +1262,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13107-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13108-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});

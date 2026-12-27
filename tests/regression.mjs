@@ -525,7 +525,7 @@ let r=harness();await r.boot9();
  bad(()=>r.trackingIntervalStop197(m,timer,999,today),'clock rollback rejected');
  bad(()=>r.trackingIntervalStop197(m,stop,20000,today),'stopped timer cannot stop again');
  for(const ms of [0,999,14401000]){const t=r.trackingIntervalStop197(m,timer,1000+ms,today);ck(r.trackingIntervalSuggestion197(m,t,today)===null,'out-of-range interval not clamped '+ms);bad(()=>r.trackingIntervalApply197(m,t,today,true),'reject invalid interval apply '+ms)}
- const legacyTimer=r.trackingIntervalStop197(m,r.trackingIntervalStart197(m,2,0,0,today),501000,today);ck(r.trackingIntervalSuggestion197(m,legacyTimer,today)===null,'legacy timer retains 500-second bound');
+ const legacyTimer=r.trackingIntervalStop197(m,r.trackingIntervalStart197(m,2,0,0,today),14401000,today);ck(r.trackingIntervalSuggestion197(m,legacyTimer,today)===null,'timed timer rejects over four hours');
  bad(()=>r.trackingIntervalStart197(m,0,0,0,today),'no interval timer for normal rep set');
  bad(()=>r.trackingIntervalStart197(n,3,0,0,today),'no timer for checked set');
  bad(()=>r.trackingIntervalApply197({...m,token:'new-token'},stop,today,true),'stale session token rejected');
@@ -548,7 +548,7 @@ let r=harness();await r.boot9();
  const zeroView=r.trackingSessionFields197(withZero,3,1,today);
  ck(zeroView.fields[1].value===0&&zeroView.canComplete,'zero actual reps rendered rather than blank');
  const holdView=r.trackingSessionFields197(m,2,0,today),assistView=r.trackingSessionFields197(m,1,0,today),weightView=r.trackingSessionFields197(m,0,0,today);
- ck(holdView.fields.length===1&&holdView.fields[0].key==='seconds'&&holdView.fields[0].max===500&&holdView.fields[0].value===30,'legacy hold renderer only duration');
+ ck(holdView.fields.length===1&&holdView.fields[0].key==='seconds'&&holdView.fields[0].max===14400&&holdView.fields[0].value===30,'legacy hold renderer only duration');
  ck(assistView.fields[0].label==='Assistance (lb)'&&assistView.fields.length===2&&!assistView.timerAvailable&&weightView.fields[0].label==='Weight (lb)'&&weightView.fields[1].min===1,'assisted and weighted renderer distinct');
  const futureView=r.trackingSessionFields197(future,3,0,today);
  ck(!futureView.editable&&!futureView.canComplete&&!futureView.timerAvailable&&futureView.fields.every(x=>x.readOnly)&&futureView.fields[2].target===15,'future inputs read-only and targets remain visible');
@@ -1402,6 +1402,39 @@ let r=harness();await r.boot9();
   await recovered.startScheduled241();
   const activated=recovered.snapshot().state;
   assert(activated.plan.id===staged.v9.scheduled241&&!activated.v9.scheduled241&&activated.v9.archives[s.plan.id],'activate on scheduled date');
+ }
+ for(const replace of [true,false]){
+  const s=initial(schedule('Bench Press',1,8,'Upper')),db=r.trackingSessionMemory212(s,today,lib),c=await open(db);
+  const e=r.trackingCatalog195(s,lib).find(e=>e.name==='Easy Run (timed)'),session=c.snapshot().session,i=replace?0:1;
+  const exercise=replace?r.substitute260(s,session,0,e,today):r.add261(s,session,e,today);
+  c.change({action:'layout',op:{...(replace?{action:'substitute',i:0,confirmed:true}:{action:'addExercise'}),exercise,mode:e.mode}});
+  if(replace)assert(c.snapshot().session.meta.type==='Cardio','timed run defaults to cardio');
+  else c.change({action:'set',i:0,j:0,changes:{weight:'100'},unit:'lb',done:true});
+  const measure=seconds=>c.change({action:'set',i,j:0,changes:{seconds},unit:'lb',done:true});
+  let invalid=false;try{measure('14401')}catch{invalid=true}
+  assert(invalid,'duration ceiling enforced');
+  measure('14400');measure('1470');
+  const strength=replace?0:10,run263=r.runInput263('3','24:30','mi');
+  c.change({action:'meta',values:{minutes:25+strength,run263,parts:replace?null:{Strength:strength,Cardio:25,Focus:0}}});
+  await c.saveDraft();const d=await open(db);
+  const id=token(),saved=(await d.saveWorkout({id,confirmed:true})).state;
+  const restored=await r.trackingBackupDecode209(await r.trackingBackup209(r.trackingPack208(saved,today,lib),{today,library:lib}),{today,library:lib});
+  const state=r.trackingReadMap208(restored.map,today,lib).state,totals=r.trackingReward205(state,{today}).totals;
+  assert(totals.Cardio===25&&totals.Strength===strength&&state.v6.runs.length===1,'linked cardio credited once');
+  assert(r.trackingChart203(state,{today,from:today,name:e.name,mode:e.mode,metric:'holdSeconds'})[0]?.value===1470,'full timed run in restored graph');
+  const edit=await open(r.trackingSessionMemory212(state,today,lib));
+  edit.change({action:'set',i,j:0,unit:'lb',changes:{seconds:'1460'},done:true});
+  edit.change({action:'meta',values:{run263:r.runInput263('3','24:20','mi')}});
+  const updated=(await edit.saveWorkout({id,confirmed:true})).state;
+  assert(updated.workouts.length===1&&updated.workouts[0].exercises[i].reps===1460&&updated.v6.runs.length===1&&updated.v6.runs[0].seconds===1460,'edit long set and linked run without duplication')
+ }
+ {
+  const name='Easy Run (timed)',raw=JSON.parse(schedule(name,1,1470,'Aerobic'));
+  raw.plan.trackingModes139[name.toLowerCase()]='timed';
+  const s=initial(JSON.stringify(raw)),c=await open(r.trackingSessionMemory212(s,today,lib));
+  assert(c.snapshot().session.model.exercises[0].targets[0].reps===1470,'import long timed target');
+  const saved=await commit(c);
+  assert(saved.workouts[0].exercises[0].reps===1470,'preserve imported run duration')
  }
  for(const name of ['Walking','Treadmill Walking','Stationary Bike','Jump Rope','880-yard run','Run 5K','Bike Ride','3-mile run','2 km Jogging','1.5 mi run']){
   const c=await open(r.trackingSessionMemory212(initial(schedule(name)),today,lib));
@@ -4712,7 +4745,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.107</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13107-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.108</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13108-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -4735,7 +4768,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13107-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13108-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;
