@@ -142,6 +142,8 @@ await p.locator('#reviewAdd210 details summary').click();await p.locator('#revie
 for(const width of [320,390,430]){await p.setViewportSize({width,height:844});await p.evaluate(()=>{document.documentElement.dataset.textSize='19';document.body.style.fontSize='19px'});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'review screen must reflow '+width);assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.tracking-review210 button')].every(b=>b.getBoundingClientRect().height>=44)),'review touch targets '+width)}
 await p.evaluate(()=>applyAppearance9());await p.setViewportSize({width:390,height:844});
 const [download210]=await Promise.all([p.waitForEvent('download'),p.locator('#reviewDownload210').click()]);
+const [compatReview]=await Promise.all([p.waitForEvent('download'),p.locator('#reviewCompat270').click()]);
+assert.equal(compatReview.suggestedFilename(),'VICEFIT-routine-13.93.json');
 assert.equal(download210.suggestedFilename(),'VICEFIT-routine-v2.json');const exported210=JSON.parse(await readFile(await download210.path(),'utf8'));
 assert.equal(exported210.version,2);assert.deepEqual(exported210.units,{weight:'lb',duration:'sec'});
 assert.deepEqual(exported210.plan.templates.find(t=>t.id==='practice').exercises.map(e=>[e.name,e.reps,e.seconds??null]),[['Ammo-can lifts (timed-reps)',12,15],['Plank (timed)',30,null],['Long custom timed interval exercise (timed-reps)',null,15]]);
@@ -1043,6 +1045,8 @@ try{
  const [portableDownload]=await Promise.all([q.waitForEvent('download'),pick('export242').click()]);
  const exported242=JSON.parse(await readFile(await portableDownload.path(),'utf8'));
  assert.equal(exported242.version,2);assert.equal(exported242.plan.name,JSON.parse(raw).plan.name);assert.ok(!exported242.workouts&&!exported242.days);
+ const [compatDownload]=await Promise.all([q.waitForEvent('download'),pick('exportCompat270').click()]);
+ assert.deepEqual(JSON.parse(await readFile(await compatDownload.path(),'utf8')),exported242);
  const templateKey259=await pick('routine242').locator('option').filter({hasText:'Reusable test'}).first().getAttribute('value');
  await pick('routine242').selectOption(templateKey259);await pick('use259').click();
  await pick('workspaceReviewSummary218').waitFor({state:'visible',timeout:8000});
@@ -1254,7 +1258,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13108-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13109-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1262,7 +1266,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13108-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13109-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
