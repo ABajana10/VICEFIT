@@ -1414,6 +1414,59 @@ let r=harness();await r.boot9();
   const set=(c,i,t)=>c.change({action:'set',i,j:0,unit:'lb',done:true,changes:t?{seconds:String(t)}:{weight:'90'}});
   const save=async c=>(await c.saveWorkout({id:token(),confirmed:true})).state;
   const reject=async(c,re)=>{let error;try{await save(c)}catch(e){error=e}assert(re.test(error?.message),'reject '+re)};
+  {
+   const bench='Bench Press',yoga='Yoga (timed)';
+   const restore=async state=>{
+    const backup=await r.trackingBackup209(r.trackingPack208(state,today,lib),{today,library:lib});
+    return r.trackingReadMap208((await r.trackingBackupDecode209(backup,{today,library:lib})).map,today,lib).state
+   };
+   for(const [names,seconds,minutes,expected] of [
+    [[bench,easy],[null,600],30,[0,30,0]],[[easy,yoga],[600,600],25,[0,15,10]],
+    [[easy,yoga],[30,30],1,[0,1,0]],[[bench,yoga],[null,600],20,[0,0,20]]
+   ]){
+    const db=database(names),c=await open(db);
+    seconds.forEach((v,i)=>{if(v)set(c,i,v)});
+    c.change({action:'meta',values:{minutes}});
+    await c.saveDraft();const resumed=await open(db),preview=resumed.previewCommit();
+    const restored=await restore((await resumed.saveWorkout({id:token(),confirmed:true,allowPartial:true})).state);
+    const reward=r.trackingReward205(restored,{today});
+    for(const parts of [preview.parts123,restored.workouts[0].parts123,reward.totals]){
+     assert(['Strength','Cardio','Focus'].every((k,i)=>parts[k]===expected[i]),'completed activities only '+names.join('/')+' '+minutes)
+    }
+   }
+   for(const manual of [false,true]){
+    const c=await open(database([bench,easy]));
+    set(c,0,null);set(c,1,600);
+    c.change({action:'meta',values:{minutes:30,parts:manual?{Strength:10,Cardio:20,Focus:0}:null}});
+    const restored=await restore(await save(c)),db= r.trackingSessionMemory212(restored,today,lib);
+    const edit=await open(db);set(edit,1,720);await edit.saveDraft();
+    const resumed=await open(db),id=restored.workouts[0].id;
+    const updated=(await resumed.saveWorkout({id,confirmed:true})).state;
+    assert(updated.workouts.length===1&&updated.workouts[0].parts123.Cardio===(manual?20:12),'manual versus automatic minutes after backup and edit '+manual)
+   }
+   const tie=await open(database([easy,tempo]));
+   set(tie,0,600);set(tie,1,600);
+   tie.change({action:'meta',values:{minutes:20,run263:{miles:1,seconds:600}}});
+   await reject(tie,/Multiple runs/);
+   tie.change({action:'meta',values:{runName272:tempo}});
+   const chosen=await restore(await save(tie)),prs=r.trackingPRRecords202(chosen,today);
+   assert(prs.length===1&&prs[0].exerciseId==='ex:tempo run (timed)'&&prs[0].value===600,'tie resolved by explicit exercise after restore');
+   const combined=await open(database(['PFT 3-mile run (timed)',tempo]));
+   set(combined,0,1450);set(combined,1,300);
+   combined.change({action:'meta',values:{minutes:30,run263:{miles:1,seconds:1750}}});
+   await reject(combined,/combined run distances/);
+   combined.change({action:'meta',values:{run263:{miles:4,seconds:1750}}});
+   assert(r.trackingPRRecords202(await save(combined),today)[0].context.miles===4,'combined distance covers known segment');
+   const legacy=await open(database(['PFT 3-mile run']));set(legacy,0,null);
+   legacy.change({action:'meta',values:{minutes:25,run263:{miles:1,seconds:1450}}});
+   await reject(legacy,/distance does not match/);
+   legacy.change({action:'meta',values:{run263:{miles:3,seconds:1450}}});
+   assert(!r.trackingPRRecords202(await save(legacy),today).length,'legacy cardio cannot generate lifting records');
+   const plank=await open(database(['Plank (timed)']));set(plank,0,300);
+   plank.change({action:'meta',values:{minutes:1}});await reject(plank,/5 Strength minutes/);
+   plank.change({action:'meta',values:{minutes:5}});
+   assert(r.trackingPRRecords202(await save(plank),today)[0].value===300,'valid hold still earns record')
+  }
   let now=Date.parse(today+'T12:00:00Z');
   const clock=await r.trackingSessionController212(database([easy]),{today,date:today,library:lib,token:token(),newToken:token,now:()=>now});
   clock.change({action:'clock'});now+=1470000;clock.change({action:'clock'});clock.change({action:'clockMinutes',confirmed:true});
@@ -4832,7 +4885,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.110</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13110-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.111</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13111-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -4855,7 +4908,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13110-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13111-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;
