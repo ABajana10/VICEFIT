@@ -1404,6 +1404,59 @@ let r=harness();await r.boot9();
   assert(activated.plan.id===staged.v9.scheduled241&&!activated.v9.scheduled241&&activated.v9.archives[s.plan.id],'activate on scheduled date');
  }
  {
+  const easy='Easy Run (timed)',tempo='Tempo Run (timed)';
+  const database=names=>{
+   const o=JSON.parse(schedule(names[0],1,180,'Training'));
+   o.plan.trackingModes139=Object.fromEntries(names.map(n=>[n.toLowerCase(),n.endsWith('(timed)')?'timed':'weighted']));
+   for(const t of o.plan.templates)t.exercises=names.map(name=>({name,sets:1,reps:name.endsWith('(timed)')?180:8,weight:0}));
+   return r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib)
+  };
+  const set=(c,i,t)=>c.change({action:'set',i,j:0,unit:'lb',done:true,changes:t?{seconds:String(t)}:{weight:'90'}});
+  const save=async c=>(await c.saveWorkout({id:token(),confirmed:true})).state;
+  const reject=async(c,re)=>{let error;try{await save(c)}catch(e){error=e}assert(re.test(error?.message),'reject '+re)};
+  let now=Date.parse(today+'T12:00:00Z');
+  const clock=await r.trackingSessionController212(database([easy]),{today,date:today,library:lib,token:token(),newToken:token,now:()=>now});
+  clock.change({action:'clock'});now+=1470000;clock.change({action:'clock'});clock.change({action:'clockMinutes',confirmed:true});
+  set(clock,0,1470);assert((await save(clock)).workouts[0].minutes===25,'clock covers partial minute of timed cardio');
+  for(const name of ['CFT Movement to Contact (880 yards) (timed)','3-mile PFT run (timed)']){
+   const c=await open(database([name]));
+   assert(c.snapshot().session.meta.type==='Cardio','military distance '+name);
+   set(c,0,1470);
+   c.change({action:'meta',values:{minutes:25,run263:{miles:1,seconds:1470}}});
+   await reject(c,/distance does not match/);
+   c.change({action:'meta',values:{run263:{miles:name.startsWith('CFT')?.5:3,seconds:1470}}});
+   assert((await save(c)).v6.runs.length===1,'matching military distance saved')
+  }
+  for(const seconds of [1470,1650]){
+   const c=await open(database([easy,tempo]));
+   set(c,0,1470);set(c,1,180);
+   c.change({action:'meta',values:{minutes:28,run263:{miles:3,seconds}}});
+   const saved=await save(c),prs=r.trackingPRRecords202(saved,today);
+   assert(prs.length===1&&prs[0].value===seconds&&prs[0].exerciseId===(seconds===1470?'ex:easy run (timed)':'ex:combined run (timed)'),'one attributed run record '+seconds);
+   assert(r.trackingReward205(saved,{today}).totals.Cardio===28,'one cardio award '+seconds)
+  }
+  const yoga=await open(database(['Yoga (timed)']));
+  set(yoga,0,1800);yoga.change({action:'meta',values:{minutes:1}});
+  await reject(yoga,/30 Focus minutes/);
+  yoga.change({action:'meta',values:{minutes:30}});
+  const focused=await save(yoga);
+  assert(!r.trackingPRRecords202(focused,today).length&&r.trackingReward205(focused,{today}).totals.Focus===30,'Focus duration without a hold record');
+  const mixed=await open(database(['Bench Press',easy]));
+  set(mixed,0,null);set(mixed,1,1470);
+  mixed.change({action:'meta',values:{minutes:40,run263:{miles:3,seconds:1470}}});
+  const preview=mixed.previewCommit(),saved=await save(mixed);
+  const backup=await r.trackingBackup209(r.trackingPack208(saved,today,lib),{today,library:lib});
+  const restored=r.trackingReadMap208((await r.trackingBackupDecode209(backup,{today,library:lib})).map,today,lib).state;
+  assert(preview.parts123.Strength===15&&preview.parts123.Cardio===25&&JSON.stringify(preview.parts123)===JSON.stringify(restored.workouts[0].parts123),'automatic mixed split survives restore');
+  const db=database([easy]);
+  for(const [offset,sec,miles] of [[-1,1470,3],[0,1440,r.runInput263('4.82803','24:00','km').miles]]){
+   const c=await open(db,r.shiftDate(today,offset));set(c,0,sec);
+   c.change({action:'meta',values:{minutes:25,run263:{miles,seconds:sec}}});
+   const state=await save(c),pr=r.trackingPRRecords202(state,today);
+   assert(pr.length===1&&pr[0].value===sec&&pr[0].context.miles===3&&state.v6.runs.some(x=>x.miles===miles),'comparable distances preserve raw units '+sec)
+  }
+ }
+ {
   const timed270=(name,seconds=180)=>{
    const raw=JSON.parse(schedule(name,1,seconds,name));
    raw.plan.trackingModes139[name.toLowerCase()]='timed';
@@ -4779,7 +4832,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.109</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13109-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.110</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13110-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -4802,7 +4855,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13109-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13110-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;

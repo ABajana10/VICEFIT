@@ -2,7 +2,13 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.109
+**Application version:** v13.110
+
+## Timed sessions in v13.110
+
+- The workout clock covers completed timed cardio and Focus work. Mixed sessions reserve those minutes automatically unless you enter a split. Review the allocation before saving.
+- Link the run journal to one matching effort or the combined running time. Combined records are separate. Distance comparisons use five decimal places in miles and keep raw measurements intact.
+- Timed military names support event prefixes and distance-first labels. Explicit distances are checked against journal entries. You can edit old notes without changing earlier times or XP.
 
 ## Workout accuracy in v13.109
 
@@ -224,6 +230,6 @@ node tests/browser.mjs
 - Hydration goals and game XP are not medical recommendations.
 - Automated WebKit testing is not a substitute for testing the deployed app on an actual iPhone.
 
-After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.109 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.110 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
 
 **Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.

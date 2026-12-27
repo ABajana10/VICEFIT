@@ -825,6 +825,24 @@ try{
  assert.equal(await runner263.locator('[name=runTime263]').inputValue(),'24:30');
  assert.match(await q.locator('#sessionStatus212').textContent(),/Session details applied/);
  console.log('PASS',engine.name(),'planned distance, duration and pace');
+ // A saved clock includes the final partial minute of a timed military run.
+ await q.evaluate(async()=>{
+  const today=day(),library=exerciseLibrary(),name='3-mile PFT run (timed)';
+  const plan={id:'clock-source',name:'PFT',start:today,duration:2,cycle:['a',''],carryMode:'prescribed',templates:[{id:'a',name:'Test',exercises:[{name,sets:1,reps:1470,weight:0}]}],trackingModes139:{[name.toLowerCase()]:'timed'}};
+  const raw=JSON.stringify({format:'VICEFIT-routine',version:2,units:{weight:'lb',duration:'sec'},plan});
+  const initial=trackingMigration208(records9(prepareBackup146(defaults())),today,library).state;
+  const preview=trackingRoutinePreview206(initial,raw,{today,start:today,id:'clock271'},library);
+  const saved=JSON.parse(trackingRoutineActivate206(initial,preview,{today,confirmed:true},library).next);
+  let now=Date.now();
+  const controller=await trackingSessionController212(trackingSessionMemory212(saved,today,library),{today,date:today,library,token:'time271',now:()=>now});
+  controller.change({action:'clock'});now+=1470000;controller.change({action:'clock'});
+  const host=document.createElement('div');document.querySelector('#primaryWorkspace235').replaceChildren(host);
+  trackingRenderSession212(host,{primary:true,workspace:true,controller,today,library,unit:'lb',message:'',pending:false},()=>{});
+ });
+ await q.locator('#sessionUseClock212').click();
+ assert.equal(await runner263.locator('[name=minutes]').inputValue(),'25');
+ assert.equal(await runner263.locator('[name=activity]').inputValue(),'Cardio');
+ console.log('PASS',engine.name(),'military run and partial clock minute');
 }finally{await setup237.close()}
 // Stage 20E4: opt-in primary migration through actual controls, then integrated account.
 const primary235=await testContext(browser,{viewport:{width:390,height:844},hasTouch:true,serviceWorkers:engine===chromium?'allow':'block',bypassCSP:true});
@@ -1258,7 +1276,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13109-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13110-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1266,7 +1284,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13109-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13110-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
