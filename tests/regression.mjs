@@ -617,7 +617,7 @@ let r=harness();await r.boot9();
  ck(back.exercises[1].mode==='weighted'&&back.exercises[1].targets[0].reps===8&&!Object.hasOwn(back.exercises[1].targets[0],'seconds')&&!back.exercises[1].rows.some(x=>x.done),'timed-rep-to-weighted explicit fresh target, no inherited completion');
  bad(()=>op(m,{action:'substitute',i:1,exercise:{name:'Bench Press',weight:50,reps:8,sets:1},mode:'weighted',confirmed:true}),'duplicate exercise identity rejected');
  bad(()=>op(m,{action:'substitute',i:0,exercise:{...fresh,seconds:0},mode:'timed-reps',confirmed:true}),'invalid replacement targets rejected');
- bad(()=>op(m,{action:'substitute',i:0,exercise:{name:'Squats (timed-reps)',weight:0,reps:8,seconds:15,sets:1},mode:'timed-reps',confirmed:true}),'unregistered timed-rep replacement withheld pending safe registry transaction');
+ bad(()=>op(m,{action:'substitute',i:0,exercise:{name:'Unlisted Test (timed-reps)',weight:0,reps:8,seconds:15,sets:1},mode:'timed-reps',confirmed:true}),'unlisted timed-rep replacement requires registration');
  const extra=op(checked,{action:'addExercise',exercise:fresh,mode:'timed-reps'});
  ck(extra.exercises.length===3&&extra.exercises[2].prescription125===null&&extra.exercises[2].targets[0].seconds===20,'additional exercise has no claimed prescription');
  const extraDone=done(fill(extra,2,0,0,4,20),2,0);
@@ -1132,6 +1132,38 @@ let r=harness();await r.boot9();
   const clear=await open(db);clear.change({action:'meta',values:{run263:null}});
   const last=(await clear.saveWorkout({id,confirmed:true})).state;
   assert(!last.v6.runs.length&&!last.workouts[0].planRun124&&last.workouts.length===1,'unlink without losing workout')
+ }
+ {
+  const s=initial(schedule('Bench Press',1,8,'Upper')),cat=r.trackingCatalog195(s,lib),timed=cat.filter(e=>e.source==='timed-library');
+  assert(timed.length===6,'all six first-use timed options offered');
+  assert(cat.every(e=>r.muscleFor(e.name)===e.muscle),'workout catalog and muscle map agree');
+  for(const e of timed)for(const replace of [false,true]){
+   const db=r.trackingSessionMemory212(s,today,lib),c=await open(db),session=c.snapshot().session,key=e.name.toLowerCase(),i=replace?0:1;
+   const exercise=replace?r.substitute260(s,session,0,e,today):r.add261(s,session,e,today);
+   const op={...(replace?{action:'substitute',i:0,confirmed:true}:{action:'addExercise'}),exercise,mode:e.mode};
+   c.change({action:'layout',op});
+   c.progression(i,true);
+   assert(!c.snapshot().state.v9.trackingModes?.[key],'no first-use write before save '+e.name);
+   c.change({action:'meta',values:{minutes:25}});
+   if(!replace)c.change({action:'set',i:0,j:0,unit:'lb',done:true,changes:{weight:'100'}});
+   c.change({action:'set',i,j:0,unit:'lb',done:true,changes:{weight:'0',reps:'8',seconds:'30'}});
+   await c.saveDraft();
+   const d=await open(db);
+   assert(d.snapshot().state.v9.trackingModes[key]===e.mode&&d.snapshot().session.model.exercises[i].mode===e.mode,'reopen '+op.action+' '+e.name);
+   const saved=(await d.saveWorkout({id:token(),confirmed:true})).state;
+   const backup=await r.trackingBackup209(r.trackingPack208(saved,today,lib),{today,library:lib});
+   const restored=r.trackingReadMap208((await r.trackingBackupDecode209(backup,{today,library:lib})).map,today,lib).state;
+   const x=r.trackingHistory203(restored,{today,from:today}).workouts[0].exercises[i];
+   const chart=metric=>r.trackingChart203(restored,{today,from:today,mode:e.mode,name:e.name,metric})[0]?.value;
+   assert(x.mode===e.mode&&x.name===e.name&&chart('timedReps')===8&&chart('timedSeconds')===30,'restore measured timed history '+e.name);
+   const reward=r.trackingReward205(restored,{today});
+   assert(reward.trusted&&reward.totals.Strength===25,'restored workout earns XP once '+e.name);
+   const legacy=structuredClone(s);
+   legacy.v9.trackingModes={...legacy.v9.trackingModes,[key]:'weighted'};
+   let rejected=false;
+   try{r.trackingLayoutApply198(legacy,session.model,op,today,lib)}catch{rejected=true}
+   assert(rejected&&legacy.v9.trackingModes[key]==='weighted','protect existing weighted identity '+e.name)
+  }
  }
  {
   const s=initial(schedule()),existing=r.trackingCatalog195(s,lib);
@@ -4680,7 +4712,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.106</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13106-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.107</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13107-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -4703,7 +4735,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13106-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13107-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;
