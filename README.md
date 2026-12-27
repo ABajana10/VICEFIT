@@ -2,7 +2,14 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.111
+**Application version:** v13.112
+
+## Session validation and backup compatibility in v13.112
+
+- Mixed workouts allocate unmeasured minutes to completed activities, including legacy cardio. Completed timed repetitions count toward the elapsed budget.
+- A single activity can be reassigned manually when no run is linked. Completed intervals still have to fit. Use a split for mixed sessions.
+- Written distances and numeric distances use the same parser. Combined runs reserve at least 0.01 mi per unknown segment, the minimum journal distance.
+- The optional v13.110 backup freezes allocations and omits tied-run selections. Keep the standard backup for full editing behavior. Neither export modifies the saved account.
 
 ## Activity credit and run matching in v13.111
 
@@ -236,6 +243,6 @@ node tests/browser.mjs
 - Hydration goals and game XP are not medical recommendations.
 - Automated WebKit testing is not a substitute for testing the deployed app on an actual iPhone.
 
-After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.111 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
+After deployment, export a backup, close existing VICEFIT tabs/windows and reopen online. Verify v13.112 in the page title, test hydration and Focus activity sharing the cap, check edits/undo and measurement units, then reopen offline after initial caching. Verify existing workouts, nutrition and backups remain available. Do not delete website data to force an update.
 
 **Rollback/recovery:** retain the verified version-1 backup before opting into version-2 storage. If the release has a problem, preserve the current account with a version-2 backup on a compatible build and report the issue. Reverting application code does not downgrade the database; older versions cannot safely write a migrated account. No data reset is required to update.

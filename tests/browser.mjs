@@ -222,6 +222,12 @@ await p.locator('[data-results-tab213="diary"]').click();
 assert.match(await p.locator('.tracking-results213').innerText(),/Body & recovery log/);
 // Save a verified sample backup while the original workout is still present.
 await p.locator('[data-results-tab213="recovery"]').click();
+await p.locator('#compat273').check();
+const [legacy273]=await Promise.all([p.waitForEvent('download'),p.locator('#recoveryPlain215').click()]);
+assert.equal(legacy273.suggestedFilename(),'VICEFIT-practice-backup-13.110.json');
+assert.equal(JSON.parse(await readFile(await legacy273.path(),'utf8')).format,'VICEFIT-backup');
+assert.equal(await p.locator('#compat273').isChecked(),false);
+console.log('PASS',engine.name(),'compatibility backup and reset to standard export');
 const [backup215]=await Promise.all([p.waitForEvent('download'),p.locator('#recoveryPlain215').click()]);
 assert.equal(backup215.suggestedFilename(),'VICEFIT-practice-backup-v2.json');const backupBytes215=await readFile(await backup215.path());assert.equal(JSON.parse(backupBytes215.toString()).format,'VICEFIT-backup');
 await p.locator('#recoveryPassword215').fill('sample-browser-pass-215');const [encrypted215]=await Promise.all([p.waitForEvent('download'),p.locator('#recoveryEncrypted215').click()]);
@@ -1299,7 +1305,7 @@ try{
  if(engine===chromium){
   // A verified network repair must reconstruct a missing HTML cache, and
   // a worker-only rebuild must activate its distinct cache without losing IDB.
-  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13111-'+release;
+  const worker=await readFile(resolve(root,'sw.js'),'utf8'),release=worker.match(/RELEASE_SHA256='([a-f0-9]{64})'/)[1],oldCache='vicefit-v13112-'+release;
   const htmlURL=new URL('index.html',url).href;
   await q.evaluate(async ({oldCache,htmlURL})=>{const c=await caches.open(oldCache);await c.delete(htmlURL)}, {oldCache,htmlURL});
   await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'online core cache repair preserves account');
@@ -1307,7 +1313,7 @@ try{
   await primary235.setOffline(true);await q.reload();await q.locator('#workspaceTitle218').waitFor({state:'visible'});assert.ok(await exact236(),'repaired cache supports offline reload');await primary235.setOffline(false);
   const digest=x=>createHash('sha256').update(x).digest('hex'),canonical=worker.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+'0'.repeat(64)+"'")+'\n// disposable Stage 23 worker-only update\n';
   const releaseFiles=await Promise.all(['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(name=>readFile(resolve(root,name))));
-  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13111-'+newRelease;
+  const newRelease=digest([digest(canonical),...releaseFiles.map(digest)].join('\n')),newCache='vicefit-v13112-'+newRelease;
   workerOverride236=canonical.replace(/RELEASE_SHA256='[a-f0-9]{64}'/,"RELEASE_SHA256='"+newRelease+"'");
   assert.notEqual(newCache,oldCache);
   await q.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update()});
