@@ -1513,6 +1513,44 @@ let r=harness();await r.boot9();
    tie.change({action:'meta',values:{runName272:tempo}});
    const chosen=await restore(await save(tie)),prs=r.trackingPRRecords202(chosen,today);
    assert(prs.length===1&&prs[0].exerciseId==='ex:tempo run (timed)'&&prs[0].value===600,'tie resolved by explicit exercise after restore');
+   {
+    const c=await open(database(['Plank (timed)',easy]));set(c,0,300);
+    c.change({action:'meta',values:{minutes:5,type:'Focus'}});
+    const id=token(),a=await restore((await c.saveWorkout({id,confirmed:true,allowPartial:true})).state);
+    assert(a.workouts[0].parts123.Focus===5,'explicit activity survives skipped run');
+    const edit=await open(r.trackingSessionMemory212(a,today,lib));
+    edit.change({action:'meta',values:{notes:'updated'}});
+    assert((await edit.saveWorkout({id,confirmed:true,allowPartial:true})).state.workouts[0].parts123.Focus===5,'edited partial retains activity');
+    edit.change({action:'meta',values:{type:'Automatic'}});
+    assert(edit.previewCommit().parts123.Strength===5,'automatic allocation can be restored');
+   }
+   for(const name of ['Two and a half mile run (timed)','2-and-a-half-mile run (timed)']){
+    const c=await open(database([name]));set(c,0,1200);
+    c.change({action:'meta',values:{minutes:20,run263:{seconds:1200,miles:.5}}});
+    await reject(c,/distance/);
+    c.change({action:'meta',values:{run263:{seconds:1200,miles:2.5}}});
+    assert(r.trackingPRRecords202(await save(c),today)[0].context.miles===2.5,'compound distance '+name)
+   }
+   for(const name of ['PFT 3-mile run (timed)',easy]){
+    const db=database([name]);
+    for(const [offset,seconds,miles] of [[-1,1500,3],[0,1450,4.83/1.609344]]){
+     const c=await open(db,r.shiftDate(today,offset));set(c,0,seconds);
+     c.change({action:'meta',values:{minutes:25,run263:{seconds,miles}}});
+     const state=await save(c),records=r.trackingPRRecords202(state,today);
+     assert(records.length===1&&records[0].context.miles===3&&records[0].value===seconds&&state.v6.runs.some(x=>x.miles===miles),'PR conversion keeps diary '+name+offset)
+    }
+   }
+   {
+    const c=await open(r.trackingSessionMemory212(chosen,today,lib));
+    c.change({action:'meta',values:{notes:'unfinished'}});await c.saveDraft();
+    const backup=await c.backup(null,true);
+    const a=r.trackingReadMap208((await r.trackingBackupDecode209(backup,{today,library:lib})).map,today,lib).state;
+    assert(!a.workouts[0].snapshot199.meta.runName272&&r.trackingPRRecords202(a,today)[0].exerciseId===prs[0].exerciseId,'legacy copy keeps selected PR outside session');
+    const d=await open(r.trackingSessionMemory212(a,today,lib));
+    assert(d.snapshot().session.meta.runName272===tempo,'compatibility draft restores selection');
+    const restored=(await d.saveWorkout({id:a.workouts[0].id,confirmed:true})).state;
+    assert(restored.workouts[0].snapshot199.meta.runName272===tempo&&r.trackingPRRecords202(restored,today).length===1,'saving resumed compatibility draft keeps selected record')
+   }
    const combined=await open(database(['PFT 3-mile run (timed)',tempo]));
    set(combined,0,1450);set(combined,1,300);
    combined.change({action:'meta',values:{minutes:30,run263:{miles:1,seconds:1750}}});
@@ -4947,7 +4985,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.112</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13112-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.113</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13113-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -4970,7 +5008,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13112-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13113-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;

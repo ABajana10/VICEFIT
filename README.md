@@ -2,7 +2,13 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.112
+**Application version:** v13.113
+
+## Activity overrides and run records in v13.113
+
+- Automatic uses completed activities. Pick an activity to credit one completed category in a partial session. Linked runs and elapsed time requirements still apply.
+- Run records recognize compound distances and rounded kilometre entries such as 4.83 km for three miles. The diary keeps the entered measurement.
+- New v13.110 copies retain selection details separately. v13.110 cannot display ambiguous tied records. Return to v13.113 with unchanged run details to restore them. For earlier copies with missing selections, reselect the run or use the standard backup.
 
 ## Session validation and backup compatibility in v13.112
 
