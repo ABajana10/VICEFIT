@@ -2,7 +2,12 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.114
+**Application version:** v13.115
+
+## Exercise history and run notation in v13.115
+
+- Supported singular, plural and alternate catalog spellings share weight memory, progression history, records and graphs. Saved exercise names and IDs stay intact. Tracking modes and equipment variants remain separate.
+- Fractional distances such as 1/2 mile, .5 mi and ¾ mile count as cardio. An interval name such as 4 × 400 m with one timer covers the block. When using multiple timer rows, log one repeat per row. Only completed rows count. Existing journal distances and XP allocations are preserved.
 
 ## Interval distance, muscle groups and backup portability in v13.114
 
