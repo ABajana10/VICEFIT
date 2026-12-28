@@ -1143,6 +1143,59 @@ let r=harness();await r.boot9();
   assert(variants.length>=441,'plural exercise guide coverage');
   for(const [a,b] of variants)assert(r.muscleFor(a)===r.muscleFor(b),'same muscle for '+a+' and '+b);
   assert(r.muscleFor('Chinups')==='Back','compact chin-up spelling');
+  // A third spelling must not select whichever weight was logged first.
+  const triples=variants.filter(([a])=>a.includes('-')).map(([a,b])=>[a,b,a.replaceAll('-',' ')])
+   .filter(names=>new Set(names.map(n=>r.identity126(s,n))).size===3&&names.every(n=>r.same256(r.identity126(s,n),r.identity126(s,names[0]))));
+  assert(triples.length>=173,'third spelling coverage');
+  async function aliasHistory278(batch,reverse,{same=false,differentBands=false,older=false}={}){
+   const o=JSON.parse(schedule('Bench Press',1,10,'Training'));
+   o.plan.cycle=['b','a','b',''];
+   o.plan.trackingModes139=Object.fromEntries(batch.flat().map(n=>[n.toLowerCase(),'weighted']));
+   const prior=batch.flatMap(([a,b])=>reverse?[b,a]:[a,b]);
+   o.plan.templates[0].exercises=prior.map((name,j)=>({name,sets:1,reps:differentBands&&name===batch[Math.floor(j/2)][1]?10:12,weight:0}));
+   o.plan.templates[1].exercises=batch.map(([,,name])=>({name,sets:1,reps:10,weight:0}));
+   const db=r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib);
+   const log=async(offset,template)=>{
+    const c=await open(db,r.shiftDate(today,offset));
+    template.exercises.forEach(({name,reps},i)=>{
+     const weight=offset===-2?'80':same||name===batch[Math.floor(i/2)][0]?'100':'120';
+     c.change({action:'set',i,j:0,unit:'lb',done:true,changes:{weight,reps:String(reps),rpe:'7'}})
+    });
+    c.change({action:'meta',values:{minutes:30}});
+    await c.saveWorkout({id:token(),confirmed:true});
+    return c
+   };
+   if(older)await log(-2,o.plan.templates[1]);
+   const c=await log(-1,o.plan.templates[0]),password=older?'ambiguous-history-test':null;
+   return r.trackingReadMap208((await r.trackingBackupDecode209(await c.backup(password),{today,library:lib,password})).map,today,lib).state
+  }
+  for(const reverse of [false,true]){
+   for(let i=0;i<triples.length;i+=10){
+    const batch=triples.slice(i,i+10),x=await aliasHistory278(batch,reverse,{older:i===0});
+    const m=(await open(r.trackingSessionMemory212(x,today,lib))).snapshot().session.model;
+    for(const [j,[a,b,name]] of batch.entries()){
+     const label=name+' reversed='+reverse;
+     assert(m.exercises[j].rows[0].weight===0,'no arbitrary or stale prefill '+label);
+     assert(!r.trackingProgression201(x,m,j,today,null,false,lib).actionable,'no increase from conflicting weights '+label);
+     const range={today,before:today};
+     assert(r.trackingObservations201(x,name,'weighted',range)[0].reason==='ambiguous-history','conflict recorded '+label);
+     for(const [exact,weight] of [[a,100],[b,120]])assert(r.trackingWorkingHistory200(x,exact,'weighted',range)[0].rows[0].weight===weight,'exact match survives '+exact+label)
+    }
+   }
+   const names=['Chin-up','Chinups','Chin ups'],name=names[2],range={before:today,today};
+   for(const scenario of ['same','differentBands','conflicting']){
+    const x=await aliasHistory278([names],reverse,{[scenario]:true,older:true});
+    x.v9.loadProfiles124={[r.identity126(x,name)]:{weight:60,repRange:true}};
+    const carry=(reps,policy='prescribed')=>r.trackingCarryExercise200(x,{name,weight:0,reps,sets:1},'weighted',{...range,policy}).exercise.weight;
+    const history=r.trackingWorkingHistory200(x,name,'weighted',range),bands=r.bands261(history);
+    if(scenario==='conflicting'){
+     assert(carry(12)===0&&carry(12,'last')===0&&!bands[3],'conflict overrides profile and prior load '+reverse);
+     assert(carry(10)===80,'unaffected older band '+reverse);
+     assert(r.trackingPRRecords202(x,today).some(z=>z.metric==='fixed-reps-load'&&z.value===120),'preserve measured PR '+reverse)
+    }else if(scenario==='same')assert(carry(12)===100&&bands[3].weight===100,'identical evidence safe '+reverse);
+    else assert(carry(10)===120&&carry(12)===100&&bands[2].weight===120&&bands[3].weight===100,'resolve each band independently '+reverse)
+   }
+  }
   // The exact prior entry must still win when both spellings occur on one
   // day. Exercise both orders and different rep targets after recovery.
   for(let i=0;i<variants.length;i+=10){
@@ -5146,7 +5199,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.117</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13117-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.118</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13118-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -5169,7 +5222,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13117-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13118-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;

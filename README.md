@@ -2,7 +2,12 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.117
+**Application version:** v13.118
+
+## Conflicting exercise history in v13.118
+
+- An exact match takes priority. When only other spellings match, VICEFIT compares the full ordered sets. If they disagree, it keeps the programmed target and withholds progression. It does not substitute an older weight or profile default.
+- With rep-range memory enabled, this check runs independently for each rep range. Unambiguous ranges remain usable. Stored workouts and personal records are unchanged.
 
 ## Rep-range memory and progression in v13.117
 
