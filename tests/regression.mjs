@@ -1137,6 +1137,12 @@ let r=harness();await r.boot9();
   const s=initial(schedule('Bench Press',1,8,'Upper')),cat=r.trackingCatalog195(s,lib),timed=cat.filter(e=>e.source==='timed-library');
   assert(timed.length===6,'all six first-use timed options offered');
   assert(cat.every(e=>r.muscleFor(e.name)===e.muscle),'workout catalog and muscle map agree');
+  const variants=cat.filter(e=>/(?:curl|press|swing|extension|squat|deadlift|raise|lunge|row|fly|crunch|pull|carry|thrust|plank|pushdown|dip|pull-up|chin-up|pulldown|push-up|shrug|bridge)$/i.test(e.name))
+   .map(e=>[e.name,e.name.replace(/y$/,'ie')+(/(?:ss|ch)$/i.test(e.name)?'es':'s')])
+   .filter(([a,b])=>r.guide253(a)&&r.guide253(a)===r.guide253(b));
+  assert(variants.length>=441,'plural exercise guide coverage');
+  for(const [a,b] of variants)assert(r.muscleFor(a)===r.muscleFor(b),'same muscle for '+a+' and '+b);
+  assert(r.muscleFor('Chinups')==='Back','compact chin-up spelling');
   for(const e of timed)for(const replace of [false,true]){
    const db=r.trackingSessionMemory212(s,today,lib),c=await open(db),session=c.snapshot().session,key=e.name.toLowerCase(),i=replace?0:1;
    const exercise=replace?r.substitute260(s,session,0,e,today):r.add261(s,session,e,today);
@@ -1513,6 +1519,31 @@ let r=harness();await r.boot9();
    tie.change({action:'meta',values:{runName272:tempo}});
    const chosen=await restore(await save(tie)),prs=r.trackingPRRecords202(chosen,today);
    assert(prs.length===1&&prs[0].exerciseId==='ex:tempo run (timed)'&&prs[0].value===600,'tie resolved by explicit exercise after restore');
+   for(const [name,count,seconds,distance] of [['400 m Run (timed)',4,120,400/1609.344],['1-mile Run (timed)',3,480,1]]){
+    const o=JSON.parse(schedule(name,count,seconds,'Repeats'));
+    o.plan.trackingModes139={[name.toLowerCase()]:'timed'};
+    const c=await open(r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib));
+    const complete=j=>c.change({action:'set',i:0,j,unit:'lb',done:true,changes:{seconds:String(seconds)}});
+    const journal=(n,miles)=>c.change({action:'meta',values:{minutes:Math.ceil(n*seconds/60),run263:{seconds:n*seconds,miles}}});
+    complete(0);complete(1);journal(2,2*distance);
+    assert(c.previewCommit().parts123.Cardio===Math.ceil(2*seconds/60),'count only checked run sets '+name);
+    for(let j=2;j<count;j++)complete(j);
+    journal(count,distance);await reject(c,/distance/);
+    journal(count,count*distance);
+    const state=await restore(await save(c)),prs=r.trackingPRRecords202(state,today);
+    assert(prs.length===1&&prs[0].value===count*seconds&&Math.abs(prs[0].context.miles-count*distance)<.00001,'aggregate interval distance and time '+name)
+   }
+   {
+    const c=await open(database(['Plank (timed)',easy]));set(c,0,300);
+    c.change({action:'meta',values:{minutes:5,type:'Focus'}});
+    const id=token();await c.saveWorkout({id,confirmed:true,allowPartial:true});
+    c.change({action:'meta',values:{notes:'pending'}});await c.saveDraft();
+    const backup=await c.backup(),a=r.trackingReadMap208((await r.trackingBackupDecode209(backup,{today,library:lib})).map,today,lib).state;
+    const d=await open(r.trackingSessionMemory212(a,today,lib));
+    assert(!Object.hasOwn(a.workouts[0].snapshot199.meta,'manual274')&&d.snapshot().session.meta.manual274&&d.previewCommit().parts123.Focus===5,'standard backup keeps explicit activity outside old snapshot schema');
+    d.change({action:'meta',values:{type:'Automatic'}});
+    assert(d.previewCommit().parts123.Strength===5,'reset recovered manual activity')
+   }
    {
     const c=await open(database(['Plank (timed)',easy]));set(c,0,300);
     c.change({action:'meta',values:{minutes:5,type:'Focus'}});
@@ -4985,7 +5016,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.113</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13113-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.114</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13114-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -5008,7 +5039,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13113-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13114-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;

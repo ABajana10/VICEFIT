@@ -2,7 +2,13 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.113
+**Application version:** v13.114
+
+## Interval distance, muscle groups and backup portability in v13.114
+
+- Run distances in exercise names apply to each completed set. Four 400 m repeats require 1,600 m in the journal. Record comparisons use that total with the combined time. Old journal entries remain unchanged.
+- Muscle maps use the same catalog matches as exercise guides for alternate spellings and plurals.
+- Standard backups keep explicit activity choices outside the session fields older versions validate. The v13.110 export is still available for older readers that cannot interpret automatic splits or tied runs.
 
 ## Activity overrides and run records in v13.113
 
