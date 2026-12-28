@@ -2,7 +2,12 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.115
+**Application version:** v13.116
+
+## Same-session history and run records in v13.116
+
+- If two spellings appear in the same workout, weight memory and progression use the exact stored exercise identity first. A single compatible spelling still works across separate days. Duplicate entries for one exact identity remain ambiguous.
+- Run records and graphs compare equivalent fraction, decimal, hyphen and interval notation. The comparison keeps the workout type, distance units and interval structure distinct. Original diary entries stay unchanged.
 
 ## Exercise history and run notation in v13.115
 
