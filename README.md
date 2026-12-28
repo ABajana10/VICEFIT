@@ -2,7 +2,12 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.116
+**Application version:** v13.117
+
+## Rep-range memory and progression in v13.117
+
+- With rep-range memory enabled, missing ranges are filled from equivalent spellings in the same session before consulting older workouts. Exact entries keep priority within a range. The memory lookup displays the combined bands.
+- Progression evaluates working sets across equivalent names in the same tracking mode. Failed sets and high effort prevent increases. Warm-ups, drop sets and unrelated movements stay separate.
 
 ## Same-session history and run records in v13.116
 

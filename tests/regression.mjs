@@ -1166,10 +1166,43 @@ let r=harness();await r.boot9();
    const next=await open(r.trackingSessionMemory212(restored,today,lib)),entries=next.snapshot().session.model.exercises;
    for(const [k,[a,b]] of pairs.entries()){
     assert(entries[k].rows[0].weight===35,'same-session alias prefill '+b);
+    const profiled={...restored,v9:{...restored.v9,loadProfiles124:{[r.identity126(restored,b)]:{weight:null,repRange:true}}}};
+    const history=r.trackingWorkingHistory200(profiled,b,'weighted',{before:today,today}),bands=r.bands261(history);
+    assert(bands[2]?.weight===35&&bands[3]?.weight===30,'both weight bands after recovery '+b);
+    for(const [name,reps,weight] of [[a,8,35],[b,12,30]]){
+     const target={name,sets:1,reps,weight:0},range={before:today,today};
+     const carry=r.trackingCarryExercise200(profiled,target,'weighted',range);
+     assert(carry.exercise.weight===weight,'alternate rep band '+name+' '+reps);
+     const hit=r.trackingObservations201(profiled,name,'weighted',{...range,targetReps:reps})[0];
+     assert(hit.reason===null&&hit.rows.length===1&&hit.rows[0].weight===weight,'progression matches carry '+name+' '+reps)
+    }
     if(k===0)for(const [name,weight,reps] of [[a,30,12],[b,35,8]]){
      const latest=r.trackingObservations201(restored,name,'weighted',{before:today,today})[0];
      assert(latest.reason===null&&latest.rows[0].weight===weight&&latest.rows[0].reps===reps,'exact progression entry '+name)
     }
+   }
+  }
+  // Failure and effort apply to the entire movement, even when the remembered
+  // load comes from another spelling. Distinct movements remain independent.
+  for(const alternate of ['Bench Presses','Incline Bench Press'])for(const kind of ['failure','high','normal'])for(const reverse of [false,true]){
+   const name='Bench Press',o=JSON.parse(schedule(name,1,10,'Training'));
+   o.plan.cycle=['','a','b',''];o.plan.trackingModes139={[name.toLowerCase()]:'weighted',[alternate.toLowerCase()]:'weighted'};
+   const names=reverse?[alternate,name]:[name,alternate];
+   o.plan.templates[0].exercises=names.map(name=>({name,sets:1,reps:12,weight:0}));
+   const db=r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib),c=await open(db,r.shiftDate(today,-1));
+   names.forEach((entry,i)=>{
+    const failed=entry===alternate&&kind==='failure';
+    c.change({action:'set',i,j:0,unit:'lb',done:true,changes:{weight:'100',reps:failed?'9':'12',rpe:entry===alternate&&kind!=='normal'?'10':'7',...(failed?{kind:'failure'}:{})}})
+   });
+   c.change({action:'meta',values:{minutes:10}});await c.saveWorkout({id:token(),confirmed:true});
+   const x=r.trackingReadMap208((await r.trackingBackupDecode209(await c.backup(),{today,library:lib})).map,today,lib).state;
+   const d=await open(r.trackingSessionMemory212(x,today,lib)),m=d.snapshot().session.model;
+   const p=r.trackingProgression201(x,m,0,today,null,false,lib),block=alternate==='Bench Presses'&&kind!=='normal';
+   assert(block?!p.actionable:p.changes?.[0]?.changes?.weight===105,'combined progression check '+alternate+' '+kind+' '+reverse);
+   if(block){
+    const prior=r.trackingObservations201(x,name,'weighted',{before:today,today})[0];
+    assert(prior.reason===(kind==='failure'?'failure':'high-effort'),'alternate spelling effort signal '+kind+' '+reverse);
+    assert(!r.trackingProgression201(x,m,0,today,null,false,lib,true).actionable,'no rep increase after '+kind+' '+reverse)
    }
   }
   for(const [first,second,miles,t] of [['1/2 mile run','0.5 mile run',.5,250],['Half mile run','½ mile run',.5,250],['4 × 400 m run','4x400m run',1600/1609.344,480],['3-mile run','3 mile run',3,1500]]){
@@ -5113,7 +5146,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.116</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13116-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.117</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13117-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -5136,7 +5169,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13116-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13117-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;
