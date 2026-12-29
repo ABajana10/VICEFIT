@@ -2,7 +2,11 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.119
+**Application version:** v13.120
+
+## Duration-based movement guides in v13.120
+
+- Custom push-ups, pull-ups, squats, burpees and sit-ups ending in "(timed)" reuse the corresponding exercise demonstrations and muscle labels. Timed workouts still record seconds and keep their history separate from repetition counts.
 
 ## Working loads and effort in v13.119
 
