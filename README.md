@@ -2,7 +2,12 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.122
+**Application version:** v13.123
+
+## Consistent training and nutrition labels in v13.123
+
+- Ammo-can lifts with spaces, joined words, periods, slashes and dashes share the same conditioning classification and fixed-load protection.
+- Schedule-matched nutrition and working-weight memory recognize the same 1RM labels, even without an explicit top set. Existing deload overrides and manual nutrition targets still take priority.
 
 ## Protected exercise labels in v13.122
 
