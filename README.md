@@ -2,7 +2,12 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.118
+**Application version:** v13.119
+
+## Working loads and effort in v13.119
+
+- Matching sets with different effort ratings retain their load. Progression still checks every working set. Combined comparisons use the highest reported effort and preserve missing ratings.
+- The memory lookup shows conflicting entries with their names, dates and measurements, including conflicts in earlier rep ranges. Exact matches still take priority when loading a workout.
 
 ## Conflicting exercise history in v13.118
 
