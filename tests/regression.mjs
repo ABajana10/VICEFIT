@@ -1378,6 +1378,19 @@ let r=harness();await r.boot9();
   const catalog=r.trackingCatalog195(r.trackingMigration208(r.records9(r.prepareBackup146(r.defaults())),today,lib).state,lib);
   assert(r.trackingSearch195(existing,{query:'Easy Run',mode:'weighted'})[0].name==='easy run','keep saved run mode');
   assert(r.trackingSearch195(existing,{query:'Easy Run',mode:'timed'})[0].name==='Easy Run (timed)','also offer duration entry');
+  const timedEntries=catalog.filter(e=>e.mode==='timed-reps');
+  assert(timedEntries.length>=6,'timed exercise coverage');
+  for(const {name,muscle} of timedEntries){
+   const base=name.replace(' (timed-reps)','');
+   for(const query of ['Timed '+base,base+' timed',base+' (timed)',name]){
+    assert(r.guide253(query)===name,'automatic timed illustration '+query);
+    assert(r.guideChoices268(query,muscle)[0]?.title===name,'filtered timed guide '+query);
+    assert(r.muscleFor(query)===muscle,'timed primary group '+query);
+    assert(r.trackingSearch195(catalog,{query})[0]?.name===name,'timed workout search '+query);
+    assert(r.find243(s,query,true).some(x=>x.route?.name===name),'timed account search '+query);
+    assert(!r.trackingSearch195(catalog,{query,mode:'timed'}).some(e=>e.mode==='timed-reps'),'respect duration filter '+query)
+   }
+  }
   for(const title of r.demos252){
    const group=r.guideGroup268(title);
    assert(!!group,'guide muscle '+title);
@@ -5237,7 +5250,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.120</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13120-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.121</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13121-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -5260,7 +5273,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13120-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13121-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;

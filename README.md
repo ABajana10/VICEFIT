@@ -2,7 +2,12 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.120
+**Application version:** v13.121
+
+## Timed exercise search in v13.121
+
+- Workout search, global search and movement guides recognize timed labels before or after the movement name, including parentheses. Burpees and sit-ups now appear under Full body and Core in both volume and recovery reports.
+- Search results keep their original tracking modes. Duration-only history remains separate from counted repetitions.
 
 ## Duration-based movement guides in v13.120
 
