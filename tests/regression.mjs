@@ -1378,6 +1378,44 @@ let r=harness();await r.boot9();
   const catalog=r.trackingCatalog195(r.trackingMigration208(r.records9(r.prepareBackup146(r.defaults())),today,lib).state,lib);
   assert(r.trackingSearch195(existing,{query:'Easy Run',mode:'weighted'})[0].name==='easy run','keep saved run mode');
   assert(r.trackingSearch195(existing,{query:'Easy Run',mode:'timed'})[0].name==='Easy Run (timed)','also offer duration entry');
+  // Save, restore and reopen the next day's workout with the original spelling intact.
+  async function protectedSession281(name,title,rows,nextReps){
+   const o=JSON.parse(schedule(name,1,nextReps,'Training'));
+   o.plan.cycle=['','a','b',''];
+   o.plan.templates[0].name=title;
+   const last=rows.at(-1);
+   o.plan.templates[0].exercises=[{name,sets:rows.length,reps:last.reps,weight:last.weight,setDetails:rows}];
+   const db=r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib);
+   const workout=await open(db,r.shiftDate(today,-1));
+   rows.forEach(({weight,reps,kind},j)=>workout.change({action:'set',i:0,j,unit:'lb',done:true,
+    changes:{weight:String(weight),reps:String(reps),rpe:kind==='top'?'10':'7',...(kind?{kind}:{})}}));
+   workout.change({action:'meta',values:{minutes:15}});
+   await workout.saveWorkout({id:token(),confirmed:true});
+   const x=r.trackingReadMap208((await r.trackingBackupDecode209(await workout.backup(),{today,library:lib})).map,today,lib).state;
+   assert(x.workouts[0].exercises[0].name===name,'original saved name '+name);
+   const model=(await open(r.trackingSessionMemory212(x,today,lib))).snapshot().session.model;
+   const rule={method:'double',low:6,high:12,step:1,rir:2};
+   return [model.exercises[0].rows[0].weight,r.trackingProgression201(x,model,0,today,rule,false,lib)]
+  }
+  for(const sep of ['',' ','-','‐','‑','‒','–','—','_','−']){
+   const name='Ammo'+sep+'Can Lift',title='Bench 1'+sep+'RM';
+   const joined=name.replace('Can Lift','CanLift');
+   const [compactLoad,compactProposal]=await protectedSession281(joined,'Training',[{weight:30,reps:12}],10);
+   assert(compactLoad===0&&!compactProposal.actionable,'preserve compact ammo-can protection '+joined);
+   const [weight,proposal]=await protectedSession281(name,'Training',[{weight:30,reps:12}],10);
+   assert(weight===0&&!proposal.actionable,'fixed ammo-can load '+name);
+   const [next,after]=await protectedSession281('Bench Press',title,[{weight:100,reps:5},{weight:130,reps:3},{weight:160,reps:1,kind:'top'}],3);
+   assert(next===0&&!after.actionable,'exclude all test rows '+title);
+   for(const q of [name,joined,name+'s','Timed '+name+'s',name+'s timed',name+'s (timed)',name+'s (timed-reps)']){
+    const expected=/timed/i.test(q)?'Ammo-can lifts (timed-reps)':'Ammo Can Lift';
+    assert(r.muscleFor(q)==='Shoulders'&&r.guide253(q)===expected,'ammo-can guide and muscle '+q);
+    assert(r.guideChoices268(q)[0]?.title===expected,'ammo-can guide search '+q);
+    assert(r.trackingSearch195(catalog,{query:q})[0]?.name===expected,'ammo-can workout search '+q);
+    assert(r.find243(s,q,true).some(hit=>hit.route?.name===expected),'ammo-can global search '+q)
+   }
+  }
+  const [normalLoad,normalProposal]=await protectedSession281('Bench Press','Training',[{weight:30,reps:12}],10);
+  assert(normalLoad===30&&normalProposal.changes?.[0].changes.weight===31,'ordinary load increase remains available');
   const timedEntries=catalog.filter(e=>e.mode==='timed-reps');
   assert(timedEntries.length>=6,'timed exercise coverage');
   for(const {name,muscle} of timedEntries){
@@ -5250,7 +5288,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.121</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13121-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.122</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13122-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -5273,7 +5311,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13121-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13122-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;

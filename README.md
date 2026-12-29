@@ -2,7 +2,12 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.121
+**Application version:** v13.122
+
+## Protected exercise labels in v13.122
+
+- Ammo-can practice retains its prescribed load across joined names, spaces, underscores and dash variants. Search, guides and muscle reports recognize the same spellings.
+- Session names such as Bench 1‑RM exclude preliminary sets as well as single attempts from regular load memory. Saved exercise IDs, tracking units and CFT scoring rules are unchanged.
 
 ## Timed exercise search in v13.121
 
