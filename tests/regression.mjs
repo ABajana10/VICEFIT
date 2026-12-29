@@ -25,10 +25,183 @@ const document={getElementById(id){if(!nodes.has(id))nodes.set(id,element());ret
 const storage={getItem:k=>store.get(k)??null,setItem(k,v){if(failWrite&&k==="vicefit.v1")throw Error("Quota exceeded");store.set(k,v)},removeItem:k=>store.delete(k)};
 const end="boot9();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{toast251('Offline installation failed. Reopen online and keep a backup.')});";
 if(!js.includes(end))throw Error("Entry point changed; update harness");
-let code=js.replace(end,"show=p=>{page=p};render=()=>{};applyAppearance9=()=>{};initTimer=()=>{};restoreTimers9=()=>{};settings=()=>{};clearReplacementDrafts147=()=>[];uid=()=>nextID();return {guide253,mastery255,qr255,display255,edit254,TRACKING_STORAGE_SCHEMA208,draw253,pose253,demos252,get:()=>structuredClone(state),recovery138,dayInstructions244,trackingEventBlocked235,trackingPrimaryEventAllowed235,trackingCommitReceipts213,trackingRestoreTarget215,trackingRestorePlan215,trackingNoticeIndex215,trackingResultsModel213,trackingResultsAfterMutation213,trackingCFTForm214,trackingHistoryLabel213,trackingMetricLabel213,trackingRecordLabel213,trackingNoticeLabel213,trackingPracticeState212,trackingSessionMemory212,trackingSessionDurable212,split243,volume243,find243,csv243,exactPlates9,militaryPlan10,cardioName240,routines242,portable242,trackingSessionController212,trackingRootController216,trackingAccountView217,trackingWorkspaceDay218,trackingLegacyFixture221,trackingLegacyWorkoutFixture222,trackingAccountPreferences223,trackingProfileDisplay223,trackingGoalView224,trackingGoalWaterDisplay224,trackingMaintenanceEstimate225,trackingActivityView233,trackingRunView234,trackingRunChange234,trackingUtilityTimer234,trackingUtilityData235,trackingLegacyUtilityBusy235,trackingActivityChange233,trackingNutritionExtraView232,trackingNutritionPhoto232,trackingCatalogLocal231,trackingCatalogProduct231,trackingCatalogCandidate231,trackingMealPlanView230,trackingMealGrocery230,trackingMealPlanStateOK230,trackingFoodLibraryView229,trackingFoodReference229,trackingFoodPortion229,trackingFoodSourceRowOK229,trackingFoodView228,trackingBodyView226,trackingBodyDisplay226,trackingRoutineGoal206,trackingArchiveSwap219,trackingAdditionalRaw219,trackingSessionChange212,trackingPrimaryStateFence211,trackingPrimaryFence211,trackingPrimaryLocalFence211,trackingPrimaryInspect211,trackingPrimarySame211,trackingPrimaryReview211,trackingPrimaryReviewCheck211,exerciseLibrary,trackingCatalog195,trackingPlanOK196,trackingPlanPreview196,trackingEditTarget196,trackingFutureDay196,trackingClonePlan196,trackingSessionStart197,trackingSessionShape197,trackingSessionInput197,trackingSessionFields197,trackingIntervalStart197,trackingIntervalStop197,trackingIntervalSuggestion197,trackingIntervalApply197,trackingSessionEstimate197,trackingSessionResult197,trackingLayoutApply198,trackingRecordedSet198,trackingRecordedProposal198,trackingOpen199,trackingRecover199,trackingDraftProposal199,trackingCommitProposal199,trackingDiscardDraft199,trackingApply199,trackingUndoProposal199,trackingWorkingHistory200,trackingCarryExercise200,trackingCarryPlan200,trackingCarrySession200,trackingPerformance201,trackingCompare201,trackingPerformanceSeries201,trackingObservations201,trackingProgression201,trackingApplyProgression201,trackingPREvidence202,trackingPRSeries202,trackingPRRecords202,trackingRepRecords202,trackingRelativeStrength202,trackingPRNotices202,trackingArchiveEvidence203,trackingHistory203,trackingExerciseAnalytics203,trackingDailyAnalytics203,trackingChart203,trackingRecordTrend203,trackingCFTStandards204,trackingAmmoScore204,trackingCFTAssessment204,trackingMilitaryPractice204,trackingLegacyMilitary204,trackingMilitaryLedger204,trackingMilitaryTestProposal204,trackingMilitaryApply204,trackingMilitaryUndo204,trackingMilitaryEvidence204,trackingReward205,trackingRewardReport205,trackingCharacter205,trackingMissions205,trackingRewardNotices205,trackingRewardDelete205,trackingRoutineParse206,trackingRoutineValidate206,trackingRoutineExport206,trackingRoutinePreview206,trackingRoutineDay206,trackingRoutineActivate206,aiRoutineExample207,aiRoutinePrompt207,aiRoutineGuide207,trackingRequires208,trackingValidate208,trackingPack208,trackingReadMap208,trackingMigration208,trackingStorageRead208,trackingStorageWrite208,trackingAtomic208,trackingBackup209,trackingBackupDecode209,trackingEncrypt209,trackingRecordEntries209,trackingDigest209,trackingUndoEntry209,trackingUndoTarget209,trackingWorkoutCSV209,trackingParseBackup209,trackingRestorePreview209,trackingRestoreConfirm209,trackingUndoPreview209,trackingUndoConfirm209,trackingReviewOpen210,trackingReviewNew210,trackingReviewCheck210,trackingReviewDay210,trackingReviewFile210,trackingReviewEdit210,trackingTargetFields210,trackingModeLabel210,testResults128,cftEstimate133,adjustedManuf134,day,valid,repOK182,recalc123,demand182,metrics11,tree11,treeFromMetrics205,evidence12,snapshot12,diffUnlock12,emblem12,title12,allGoals12,monthly12,committedPR151,rank12,progressionTotals190,activityCounts190,hydrationEligible190,hydrationView190,progressionDays190,progressionReport190,progressionCSV190,manualHydration190,undoHydration190,saveBodyMeasurements190,hydrationMarkersOK190,splitDeferred141,withDay190:(date,fn)=>{let old=day;try{day=()=>date;return fn()}finally{day=old}},workoutXPPreview190,workoutPreviewText190,progressionView190:s=>{let old=state;try{state=s;return {xp:xp('Focus'),today:todayXP('Focus'),summary:xpSummary11()}}finally{state=old}},weeklyReport9,recoveryInfo,chartData,repAdd183:(activity,n,date)=>mutation124(()=>appendRep182(activity,n,date),null,'rep fixture'),prepareBackup146,defaults,records9,unpack9,delta9,boot9,status:()=>({dbReady9,storageMode9,loadBlocked9,storageError9,locked:guarded127()}),profile:n=>mutation124(()=>{state.name=n},null,'profile'),daily173:(date,minutes,water,calories)=>mutation124(()=>{for(let i=0;i<minutes.length;i++)appendActivity157({type:['Strength','Cardio','Focus','Strength'][i],date,minutes:minutes[i],activity:'Daily fixture',notes:''});let d=state.days[date]??={};d.foods=[{id:uid(),name:'Daily meal',meal:'Lunch',calories,protein:100,carbs:200,fat:60,fiber:25}];d.targetSnapshot={...goalsAt(date)};d.targetEstimated=!knownGoal(date);recordWater124(d,water)},null,'daily fixture'),stress176:(op)=>mutation124(()=>{if(op.action==='add')appendActivity157({type:op.type,date:op.date,minutes:op.minutes,activity:'Stress fixture',notes:''});else if(op.action==='edit'){let w=state.workouts.find(w=>w.id===op.id);if(!w)throw Error('Missing fixture');w.minutes=op.minutes;recalc123(state)}else if(op.action==='delete'){state.workouts=state.workouts.filter(w=>w.id!==op.id);recalc123(state)}else{let d=state.days[op.date]??={};recordWater124(d,op.water)}},null,'stress fixture'),manual:(type,minutes)=>mutation124(()=>appendActivity157({type,date:day(),minutes,activity:type,notes:''}),null,'activity'),activate:()=>mutation124(()=>{let p=preset('custom');p.duration=3;p.start=day();activateRoutine139(p)},null,'plan'),planWorkout:()=>mutation124(()=>{let p=state.plan,t=structuredClone(slots(p)[0].template);let exercises=t.exercises.map(e=>({...e,prescription125:identity126(state,e.name),setDetails:Array.from({length:e.sets},(_,i)=>({weight:0,reps:e.reps,slot135:i}))}));state.workouts.push({id:uid(),type:'Strength',date:day(),minutes:45,xp:0,activity:t.name,notes:'',planId:p.id,slot:day(),exercises,status124:'complete',prescription126:t});recalc123(state)},null,'workout'),complete:()=>full124(state.plan,day()),nutrition:()=>mutation124(()=>{let d=state.days[day()]??={};d.foods=[{id:uid(),name:'Test meal',meal:'Lunch',calories:400,protein:30,carbs:40,fat:10,fiber:5}];d.targetSnapshot={...goalsAt(day())};d.targetEstimated=!knownGoal(day());recordWater124(d,32);state.v6.completeDays[day()]=true},null,'nutrition'),totals:()=>foodTotals(state.days[day()]),water:n=>mutation124(()=>recordWater124(state.days[day()],n),null,'water'),xp,undoLast9,restoreBackup147,csvCell,classify10,pullScore10,level11,intervalStatus,restoreInterval174,recoveredGPSDate174,waterInput190:(unit,value,prior)=>{let before=state.units;try{state.units={...before,water:unit};return {displayMax:waterDisplay(500),canonical:readWater(value,prior)}}finally{state.units=before}},unitRoundtrip174:(units,values)=>{let before=state.units;try{state.units=units;return values.map(([kind,value])=>kind==='weight'?[weightDisplay(value),readWeight(weightDisplay(value),value)]:kind==='water'?[waterDisplay(value),readWater(waterDisplay(value),value)]:[heightDisplay(value),readHeight(heightDisplay(value),value)])}finally{state.units=before}},dateOK,shiftDate,trendStats159,runStats8,encryptedShape154,revisionOK154,readRevision169,undoShape154,repairWaterClock158,importRoutine8,portable8,aiRoutineExample191,aiRoutinePrompt191,goalProgress12,encryptBackup9,decryptBackup9,checkKeys128,changeRun161,from64_9,boundedFoodJSON160,routePoints162,applyHealth,validateHealthImport190,hydrationEdit190:(date,n)=>mutation124(()=>manualHydration190(state,date,n),null,'water fixture'),hydrationUndo190:date=>mutation124(()=>undoHydration190(state,date),null,'undo water fixture'),parseHealthJSON,balance237,dayChange237,demand236,trackingProfileChange223,manualMode236,trackingGoalChange224,replan236,trend236,adjust236,fuelStatus236,target236,fuelChange235,fuelPlan235,macroCalc,exactPlates9,healthSlice163,deleteHealth163,goalsAt,nutritionAdvice,safeBackupTree172,latestGoal171,slotAt171,weightTrend171,latestWeight179,microOK10,nutrientFields,directLinks179,migrate137,parseFoodLibrary150,scaleFood9,slots,nextSet166,applyTrainingProposal166,prescriptionFor125,completion124,initialClock167,clockElapsed167,calendar9,escapeICS9,foldICS168,validGPSDraft168,activityCSV168,archiveBack167:()=>mutation124(()=>switchCampaign167(Object.values(init9(state).archives)[0]),null,'archive test'),cycleTest164:()=>mutation124(()=>{let p=preset('custom');p.start=day();p.duration=3;activateRoutine139(p);state.days[day()]={water:12};let prev=shiftDate(day(),-1);state.days[prev]={water:20,targetSnapshot:{...state.goals}};init9(state).cycling={enabled:true,training:200,rest:-200,start:day()};state.goals.calories=2400;state.goals.carbs=290;recordGoals()},null,'cycle test'),changeGoal164:()=>mutation124(()=>{snapshotPast9();state.goals.calories=2500;state.goals.carbs=315;recordGoals()},null,'goal test'),independent164:()=>mutation124(()=>{init10().cycles=[{date:day(),planId:state.plan.id,enabled:true,train:{calories:2000,protein:130,carbs:190,fat:80},rest:{calories:1800,protein:130,carbs:140,fat:80}}];refreshTodayGoal149()},null,'independent test'),shiftToday165:()=>mutation124(()=>{if(!shiftRemaining(state.plan,day(),1))throw Error('Shift rejected')},null,'shift test'),newPlan165:()=>mutation124(()=>{let p=preset('custom');p.start=shiftDate(day(),-1);p.duration=3;activateRoutine139(p)},null,'switch test'),expiry164:()=>mutation124(()=>{state.nutrition={initial:140,target:140,height:64,age:21,sex:'male',activity:1.55,duration:1,start:shiftDate(day(),-2)}},null,'expiry test')};");
+let code=js.replace(end,"show=p=>{page=p};render=()=>{};applyAppearance9=()=>{};initTimer=()=>{};restoreTimers9=()=>{};settings=()=>{};clearReplacementDrafts147=()=>[];uid=()=>nextID();return {compatible270,diary266,lab243,trackingLegacyMode195,same256,identity126,guideGroup268,guideChoices268,trackingSearch195,exerciseMatch267,journal264,sessions265,trackingBodyChange226,trackingNutritionWeek232,macros246,pace264,runInput263,weightReport263,adherence263,plot258,portion263,target262,alternatives262,round261,add261,bands261,rest258,plateCalc,trackingProfile200,substitute260,trackingTarget195,trackingFoodChange228,fuelForm235,trackingOpen238,rest258,trackingSessionEstimate197,trackingSessionChange212,trackingSnapshot199,trackingDraftProposal199,trackingJournal199,calendar9,chartNames258,trends258,profiles257,generate257,splits257,gear8,options8,tdeeEstimate,report257,strength257,accountChange242,muscleFor,guide253,mastery255,qr255,display255,edit254,TRACKING_STORAGE_SCHEMA208,draw253,pose253,demos252,get:()=>structuredClone(state),recovery138,dayInstructions244,trackingEventBlocked235,trackingPrimaryEventAllowed235,trackingCommitReceipts213,trackingRestoreTarget215,trackingRestorePlan215,trackingNoticeIndex215,trackingResultsModel213,trackingResultsAfterMutation213,trackingCFTForm214,trackingHistoryLabel213,trackingMetricLabel213,trackingRecordLabel213,trackingNoticeLabel213,trackingPracticeState212,trackingSessionMemory212,trackingSessionDurable212,split243,volume243,find243,csv243,exactPlates9,militaryPlan10,cardioName240,routines242,portable242,trackingSessionController212,trackingRootController216,trackingAccountView217,trackingWorkspaceDay218,trackingLegacyFixture221,trackingLegacyWorkoutFixture222,trackingAccountPreferences223,trackingProfileDisplay223,trackingGoalView224,trackingGoalWaterDisplay224,trackingMaintenanceEstimate225,trackingActivityView233,trackingRunView234,trackingRunChange234,trackingUtilityTimer234,trackingUtilityData235,trackingLegacyUtilityBusy235,trackingActivityChange233,trackingNutritionExtraView232,trackingNutritionPhoto232,trackingCatalogLocal231,trackingCatalogProduct231,trackingCatalogCandidate231,trackingMealPlanView230,trackingMealGrocery230,trackingMealPlanStateOK230,trackingFoodLibraryView229,trackingFoodReference229,trackingFoodPortion229,trackingFoodSourceRowOK229,trackingFoodView228,trackingBodyView226,trackingBodyDisplay226,trackingRoutineGoal206,trackingArchiveSwap219,trackingAdditionalRaw219,trackingSessionChange212,trackingPrimaryStateFence211,trackingPrimaryFence211,trackingPrimaryLocalFence211,trackingPrimaryInspect211,trackingPrimarySame211,trackingPrimaryReview211,trackingPrimaryReviewCheck211,exerciseLibrary,trackingCatalog195,trackingPlanOK196,trackingPlanPreview196,trackingEditTarget196,trackingFutureDay196,trackingClonePlan196,trackingSessionStart197,trackingSessionShape197,trackingSessionInput197,trackingSessionFields197,trackingIntervalStart197,trackingIntervalStop197,trackingIntervalSuggestion197,trackingIntervalApply197,trackingSessionEstimate197,trackingSessionResult197,trackingLayoutApply198,trackingRecordedSet198,trackingRecordedProposal198,trackingOpen199,trackingRecover199,trackingDraftProposal199,trackingCommitProposal199,trackingDiscardDraft199,trackingApply199,trackingUndoProposal199,trackingWorkingHistory200,trackingCarryExercise200,trackingCarryPlan200,trackingCarrySession200,trackingPerformance201,trackingCompare201,trackingPerformanceSeries201,trackingObservations201,trackingProgression201,trackingApplyProgression201,trackingPREvidence202,trackingPRSeries202,trackingPRRecords202,trackingRepRecords202,trackingRelativeStrength202,trackingPRNotices202,trackingArchiveEvidence203,trackingHistory203,trackingExerciseAnalytics203,trackingDailyAnalytics203,trackingChart203,trackingRecordTrend203,trackingCFTStandards204,trackingAmmoScore204,trackingCFTAssessment204,trackingMilitaryPractice204,trackingLegacyMilitary204,trackingMilitaryLedger204,trackingMilitaryTestProposal204,trackingMilitaryApply204,trackingMilitaryUndo204,trackingMilitaryEvidence204,trackingReward205,trackingRewardReport205,trackingCharacter205,trackingMissions205,trackingRewardNotices205,trackingRewardDelete205,trackingRoutineParse206,trackingRoutineValidate206,trackingRoutineExport206,trackingRoutinePreview206,trackingRoutineDay206,trackingRoutineActivate206,aiRoutineExample207,aiRoutinePrompt207,aiRoutineGuide207,trackingRequires208,trackingValidate208,trackingPack208,trackingReadMap208,trackingMigration208,trackingStorageRead208,trackingStorageWrite208,trackingAtomic208,trackingBackup209,trackingBackupDecode209,trackingEncrypt209,trackingRecordEntries209,trackingDigest209,trackingUndoEntry209,trackingUndoTarget209,trackingWorkoutCSV209,trackingParseBackup209,trackingRestorePreview209,trackingRestoreConfirm209,trackingUndoPreview209,trackingUndoConfirm209,trackingReviewOpen210,trackingReviewNew210,trackingReviewCheck210,trackingReviewDay210,trackingReviewFile210,trackingReviewEdit210,trackingTargetFields210,trackingModeLabel210,testResults128,cftEstimate133,adjustedManuf134,day,valid,repOK182,recalc123,demand182,metrics11,tree11,treeFromMetrics205,evidence12,snapshot12,diffUnlock12,emblem12,title12,allGoals12,monthly12,committedPR151,rank12,progressionTotals190,activityCounts190,hydrationEligible190,hydrationView190,progressionDays190,progressionReport190,progressionCSV190,manualHydration190,undoHydration190,saveBodyMeasurements190,hydrationMarkersOK190,splitDeferred141,withDay190:(date,fn)=>{let old=day;try{day=()=>date;return fn()}finally{day=old}},workoutXPPreview190,workoutPreviewText190,progressionView190:s=>{let old=state;try{state=s;return {xp:xp('Focus'),today:todayXP('Focus'),summary:xpSummary11()}}finally{state=old}},weeklyReport9,recoveryInfo,chartData,repAdd183:(activity,n,date)=>mutation124(()=>appendRep182(activity,n,date),null,'rep fixture'),prepareBackup146,defaults,records9,unpack9,delta9,boot9,status:()=>({dbReady9,storageMode9,loadBlocked9,storageError9,locked:guarded127()}),profile:n=>mutation124(()=>{state.name=n},null,'profile'),daily173:(date,minutes,water,calories)=>mutation124(()=>{for(let i=0;i<minutes.length;i++)appendActivity157({type:['Strength','Cardio','Focus','Strength'][i],date,minutes:minutes[i],activity:'Daily fixture',notes:''});let d=state.days[date]??={};d.foods=[{id:uid(),name:'Daily meal',meal:'Lunch',calories,protein:100,carbs:200,fat:60,fiber:25}];d.targetSnapshot={...goalsAt(date)};d.targetEstimated=!knownGoal(date);recordWater124(d,water)},null,'daily fixture'),stress176:(op)=>mutation124(()=>{if(op.action==='add')appendActivity157({type:op.type,date:op.date,minutes:op.minutes,activity:'Stress fixture',notes:''});else if(op.action==='edit'){let w=state.workouts.find(w=>w.id===op.id);if(!w)throw Error('Missing fixture');w.minutes=op.minutes;recalc123(state)}else if(op.action==='delete'){state.workouts=state.workouts.filter(w=>w.id!==op.id);recalc123(state)}else{let d=state.days[op.date]??={};recordWater124(d,op.water)}},null,'stress fixture'),manual:(type,minutes)=>mutation124(()=>appendActivity157({type,date:day(),minutes,activity:type,notes:''}),null,'activity'),activate:()=>mutation124(()=>{let p=preset('custom');p.duration=3;p.start=day();activateRoutine139(p)},null,'plan'),planWorkout:()=>mutation124(()=>{let p=state.plan,t=structuredClone(slots(p)[0].template);let exercises=t.exercises.map(e=>({...e,prescription125:identity126(state,e.name),setDetails:Array.from({length:e.sets},(_,i)=>({weight:0,reps:e.reps,slot135:i}))}));state.workouts.push({id:uid(),type:'Strength',date:day(),minutes:45,xp:0,activity:t.name,notes:'',planId:p.id,slot:day(),exercises,status124:'complete',prescription126:t});recalc123(state)},null,'workout'),complete:()=>full124(state.plan,day()),nutrition:()=>mutation124(()=>{let d=state.days[day()]??={};d.foods=[{id:uid(),name:'Test meal',meal:'Lunch',calories:400,protein:30,carbs:40,fat:10,fiber:5}];d.targetSnapshot={...goalsAt(day())};d.targetEstimated=!knownGoal(day());recordWater124(d,32);state.v6.completeDays[day()]=true},null,'nutrition'),totals:()=>foodTotals(state.days[day()]),water:n=>mutation124(()=>recordWater124(state.days[day()],n),null,'water'),xp,undoLast9,restoreBackup147,csvCell,classify10,pullScore10,level11,intervalStatus,restoreInterval174,recoveredGPSDate174,waterInput190:(unit,value,prior)=>{let before=state.units;try{state.units={...before,water:unit};return {displayMax:waterDisplay(500),canonical:readWater(value,prior)}}finally{state.units=before}},unitRoundtrip174:(units,values)=>{let before=state.units;try{state.units=units;return values.map(([kind,value])=>kind==='weight'?[weightDisplay(value),readWeight(weightDisplay(value),value)]:kind==='water'?[waterDisplay(value),readWater(waterDisplay(value),value)]:[heightDisplay(value),readHeight(heightDisplay(value),value)])}finally{state.units=before}},dateOK,shiftDate,trendStats159,runStats8,encryptedShape154,revisionOK154,readRevision169,undoShape154,repairWaterClock158,importRoutine8,portable8,aiRoutineExample191,aiRoutinePrompt191,goalProgress12,encryptBackup9,decryptBackup9,checkKeys128,changeRun161,from64_9,boundedFoodJSON160,routePoints162,applyHealth,validateHealthImport190,hydrationEdit190:(date,n)=>mutation124(()=>manualHydration190(state,date,n),null,'water fixture'),hydrationUndo190:date=>mutation124(()=>undoHydration190(state,date),null,'undo water fixture'),parseHealthJSON,balance237,dayChange237,demand236,trackingProfileChange223,manualMode236,trackingGoalChange224,replan236,trend236,adjust236,fuelStatus236,target236,fuelChange235,fuelPlan235,macroCalc,exactPlates9,healthSlice163,deleteHealth163,goalsAt,nutritionAdvice,safeBackupTree172,latestGoal171,slotAt171,weightTrend171,latestWeight179,microOK10,nutrientFields,directLinks179,migrate137,parseFoodLibrary150,scaleFood9,slots,nextSet166,applyTrainingProposal166,prescriptionFor125,completion124,initialClock167,clockElapsed167,calendar9,escapeICS9,foldICS168,validGPSDraft168,activityCSV168,archiveBack167:()=>mutation124(()=>switchCampaign167(Object.values(init9(state).archives)[0]),null,'archive test'),cycleTest164:()=>mutation124(()=>{let p=preset('custom');p.start=day();p.duration=3;activateRoutine139(p);state.days[day()]={water:12};let prev=shiftDate(day(),-1);state.days[prev]={water:20,targetSnapshot:{...state.goals}};init9(state).cycling={enabled:true,training:200,rest:-200,start:day()};state.goals.calories=2400;state.goals.carbs=290;recordGoals()},null,'cycle test'),changeGoal164:()=>mutation124(()=>{snapshotPast9();state.goals.calories=2500;state.goals.carbs=315;recordGoals()},null,'goal test'),independent164:()=>mutation124(()=>{init10().cycles=[{date:day(),planId:state.plan.id,enabled:true,train:{calories:2000,protein:130,carbs:190,fat:80},rest:{calories:1800,protein:130,carbs:140,fat:80}}];refreshTodayGoal149()},null,'independent test'),shiftToday165:()=>mutation124(()=>{if(!shiftRemaining(state.plan,day(),1))throw Error('Shift rejected')},null,'shift test'),newPlan165:()=>mutation124(()=>{let p=preset('custom');p.start=shiftDate(day(),-1);p.duration=3;activateRoutine139(p)},null,'switch test'),expiry164:()=>mutation124(()=>{state.nutrition={initial:140,target:140,height:64,age:21,sex:'male',activity:1.55,duration:1,start:shiftDate(day(),-2)}},null,'expiry test')};");
 return new Function("document","window","navigator","localStorage","structuredClone","matchMedia","clearInterval","setInterval","setTimeout","clearTimeout","confirm","nextID",code)(document,{addEventListener(){}},{},storage,x=>JSON.parse(JSON.stringify(x)),()=>({matches:false}),()=>{},()=>0,()=>0,()=>{},()=>true,()=>"regression-"+(++count));
 }
 let r=harness();await r.boot9();
+{
+ const today=r.day(),date=r.shiftDate(today,-1),lib=r.exerciseLibrary();
+ const init=r.trackingMigration208(r.records9(r.prepareBackup146(r.defaults())),today,lib).state;
+ const name='Bench Press',days=[name,'Barbell Row'].map((n,i)=>({name:'Upper',exercises:[{name:n,sets:3,reps:6,weight:i?120:100}]}));
+ const raw=r.split243(init,days,7,'Test split',date,lib);
+ const start=JSON.parse(r.trackingRoutineActivate206(init,r.trackingRoutinePreview206(init,raw,{today,id:'verification',start:date},lib),{today,confirmed:true},lib).next);
+ const db=r.trackingSessionMemory212(start,today,lib);
+ let seq=0;const open=date=>r.trackingSessionController212(db,{today,date,library:lib,token:'sample-'+(++seq)});
+ const c=await open(date);c.change({action:'meta',values:{minutes:20}});
+ for(const [j,reps] of [8,10,7].entries())c.change({action:'set',i:0,j,unit:'lb',changes:{weight:100,reps,rpe:7},done:true});
+ const saved=(await c.saveWorkout({id:'audit-test-log',confirmed:true})).state;
+ const graph=metric=>r.trackingChart203(saved,{name,mode:'weighted',metric,today,from:date})[0].value;
+ check(graph('maxReps')===10&&graph('reps')===25,'separate best and total reps');
+ const t=await open(today),entry=r.trackingCatalog195(saved,lib).find(e=>e.name===name),exercise=r.substitute260(saved,t.snapshot().session,0,entry,today);
+ check(exercise.sets===3&&exercise.weight===100&&exercise.reps===6,'replacement inherits 3x6 and own weight');
+ const added=r.add261(saved,t.snapshot().session,entry,today);
+ const temp=await open(today);
+ temp.change({action:'layout',op:{action:'addExercise',exercise:added,mode:entry.mode}});
+ const appended=temp.snapshot().session.model.exercises.at(-1).rows;
+ check(appended.length===3&&appended.every((x,j)=>x.weight===100&&x.reps===[8,10,7][j]&&!x.done&&x.rpe==null),'add remembers targets only');
+ const bands=r.bands261([{date:today,rows:[{weight:55,reps:8}]},{date,rows:[3,6,10,15,20,21].map((reps,i)=>({reps,weight:100-i}))}]);
+ check(bands.map(x=>x.weight).join()==='100,99,55,97,96,95','six independent rep bands');
+ const model={exercises:['A','A','B','A'].map((group,i)=>({group,rows:Array.from({length:i?1:2},()=>({done:false}))}))};
+ check(r.round261(model,0,0).key==='1,0'&&r.round261(model,1,0).pending,'round wraps to unfinished partner');
+ model.exercises[0].rows[0].done=true;
+ check(!r.round261(model,1,0).pending&&r.round261(model,1,0).key==='0,1'&&!r.round261(model,0,1).pending&&!r.round261(model,3,0),'uneven rounds and nonadjacent groups');
+ await t.rest261(0,125);
+ const restored=(await open(today)).snapshot();
+ check(r.rest258(restored.state,restored.session.model.exercises[0],90)===125,'saved rest reopens');
+ let invalidRest=false;try{await t.rest261(0,901)}catch{invalidRest=true}
+ check(invalidRest,'reject invalid rest');
+ await t.rest261(0,null);
+ check(r.rest258(t.snapshot().state,restored.session.model.exercises[0],90)===90,'clear exercise rest');
+ for(const policy of ['last','prescribed']){
+  const account=structuredClone(init);account.v9.preferences={carryDefault122:policy};
+  check(JSON.parse(r.split243(account,days,7,'Split',date,lib)).plan.carryMode===policy,'builder default '+policy)
+ }
+ const recovery=t.snapshot().session;recovery.meta.deload=true;
+ check(!r.add261(saved,recovery,entry,today).weight,'add skips regular history on recovery');
+ check(r.substitute260(saved,recovery,0,entry,today).weight===0,'no normal load in recovery');
+ t.change({action:'layout',op:{action:'substitute',exercise,mode:entry.mode,i:0,confirmed:true}});
+ await t.saveDraft();
+ const draft=(await open(today)).snapshot(),rows=draft.session.model.exercises[0].rows;
+ check(rows.length===3&&rows.every(x=>x.weight===100&&x.reps===6&&!x.done),'reopen replacement');
+ const apply=(s,q)=>JSON.parse(r.accountChange242(s,q,today,lib).proposal.next);
+ const last=apply(draft.state,{action:'policy260',id:start.plan.id,mode:'last'});
+ check(last.plan.carryMode==='last'&&JSON.stringify(last.workouts)===JSON.stringify(saved.workouts),'switch active policy without editing history');
+ check(JSON.stringify(r.trackingOpen238(last,today,today,'new-token',lib).model.exercises[0].rows)===JSON.stringify(rows),'draft unchanged after policy switch');
+ const p=apply(last,{action:'preference254',name:'Pullups',weight:25,range:true});
+ const carry=n=>r.trackingCarryExercise200(p,{name:n,sets:3,weight:0,reps:8},'weighted',{before:today,today}).exercise.weight;
+ check(['Pull-up','Pull-ups','Pullups'].every(n=>carry(n)===25),'shared starting weight');
+ const older=structuredClone(p);older.v9.loadProfiles124={'ex:pullups':{weight:35,repRange:true}};
+ check(r.trackingProfile200(older,'ex:pull-up').weight===35&&r.trackingProfile200(older,'ex:pull-up').repRange,'older profiles work without migration');
+ const linked=[days[0],{exercises:[]},{repeat:0}];
+ const plan=JSON.parse(r.split243(init,linked,14,'Linked',today,lib)).plan;
+ check(plan.templates.length===1&&plan.cycle[0]===plan.cycle[2]&&!plan.cycle[1],'reuse one workout on two days');
+ const expanded=JSON.parse(r.split243(init,linked,28,'Linked',today,lib,{deload:true,interval:4})).plan;
+ check(expanded.templates.some(t=>t.deload124)&&expanded.cycle[2],'linked deload schedule');
+ let invalid=false;try{r.split243(init,[days[0],{repeat:1}],14,'Bad',today,lib)}catch{invalid=true}
+ check(invalid,'reject circular day link');
+ check(r.plateCalc(245,45,[45,10,5]).loaded===245,'sizes alone');
+}
+
+{
+ const today='2026-12-20',lib=r.exerciseLibrary(),tomorrow=r.shiftDate(today,1);
+ let s=structuredClone(r.get());
+ s.v9.trackingStorage208={...r.TRACKING_STORAGE_SCHEMA208};
+ s.plan=JSON.parse(r.split243(s,[{name:'Push',exercises:[{name:'Bench Press',sets:3,reps:6,weight:100}]}],7,'Sample',today,lib,{blocks:true})).plan;
+ const save=q=>s=JSON.parse(r.accountChange242(s,q,today,lib).proposal.next);
+ const bad=q=>{let rejected=false;try{save(q)}catch{rejected=true}check(rejected,'invalid '+q.action)};
+ for(const [name,canonical] of [['Pullups','Pull-up'],['Pull-ups','Pull-up'],['Pushups','Push-up'],['Push-ups','Push-up']]){
+  save({action:'prefs258',name,rest:180,choice:'exclude'});
+  check(!r.generate257(s,'full',['pullup'],'strength',50,'new').some(d=>d.exercises.some(e=>e.name===canonical)),name+' exclusion');
+  check(r.rest258(s,{id:'ex:'+canonical.toLowerCase()},90)===180,name+' timer');
+  save({action:'prefs258',name:canonical,rest:null,choice:'normal'})
+ }
+ const legacy={v9:{restByExercise:{'ex:pullups':170}}};
+ check(r.rest258(legacy,{id:'ex:pull-ups'},60)===170,'old spelling preference');
+ save({action:'tour259',name:'Test athlete',weight:'kg'});
+ check(s.name==='Test athlete'&&s.units.weight==='kg','guided profile');
+ save({action:'tour259',name:'Test athlete',weight:'lb'});
+ for(const mode of ['timed','weighted','assisted','timed-reps']){
+  save({action:'register259',name:'Sample '+mode,mode});
+  check(Object.values(s.v9.trackingModes).includes(mode),'registered '+mode)
+ }
+ bad({action:'register259',name:'Bench Press',mode:'timed'});
+ bad({action:'register259',name:'Sample timed',mode:'weighted'});
+ const fixture=structuredClone(s),y=r.shiftDate(today,-1);
+ fixture.days[y]={foods:['Breakfast','Lunch'].map((meal,i)=>({name:'Item '+i,id:'food'+i,meal,calories:150,protein:10,fat:4,carbs:15,fiber:1}))};
+ const copied=r.trackingFoodChange228(fixture,{action:'copy',date:today,sourceDate:y,meal:'Lunch'},today,()=>'copy259');
+ check(copied.days[today].foods.length===1&&copied.days[today].foods[0].copiedFrom228.id==='food1'&&fixture.days[y].foods.length===2,'filtered copy');
+ fixture.units.water='l';fixture.days[today]={water:80,targetEstimated:true};
+ const point=r.trends258(fixture,today,today,today,'water').points[0];
+ check(point.value===2.3659&&point.goal===null,'liters and estimated goal');
+ check(r.trends258(fixture,today,today,today,'protein').points[0].goal===null,'hide uncertain historic macros');
+ save({action:'prefs258',name:'Bench Press',rest:180,choice:'exclude'});
+ bad({action:'prefs258',name:'Bench Press',rest:2,choice:'normal'});
+ const session=r.trackingOpen238(s,today,today,'sample258',lib),m=session.model;
+ check(r.rest258(s,m.exercises[0],45)===180&&r.trackingSessionEstimate197(m,s.v9.restByExercise,45).totalSeconds===414,'individual timer and estimate');
+ check(!r.generate257(s,'full',r.gear8,'strength',40,'new').some(d=>d.exercises.some(e=>e.name==='Bench Press')),'exercise excluded');
+ const edit259=(x,q)=>r.trackingSessionChange212(s,x,q,today,Date.now(),lib);
+ const entered=edit259(session,{action:'set',i:0,j:0,changes:{weight:115,reps:8},done:true,unit:'lb'});
+ const completed=edit259(entered,{action:'set',i:0,j:2,changes:{weight:95,reps:7},done:true,unit:'lb'});
+ const filled=edit259(completed,{action:'fill259',i:0,confirmed:true}),rows259=filled.model.exercises[0].rows;
+ check(rows259[1].weight===115&&rows259[1].reps===8&&!rows259[1].done&&rows259[2].weight===95&&filled.model.exercises[0].targets[1].weight===100,'fill preserves completed and prescribed sets');
+ check(!!r.trackingSnapshot199(s,filled.model,filled.meta,today,Date.now(),lib),'filled draft roundtrip');
+ const adjust=kind=>r.trackingSessionChange212(s,session,{action:'adjust258',kind,i:0,confirmed:true},today,Date.now(),lib);
+ const phase=adjust('phase'),light=adjust('light'),reduced=adjust('reduce');
+ check(phase.model.exercises[0].targets[0].reps===8&&light.meta.deload&&light.model.exercises[0].targets[0].weight===90&&reduced.model.exercises[0].targets.length===2,'phase, recovery load and fatigue reduction');
+ for(const x of [phase,light,reduced])check(!!r.trackingSnapshot199(s,x.model,x.meta,today,Date.now(),lib),'replay adjusted targets');
+ save({action:'template258',name:'Repeat'});
+ check(s.v7.templates.at(-1).name==='Repeat','reusable template');
+ const raw259=r.portable242(s,r.routines242(s).at(-1).key,lib);
+ check(JSON.parse(r.trackingRoutinePreview206(s,raw259,{today,id:'template-reuse259',start:tomorrow},lib).plan).start===tomorrow,'use saved template on new date');
+ s=JSON.parse(r.trackingDraftProposal199(s,phase.model,phase.meta,r.trackingJournal199(s).revision,null,today,Date.now(),lib).next);
+ bad({action:'shift258',date:today,count:1});
+ bad({action:'shift258',date:tomorrow,count:31});
+ save({action:'layout258',date:today});
+ check(s.plan.templates.at(-1).exercises[0].reps===8&&s.plan.templates[0].exercises[0].reps===6,'saved layout affects future repeats only');
+ save({action:'shift258',date:tomorrow,count:2});
+ check(s.plan.duration===9&&s.plan.schedule[1]===''&&s.plan.schedule[3]===s.plan.templates.at(-1).id&&r.calendar9(s.plan).split('BEGIN:VEVENT').length===8,'postpone and calendar');
+ check(r.trackingOpen238(s,today,today,'resume258',lib).source==='draft','draft survives layout and postponement');
+ s.days[today]={weight:140,calories:2000,water:80};
+ for(const k of Object.keys(r.chartNames258))check(r.trends258(s,today,today,today,k).points.length===1,'chart '+k);
+ check(r.trends258(s,today,today,today,'water').points[0].value===80,'logged hydration');
+ s.healthWorkouts=['a','b'].map(id=>({id,date:today,activity:'Walk',minutes:10}));
+ save({action:'deleteHealth258',id:'a'});
+ check(s.healthWorkouts.length===1&&s.healthWorkouts[0].id==='b','remove selected health import');
+ bad({action:'reset258',phrase:'NO'});
+ save({action:'reset258',phrase:'RESET'});
+ check(!s.plan&&!s.workouts.length&&!s.healthWorkouts.length&&!Object.keys(r.trackingJournal199(s).drafts).length&&r.trackingReadMap208(r.trackingPack208(s,today,lib),today,lib).state.name==='Athlete','clean test account round trip');
+}
+{
+ const today='2026-12-20',lib=r.exerciseLibrary(),s=structuredClone(r.get());
+ s.v9.trackingStorage208={...r.TRACKING_STORAGE_SCHEMA208};
+ const save=q=>Object.assign(s,JSON.parse(r.accountChange242(s,q,today,lib).proposal.next));
+ const reject=q=>{let failed=false;try{save(q)}catch{failed=true}check(failed,'reject invalid '+q.action)};
+ s.v7.profiles=[{name:'Travel',mode:'minimal'},{name:'Base gym',mode:'gym'},{name:'House',mode:'home'}];
+ save({action:'gear257',name:'Gym',gear:['bench','dumbbell']});
+ check(r.profiles257(s).map(p=>p.gear.length).join(',')==='2,0,8,1','legacy and exact equipment profiles coexist');
+ save({action:'gear257',remove:1});
+ check(s.v7.profiles.length===2&&s.v8.equipment.length===1,'remove only selected legacy profile');
+ reject({action:'gear257',name:'Gym',gear:[]});
+ reject({action:'gear257',name:'Bad',gear:['bad']});
+ save({action:'target257',type:'PFT',date:'2027-02-01',goal:'21 pull-ups'});
+ save({action:'pft257',date:today,values:[10,180,1440]});
+ reject({action:'pft257',date:today,values:[10,180,1440]});
+ reject({action:'pft257',date:'2026-12-21',values:[11,180,1440]});
+ const restored=r.trackingReadMap208(r.trackingPack208(s,today,lib),today,lib).state;
+ check(restored.v6.tests.at(-1).values[2]===1440&&restored.v9.military.goal==='21 pull-ups'&&restored.v8.equipment.at(-1).gear[0]==='bench','PFT, goal and equipment survive storage');
+ check(r.trackingCharacter205(restored,today).m.pull===10,'manual PFT updates character');
+ save({action:'removePft257',index:s.v6.tests.length-1});save({action:'gear257',remove:s.v8.equipment.length-1});
+ for(const split of Object.keys(r.splits257))for(const gear of [[],['dumbbell'],r.gear8])for(const goal of ['strength','growth','endurance']){
+  const rotation=r.generate257(s,split,gear,goal,45,'new');
+  const exercises=rotation.flatMap(d=>d.exercises);
+  check(exercises.length&&exercises.every(e=>e.sets===2&&e.reps===({strength:6,growth:10,endurance:15})[goal]&&r.options8.find(x=>x[0]===e.name)[2].every(k=>gear.includes(k))),'equipment and goal '+split+' '+goal);
+  check(JSON.parse(r.split243(s,rotation,56,'My split',today,lib)).plan.cycle.length===7,'review generated '+split);
+ }
+ check(!r.tdeeEstimate(s,today),'withhold sparse estimate');
+ s.days={};s.v6.completeDays={};s.workouts=[];
+ for(let i=0;i<28;i++){
+  const date=r.shiftDate(today,-i);s.days[date]={calories:2200,weight:140};s.v6.completeDays[date]=true;
+  if(i<4)s.workouts.push({date,id:'lift'+i,type:'Strength',activity:'Bench',status124:'complete',minutes:15,xp:15,notes:'',exercises:[{name:'Bench Press',sets:1,reps:5,weight:140-i*5,setDetails:[{reps:5,weight:140-i*5}]}]})
+ }
+ check(r.tdeeEstimate(s,today).estimate===2200,'complete days adaptive estimate');
+ s.v6.checkins[today]={energy:2,soreness:1};
+ const later=r.report257(s,r.shiftDate(today,40));
+ check(later.groups.some(g=>g.group==='Chest'&&g.last===today&&!g.primary&&!g.dates.size)&&later.windows.every(x=>!x.sets),'last trained outside 28 days');
+ const x=r.report257(s,today),lift=r.strength257(s,today,'Bench Press',150);
+ check(x.windows.every(row=>row.sets===4&&row.minutes===60)&&x.average===2200&&x.advice.includes('easier'),'workload and recovery');
+ check(x.groups.some(g=>g.group==='Triceps'&&g.secondary===4)&&x.groups.some(g=>g.group==='Chest'&&g.primary===4&&g.dates.size===4),'primary and secondary involvement');
+ check(lift.records[5]===140&&lift.relative.ratio===1&&lift.trend.includes('2 days'),'rep records, ratio and forecast');
+}
 {
  const today='2026-12-20',lib=r.exerciseLibrary(),s=structuredClone(r.get());
  s.v9.trackingStorage208={...r.TRACKING_STORAGE_SCHEMA208};
@@ -52,12 +225,46 @@ let r=harness();await r.boot9();
 }
 
 {
+ for(const [base,variant,group] of [['Push-ups','Pushup','Chest'],['Pull-ups','Pull ups','Back'],['Squats','Squat','Quads'],['Burpees','Burpee','Full body'],['Sit-ups','Situps','Core']]){
+  const guide=base+' (timed-reps)';
+  for(const name of [base+' (timed)',variant+' (timed)']){
+   check(r.guide253(name)===guide&&r.demos252.includes(guide),'duration guide '+name);
+   check(r.muscleFor(name)===group,'duration muscle '+name);
+   check(r.trackingLegacyMode195(r.get(),name)==='timed','duration stays in seconds '+name);
+   check(!r.same256('ex:'+name.toLowerCase(),'ex:'+guide.toLowerCase()),'separate timed-rep history '+name)
+  }
+ }
+ check(!r.guide253('Custom sit-ups (timed)'),'unrelated duration name retains fallback');
  for(const n of ['Dead Hang','Bodyweight Back Squat','Tricep Pushdown','Cable Tricep Pushdown'])check(!!r.guide253(n),'recovered guide '+n);
  for(const [a,b] of [['Arnold Press','Dumbbell Shoulder Press'],['Leg Press Calf Raise','Calf Raise'],['Barbell Sumo Deadlift','Conventional Deadlift'],['Side-lying Crunch','Crunch'],['Bodyweight Curtsy Lunge','Bodyweight Forward Lunge'],['Barbell Front Squat','Barbell Back Squat']]){
   const frames=n=>Array.from({length:9},(_,i)=>{const {H,S,F,W,knee,elbow,leg}=r.pose253(n,i/8);return JSON.stringify([H,S,F,W,knee,elbow,leg])});
   const other=frames(b);check(frames(a).filter((x,i)=>x!==other[i]).length>=7,'distinct joint paths '+a)
  }
  const today='2026-12-20',sample=(name,extra=false)=>{const s=structuredClone(r.get());s.workouts=[{id:'test',date:today,minutes:extra?0:20,type:'Strength',activity:name,xp:0,notes:'',...(extra?{rep182:30}:{exercises:[{name,sets:1,reps:10,weight:140}],status124:'complete'})}];s.days={};s.plan=null;r.recalc123(s);return s};
+ for(const [name,group] of [['Pull-ups','Back'],['Pullups','Back'],['Pushups','Chest'],['Military Press','Shoulders'],['Sit-ups (timed-reps)','Core'],['Burpees (timed-reps)','Full body'],['Dead Hang','Back'],['Barbell Twist','Forearms'],['Reverse Wrist Curl','Forearms']]){
+  check(r.muscleFor(name)===group,'movement group '+name);
+  check(r.demos252.includes(r.guide253(name)),'playable movement '+name);
+ }
+ for(const name of ['Pull-ups','Pullups','Pull ups','PULL‑UPS']){
+  const s=sample(name),e=s.workouts[0].exercises[0];
+  e.weight=0;e.setDetails=[{weight:0,reps:10,rpe:7}];e.exerciseId='ex:'+name.toLowerCase();
+  check(r.trackingCharacter205(s,today).m.pull===10,'measured mastery '+name);
+  const opts={today,from:today,metric:'sets',scope:'working',mode:'weighted'};
+  check(r.trackingChart203(s,{...opts,name:'Pull-up'})[0].value===1,'unified chart '+name);
+  check(r.trackingWorkingHistory200(s,'Pull-up','weighted',{today,before:today}).length===1,'carry '+name);
+  check(r.trackingObservations201(s,'Pull-up','weighted',{today,before:today})[0]?.reason===null,'progression observes spelling '+name);
+  check(r.trackingPRRecords202(s,today,'Pull-up','weighted').some(x=>x.value===10),'PR matches '+name);
+  s.workouts[0].status124='partial';
+  check(r.trackingObservations201(s,'Pull-up','weighted',{today,before:today})[0]?.reason==='partial','partial still blocks '+name);
+  s.workouts[0].status124='complete';
+  check(r.trackingWorkingHistory200(s,'Weighted Pull-up','weighted',{today,before:today}).length===0,'keep weighted separate '+name);
+ }
+ const mixed=sample('Pullups'),second=structuredClone(mixed.workouts[0]);
+ second.id='second';second.exercises[0].name='Pull-up';mixed.workouts.push(second);
+ const combined=r.trackingResultsModel213(mixed,{today,from:today,selection:JSON.stringify(['ex:pullups','weighted']),metric:'sets'});
+ check(combined.exercises.length===1&&combined.chart[0].value===2,'one results entry across spelling changes');
+ const old=sample('Bench Press');old.workouts[0].exercises[0].sets=3;
+ check(!r.volume243(old,today).counts.Chest,'no inferred multi-set volume');
  for(const [n,k] of [['Cable Wrist Curl','Forearms'],['Reverse Cable Wrist Curl','Forearms'],['Barbell Forearm Twist','Forearms'],['Hanging Knee Tuck','Core'],['Tibialis Raise','Shins']])check(r.volume243(sample(n),today).counts[k]===1,'weekly muscle '+n);
  const c=r.trackingCharacter205(sample('Pull-ups',true),today);
  check(c.m.pull===30&&c.attributes[0].todayXP===15,'extra pull mastery and XP');
@@ -143,6 +350,7 @@ let r=harness();await r.boot9();
   const z=structuredClone(n);
   for(let i=0;i<7;i++)z.days[r.shiftDate(d,-i)].weight=140+sign;
   check(r.trend236(z,d).delta===-100*sign,'two-week matched adjustment '+sign);
+  check(r.fuelForm235(z,{date:d}).includes('id="adjust236"'),'adaptive calorie review available before confirmation');
   const a=r.adjust236(z,d);
   check(a.goals.calories===n.goals.calories-sign*100&&a.days[d].targetSnapshot.calories===a.v10.cycles.at(-1).rest.calories,'adjustment updates base and scheduled day '+sign);
   check(a.v6.lastAdjustment===d&&!r.trend236(a,d).delta,'no duplicate adjustment '+sign);
@@ -327,7 +535,7 @@ let r=harness();await r.boot9();
  bad(()=>r.trackingIntervalStop197(m,timer,999,today),'clock rollback rejected');
  bad(()=>r.trackingIntervalStop197(m,stop,20000,today),'stopped timer cannot stop again');
  for(const ms of [0,999,14401000]){const t=r.trackingIntervalStop197(m,timer,1000+ms,today);ck(r.trackingIntervalSuggestion197(m,t,today)===null,'out-of-range interval not clamped '+ms);bad(()=>r.trackingIntervalApply197(m,t,today,true),'reject invalid interval apply '+ms)}
- const legacyTimer=r.trackingIntervalStop197(m,r.trackingIntervalStart197(m,2,0,0,today),501000,today);ck(r.trackingIntervalSuggestion197(m,legacyTimer,today)===null,'legacy timer retains 500-second bound');
+ const legacyTimer=r.trackingIntervalStop197(m,r.trackingIntervalStart197(m,2,0,0,today),14401000,today);ck(r.trackingIntervalSuggestion197(m,legacyTimer,today)===null,'timed timer rejects over four hours');
  bad(()=>r.trackingIntervalStart197(m,0,0,0,today),'no interval timer for normal rep set');
  bad(()=>r.trackingIntervalStart197(n,3,0,0,today),'no timer for checked set');
  bad(()=>r.trackingIntervalApply197({...m,token:'new-token'},stop,today,true),'stale session token rejected');
@@ -350,7 +558,7 @@ let r=harness();await r.boot9();
  const zeroView=r.trackingSessionFields197(withZero,3,1,today);
  ck(zeroView.fields[1].value===0&&zeroView.canComplete,'zero actual reps rendered rather than blank');
  const holdView=r.trackingSessionFields197(m,2,0,today),assistView=r.trackingSessionFields197(m,1,0,today),weightView=r.trackingSessionFields197(m,0,0,today);
- ck(holdView.fields.length===1&&holdView.fields[0].key==='seconds'&&holdView.fields[0].max===500&&holdView.fields[0].value===30,'legacy hold renderer only duration');
+ ck(holdView.fields.length===1&&holdView.fields[0].key==='seconds'&&holdView.fields[0].max===14400&&holdView.fields[0].value===30,'legacy hold renderer only duration');
  ck(assistView.fields[0].label==='Assistance (lb)'&&assistView.fields.length===2&&!assistView.timerAvailable&&weightView.fields[0].label==='Weight (lb)'&&weightView.fields[1].min===1,'assisted and weighted renderer distinct');
  const futureView=r.trackingSessionFields197(future,3,0,today);
  ck(!futureView.editable&&!futureView.canComplete&&!futureView.timerAvailable&&futureView.fields.every(x=>x.readOnly)&&futureView.fields[2].target===15,'future inputs read-only and targets remain visible');
@@ -419,7 +627,7 @@ let r=harness();await r.boot9();
  ck(back.exercises[1].mode==='weighted'&&back.exercises[1].targets[0].reps===8&&!Object.hasOwn(back.exercises[1].targets[0],'seconds')&&!back.exercises[1].rows.some(x=>x.done),'timed-rep-to-weighted explicit fresh target, no inherited completion');
  bad(()=>op(m,{action:'substitute',i:1,exercise:{name:'Bench Press',weight:50,reps:8,sets:1},mode:'weighted',confirmed:true}),'duplicate exercise identity rejected');
  bad(()=>op(m,{action:'substitute',i:0,exercise:{...fresh,seconds:0},mode:'timed-reps',confirmed:true}),'invalid replacement targets rejected');
- bad(()=>op(m,{action:'substitute',i:0,exercise:{name:'Squats (timed-reps)',weight:0,reps:8,seconds:15,sets:1},mode:'timed-reps',confirmed:true}),'unregistered timed-rep replacement withheld pending safe registry transaction');
+ bad(()=>op(m,{action:'substitute',i:0,exercise:{name:'Unlisted Test (timed-reps)',weight:0,reps:8,seconds:15,sets:1},mode:'timed-reps',confirmed:true}),'unlisted timed-rep replacement requires registration');
  const extra=op(checked,{action:'addExercise',exercise:fresh,mode:'timed-reps'});
  ck(extra.exercises.length===3&&extra.exercises[2].prescription125===null&&extra.exercises[2].targets[0].seconds===20,'additional exercise has no claimed prescription');
  const extraDone=done(fill(extra,2,0,0,4,20),2,0);
@@ -903,11 +1111,436 @@ let r=harness();await r.boot9();
   assert(reward.totals.Cardio===30&&reward.totals.Strength===0&&reward.trusted,name+' XP');
   assert(!r.trackingPRRecords202(saved,today).length,name+' does not generate lifting records')
  }
+ {
+  const db=r.trackingSessionMemory212(initial(schedule('Easy Run',1,1,'3-mile run')),today,lib);
+  const c=await open(db),run=r.runInput263('3','24:30','mi');
+  let failed=false;try{c.change({action:'meta',values:{minutes:24,run263:run}})}catch{failed=true}
+  assert(failed,'reject insufficient cardio minutes');
+  c.change({action:'meta',values:{minutes:25,run263:run}});
+  await c.saveDraft();
+  const d=await open(db);
+  assert(d.snapshot().session.meta.run263.seconds===1470,'linked run draft');
+  d.change({action:'set',i:0,j:0,changes:{},unit:'lb',done:true});
+  const id=token(),first=(await d.saveWorkout({id,confirmed:true})).state,key=first.workouts[0].planRun124;
+  assert(first.v6.runs.length===1&&first.v6.runs[0].id===key&&first.v6.runs[0].miles===3&&r.trackingReward205(first,{today}).totals.Cardio===25,'one linked run and one award');
+  assert(r.adherence263(first,today).includes('1/3 scheduled sessions completed · 0 partial · 2 missed'),'adherence excludes future sessions');
+  const edit=await open(db);
+  edit.change({action:'meta',values:{run263:r.runInput263('4.82803','24:00','km',run)}});
+  const second=(await edit.saveWorkout({id,confirmed:true})).state;
+  assert(second.v6.runs.length===1&&second.v6.runs[0].id===key&&second.v6.runs[0].seconds===1440&&second.v6.runs[0].miles===3,'editing updates same run, preserving precise distance');
+  const restored=await r.trackingBackupDecode209(await r.trackingBackup209(r.trackingPack208(second,today,lib),{today,library:lib}),{today,library:lib});
+  assert(r.trackingReadMap208(restored.map,today,lib).state.workouts[0].planRun124===key,'backup keeps linked run');
+  const remove=await open(r.trackingSessionMemory212(second,today,lib));
+  const req={id,expectedRecord:JSON.stringify(second.workouts[0]),confirmed:true};
+  for(const expectedRun of [undefined,JSON.stringify(first.v6.runs[0])]){
+   let rejected=false;
+   try{await remove.deleteWorkout({...req,expectedRun})}catch{rejected=true}
+   assert(rejected&&remove.snapshot().state.v6.runs.length===1,'require current attached run for deletion');
+  }
+  const deleted=(await remove.deleteWorkout({...req,expectedRun:JSON.stringify(second.v6.runs[0])})).state;
+  assert(!deleted.v6.runs.length&&!deleted.workouts.length&&!r.trackingReward205(deleted,{today}).totals.Cardio,'delete both records and reconcile XP');
+  const clear=await open(db);clear.change({action:'meta',values:{run263:null}});
+  const last=(await clear.saveWorkout({id,confirmed:true})).state;
+  assert(!last.v6.runs.length&&!last.workouts[0].planRun124&&last.workouts.length===1,'unlink without losing workout')
+ }
+ {
+  const s=initial(schedule('Bench Press',1,8,'Upper')),cat=r.trackingCatalog195(s,lib),timed=cat.filter(e=>e.source==='timed-library');
+  assert(timed.length===6,'all six first-use timed options offered');
+  assert(cat.every(e=>r.muscleFor(e.name)===e.muscle),'workout catalog and muscle map agree');
+  const variants=cat.filter(e=>/(?:curl|press|swing|extension|squat|deadlift|raise|lunge|row|fly|crunch|pull|carry|thrust|plank|pushdown|dip|pull-up|chin-up|pulldown|push-up|shrug|bridge)$/i.test(e.name))
+   .map(e=>[e.name,e.name.replace(/y$/,'ie')+(/(?:ss|ch)$/i.test(e.name)?'es':'s')])
+   .filter(([a,b])=>r.guide253(a)&&r.guide253(a)===r.guide253(b));
+  assert(variants.length>=441,'plural exercise guide coverage');
+  for(const [a,b] of variants)assert(r.muscleFor(a)===r.muscleFor(b),'same muscle for '+a+' and '+b);
+  assert(r.muscleFor('Chinups')==='Back','compact chin-up spelling');
+  // A third spelling must not select whichever weight was logged first.
+  const triples=variants.filter(([a])=>a.includes('-')).map(([a,b])=>[a,b,a.replaceAll('-',' ')])
+   .filter(names=>new Set(names.map(n=>r.identity126(s,n))).size===3&&names.every(n=>r.same256(r.identity126(s,n),r.identity126(s,names[0]))));
+  assert(triples.length>=173,'third spelling coverage');
+  async function aliasHistory278(batch,reverse,{same=false,differentBands=false,older=false,effort="7"}={}){
+   const o=JSON.parse(schedule('Bench Press',1,10,'Training'));
+   o.plan.cycle=['b','a','b',''];
+   o.plan.trackingModes139=Object.fromEntries(batch.flat().map(n=>[n.toLowerCase(),'weighted']));
+   const prior=batch.flatMap(([a,b])=>reverse?[b,a]:[a,b]);
+   o.plan.templates[0].exercises=prior.map((name,j)=>({name,sets:1,reps:differentBands&&name===batch[Math.floor(j/2)][1]?10:12,weight:0}));
+   o.plan.templates[1].exercises=batch.map(([,,name])=>({name,sets:1,reps:10,weight:0}));
+   const db=r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib);
+   const log=async(offset,template)=>{
+    const c=await open(db,r.shiftDate(today,offset));
+    template.exercises.forEach(({name,reps},i)=>{
+     const weight=offset===-2?'80':same||name===batch[Math.floor(i/2)][0]?'100':'120';
+     c.change({action:'set',i,j:0,unit:'lb',done:true,changes:{weight,reps:String(reps),rpe:offset===-1&&name===batch[Math.floor(i/2)][1]?effort:'7'}})
+    });
+    c.change({action:'meta',values:{minutes:30}});
+    await c.saveWorkout({id:token(),confirmed:true});
+    return c
+   };
+   if(older)await log(-2,o.plan.templates[1]);
+   const c=await log(-1,o.plan.templates[0]),password=older?'ambiguous-history-test':null;
+   return r.trackingReadMap208((await r.trackingBackupDecode209(await c.backup(password),{today,library:lib,password})).map,today,lib).state
+  }
+  for(const reverse of [false,true]){
+   for(let i=0;i<triples.length;i+=10){
+    const batch=triples.slice(i,i+10),x=await aliasHistory278(batch,reverse,{older:i===0});
+    const m=(await open(r.trackingSessionMemory212(x,today,lib))).snapshot().session.model;
+    const equal=await aliasHistory278(batch,reverse,{same:true,effort:'8'});
+    const model=(await open(r.trackingSessionMemory212(equal,today,lib))).snapshot().session.model;
+    for(const [j,[a,b,name]] of batch.entries()){
+     const label=name+' reversed='+reverse;
+     assert(model.exercises[j].rows[0].weight===100,'same load with different effort '+label);
+     assert(r.trackingWorkingHistory200(equal,name,'weighted',{today,before:today})[0].rows[0].rpe===8,'retain higher effort '+label);
+     assert(m.exercises[j].rows[0].weight===0,'no arbitrary or stale prefill '+label);
+     assert(!r.trackingProgression201(x,m,j,today,null,false,lib).actionable,'no increase from conflicting weights '+label);
+     const range={today,before:today};
+     assert(r.trackingObservations201(x,name,'weighted',range)[0].reason==='ambiguous-history','conflict recorded '+label);
+     for(const [exact,weight] of [[a,100],[b,120]])assert(r.trackingWorkingHistory200(x,exact,'weighted',range)[0].rows[0].weight===weight,'exact match survives '+exact+label)
+    }
+   }
+   const names=['Chin-up','Chinups','Chin ups'],name=names[2],range={before:today,today};
+   for(const effort of ['10','']){
+    const x=await aliasHistory278([names],reverse,{same:true,effort});
+    const model=(await open(r.trackingSessionMemory212(x,today,lib))).snapshot().session.model;
+    assert(model.exercises[0].rows[0].weight===100,'preserve load regardless of effort '+effort);
+    assert(!r.trackingProgression201(x,model,0,today,null,false,lib).actionable,'block high or missing effort '+effort)
+   }
+   for(const scenario of ['same','differentBands','conflicting']){
+    const x=await aliasHistory278([names],reverse,{[scenario]:true,older:true});
+    x.v9.loadProfiles124={[r.identity126(x,name)]:{weight:60,repRange:true}};
+    const carry=(reps,policy='prescribed')=>r.trackingCarryExercise200(x,{name,weight:0,reps,sets:1},'weighted',{...range,policy}).exercise.weight;
+    const history=r.trackingWorkingHistory200(x,name,'weighted',range),bands=r.bands261(history);
+    if(scenario==='conflicting'){
+     assert(carry(12)===0&&carry(12,'last')===0&&!bands[3],'conflict overrides profile and prior load '+reverse);
+     assert(carry(10)===80,'unaffected older band '+reverse);
+     assert(r.trackingPRRecords202(x,today).some(z=>z.metric==='fixed-reps-load'&&z.value===120),'preserve measured PR '+reverse)
+    }else if(scenario==='same')assert(carry(12)===100&&bands[3].weight===100,'identical evidence safe '+reverse);
+    else assert(carry(10)===120&&carry(12)===100&&bands[2].weight===120&&bands[3].weight===100,'resolve each band independently '+reverse)
+   }
+  }
+  const memoryViews=[];
+  for(const reverse of [false,true])for(const newer of [false,true]){
+   const a='Bench Press',b='Bench Presses',target='Bench-Press',names=reverse?[b,a]:[a,b];
+   const o=JSON.parse(schedule(target,1,10,'Training'));o.plan.cycle=['a','b','b',''];o.plan.trackingModes139=Object.fromEntries([a,b,target].map(n=>[n.toLowerCase(),'weighted']));
+   o.plan.templates[0].exercises=names.map(name=>({name,sets:1,reps:12,weight:0}));
+   const db=r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib);
+   const w=await open(db,r.shiftDate(today,-2));names.forEach((name,i)=>w.change({action:'set',i,j:0,unit:'lb',done:true,changes:{weight:name===a?'100':'120',reps:'12',rpe:'7'}}));w.change({action:'meta',values:{minutes:10}});await w.saveWorkout({id:token(),confirmed:true});
+   if(newer){const n=await open(db,r.shiftDate(today,-1));n.change({action:'set',i:0,j:0,unit:'lb',done:true,changes:{weight:'85',reps:'8',rpe:'7'}});n.change({action:'meta',values:{minutes:12}});await n.saveWorkout({id:token(),confirmed:true})}
+   const latest=await open(db),x=r.trackingReadMap208((await r.trackingBackupDecode209(await latest.backup(),{today,library:lib})).map,today,lib).state;
+   const nodes={},el={querySelectorAll:()=>[],querySelector:id=>(nodes[id]??={value:'',focus(){},scrollIntoView(){}})};
+   r.lab243(el,x,today,lib,'memory',()=>{});
+   const html=nodes['#result243'].innerHTML;
+   assert(html.includes('Bench Press · 100 lb × 12 reps')&&html.includes('Bench Presses · 120 lb × 12 reps'),'show both measurements');
+   assert(html.includes('11–15 reps · <strong>Multiple entries</strong> · '+r.shiftDate(today,-2)),'show conflict in its range');
+   if(newer)assert(html.includes('7–10 reps · 85 lb'),'unrelated range remains visible');
+   if(reverse)assert(html===memoryViews[+newer],'stable memory display');
+   else memoryViews.push(html)
+  }
+  // The exact prior entry must still win when both spellings occur on one
+  // day. Exercise both orders and different rep targets after recovery.
+  for(let i=0;i<variants.length;i+=10){
+   const pairs=variants.slice(i,i+10);
+   const o=JSON.parse(schedule('Bench Press',1,8,'Training'));
+   o.plan.cycle=['b','a','b',''];
+   o.plan.trackingModes139=Object.fromEntries(pairs.flat().map(n=>[n.toLowerCase(),'weighted']));
+   o.plan.templates[0].exercises=pairs.flatMap(([a,b],k)=>(k%2?[b,a]:[a,b]).map(name=>({name,sets:1,reps:name===a?12:8,weight:0})));
+   o.plan.templates[1].exercises=pairs.map(([,name])=>({name,sets:1,reps:8,weight:0}));
+   const db=r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib);
+   const log=async(offset,template)=>{
+    const c=await open(db,r.shiftDate(today,offset));
+    template.exercises.forEach(({reps},j)=>c.change({action:'set',i:j,j:0,unit:'lb',done:true,changes:{weight:offset===-2?'20':reps===12?'30':'35',reps:String(reps),rpe:'7'}}));
+    c.change({action:'meta',values:{minutes:30}});
+    await c.saveWorkout({id:token(),confirmed:true});
+    return c
+   };
+   if(i===0)await log(-2,o.plan.templates[1]);
+   const c=await log(-1,o.plan.templates[0]),password=i===0?'exercise-history-recovery':null;
+   const restored=r.trackingReadMap208((await r.trackingBackupDecode209(await c.backup(password),{today,library:lib,password})).map,today,lib).state;
+   const next=await open(r.trackingSessionMemory212(restored,today,lib)),entries=next.snapshot().session.model.exercises;
+   for(const [k,[a,b]] of pairs.entries()){
+    assert(entries[k].rows[0].weight===35,'same-session alias prefill '+b);
+    const profiled={...restored,v9:{...restored.v9,loadProfiles124:{[r.identity126(restored,b)]:{weight:null,repRange:true}}}};
+    const history=r.trackingWorkingHistory200(profiled,b,'weighted',{before:today,today}),bands=r.bands261(history);
+    assert(bands[2]?.weight===35&&bands[3]?.weight===30,'both weight bands after recovery '+b);
+    for(const [name,reps,weight] of [[a,8,35],[b,12,30]]){
+     const target={name,sets:1,reps,weight:0},range={before:today,today};
+     const carry=r.trackingCarryExercise200(profiled,target,'weighted',range);
+     assert(carry.exercise.weight===weight,'alternate rep band '+name+' '+reps);
+     const hit=r.trackingObservations201(profiled,name,'weighted',{...range,targetReps:reps})[0];
+     assert(hit.reason===null&&hit.rows.length===1&&hit.rows[0].weight===weight,'progression matches carry '+name+' '+reps)
+    }
+    if(k===0)for(const [name,weight,reps] of [[a,30,12],[b,35,8]]){
+     const latest=r.trackingObservations201(restored,name,'weighted',{before:today,today})[0];
+     assert(latest.reason===null&&latest.rows[0].weight===weight&&latest.rows[0].reps===reps,'exact progression entry '+name)
+    }
+   }
+  }
+  // Failure and effort apply to the entire movement, even when the remembered
+  // load comes from another spelling. Distinct movements remain independent.
+  for(const alternate of ['Bench Presses','Incline Bench Press'])for(const kind of ['failure','high','normal'])for(const reverse of [false,true]){
+   const name='Bench Press',o=JSON.parse(schedule(name,1,10,'Training'));
+   o.plan.cycle=['','a','b',''];o.plan.trackingModes139={[name.toLowerCase()]:'weighted',[alternate.toLowerCase()]:'weighted'};
+   const names=reverse?[alternate,name]:[name,alternate];
+   o.plan.templates[0].exercises=names.map(name=>({name,sets:1,reps:12,weight:0}));
+   const db=r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib),c=await open(db,r.shiftDate(today,-1));
+   names.forEach((entry,i)=>{
+    const failed=entry===alternate&&kind==='failure';
+    c.change({action:'set',i,j:0,unit:'lb',done:true,changes:{weight:'100',reps:failed?'9':'12',rpe:entry===alternate&&kind!=='normal'?'10':'7',...(failed?{kind:'failure'}:{})}})
+   });
+   c.change({action:'meta',values:{minutes:10}});await c.saveWorkout({id:token(),confirmed:true});
+   const x=r.trackingReadMap208((await r.trackingBackupDecode209(await c.backup(),{today,library:lib})).map,today,lib).state;
+   const d=await open(r.trackingSessionMemory212(x,today,lib)),m=d.snapshot().session.model;
+   const p=r.trackingProgression201(x,m,0,today,null,false,lib),block=alternate==='Bench Presses'&&kind!=='normal';
+   assert(block?!p.actionable:p.changes?.[0]?.changes?.weight===105,'combined progression check '+alternate+' '+kind+' '+reverse);
+   if(block){
+    const prior=r.trackingObservations201(x,name,'weighted',{before:today,today})[0];
+    assert(prior.reason===(kind==='failure'?'failure':'high-effort'),'alternate spelling effort signal '+kind+' '+reverse);
+    assert(!r.trackingProgression201(x,m,0,today,null,false,lib,true).actionable,'no rep increase after '+kind+' '+reverse)
+   }
+  }
+  for(const [first,second,miles,t] of [['1/2 mile run','0.5 mile run',.5,250],['Half mile run','½ mile run',.5,250],['4 × 400 m run','4x400m run',1600/1609.344,480],['3-mile run','3 mile run',3,1500]]){
+   const names=[first,second].map(n=>n+' (timed)');
+   const o=JSON.parse(schedule(names[1],1,t,'Training'));
+   o.plan.cycle=['','a','b',''];o.plan.trackingModes139=Object.fromEntries(names.map(name=>[name.toLowerCase(),'timed']));
+   o.plan.templates[0].exercises=[{name:names[0],sets:1,reps:t,weight:0}];
+   const db=r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib);
+   for(const j of [0,1]){
+    const c=await open(db,r.shiftDate(today,j-1)),seconds=t-j*12;
+    c.change({action:'set',i:0,j:0,unit:'lb',done:true,changes:{seconds:String(seconds)}});
+    c.change({action:'meta',values:{minutes:Math.ceil(t/60),run263:{seconds,miles}}});
+    await c.saveWorkout({id:token(),confirmed:true});
+    assert(c.takeNotices().filter(n=>n.kind==='personal-record').length===j,'only alert on improvement '+names[j]);
+    if(j){
+     const x=r.trackingReadMap208((await r.trackingBackupDecode209(await c.backup(),{today,library:lib})).map,today,lib).state;
+     const records=r.trackingPRRecords202(x,today);
+     assert(records.length===1&&records[0].value===seconds,'single restored run record '+second);
+     for(const name of names){
+      const points=r.trackingChart203(x,{name,mode:'timed',from:r.shiftDate(today,-1),today,metric:'holdSeconds'});
+      assert(points[0].value===t&&points[1].value===seconds,'continuous run chart '+name)
+     }
+    }
+   }
+  }
+  for(const [a,b] of [['Easy Run','Tempo Run'],['4 x 400 m run','1600 m run'],['PFT 3-mile run','3 mile run'],['1/2 mile run','1/2 km run']])
+   assert(!r.same256(r.identity126(s,a+' (timed)'),r.identity126(s,b+' (timed)')),'preserve distinct run '+a+' versus '+b);
+  for(const [a,b] of variants)assert(r.same256(r.identity126(s,a),r.identity126(s,b)),'shared history for '+a+' and '+b);
+  for(const [a,b] of [['Bench Press','Incline Bench Press'],['Chinups','Pullups'],['Pull-ups','Pull-ups (timed-reps)'],['Kettlebell Swing','Dumbbell Swing'],['Cable Curl','Hammer Curl'],['Custom Curl','Custom Curls']])
+   assert(!r.same256(r.identity126(s,a),r.identity126(s,b)),'separate records for '+a+' and '+b);
+  for(const [a,b] of [['Chin-up','Chinups'],['Bench Press','Bench Presses'],['Kettlebell Swings','Kettlebell Swing'],['Reverse Hyperextension','Reverse Hyperextensions']]){
+   const o=JSON.parse(schedule(b,1,8,'Training')),yesterday=r.shiftDate(today,-1);
+   o.plan.cycle=['','a','b',''];o.plan.trackingModes139={[a.toLowerCase()]:'weighted',[b.toLowerCase()]:'weighted'};
+   o.plan.templates[0].exercises=[{name:a,sets:1,reps:8,weight:0}];
+   const db=r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib);
+   const log=async(c,weight)=>{
+    c.change({action:'set',i:0,j:0,unit:'lb',done:true,changes:{weight,reps:'8'}});
+    c.change({action:'meta',values:{minutes:10}});
+    await c.saveWorkout({id:token(),confirmed:true})
+   };
+   await log(await open(db,yesterday),'30');
+   const d=await open(db);
+   assert(d.snapshot().session.model.exercises[0].rows[0].weight===30,'carry across spellings '+b);
+   await log(d,'35');
+   assert(d.takeNotices().some(x=>x.kind==='personal-record'),'record notice '+b);
+   const x=r.trackingReadMap208((await r.trackingBackupDecode209(await d.backup(),{today,library:lib})).map,today,lib).state;
+   const records=r.trackingPRRecords202(x,today).filter(x=>x.metric==='fixed-reps-load');
+   assert(records.length===1&&records[0].value===35,'single restored record '+b);
+   const points=r.trackingChart203(x,{name:b,mode:'weighted',from:yesterday,today,metric:'maxExternalLoadLb'});
+   assert(points[0].value===30&&points[1].value===35,'continuous graph '+b)
+  }
+  for(const e of timed)for(const replace of [false,true]){
+   const db=r.trackingSessionMemory212(s,today,lib),c=await open(db),session=c.snapshot().session,key=e.name.toLowerCase(),i=replace?0:1;
+   const exercise=replace?r.substitute260(s,session,0,e,today):r.add261(s,session,e,today);
+   const op={...(replace?{action:'substitute',i:0,confirmed:true}:{action:'addExercise'}),exercise,mode:e.mode};
+   c.change({action:'layout',op});
+   c.progression(i,true);
+   assert(!c.snapshot().state.v9.trackingModes?.[key],'no first-use write before save '+e.name);
+   c.change({action:'meta',values:{minutes:25}});
+   if(!replace)c.change({action:'set',i:0,j:0,unit:'lb',done:true,changes:{weight:'100'}});
+   c.change({action:'set',i,j:0,unit:'lb',done:true,changes:{weight:'0',reps:'8',seconds:'30'}});
+   await c.saveDraft();
+   const d=await open(db);
+   assert(d.snapshot().state.v9.trackingModes[key]===e.mode&&d.snapshot().session.model.exercises[i].mode===e.mode,'reopen '+op.action+' '+e.name);
+   const saved=(await d.saveWorkout({id:token(),confirmed:true})).state;
+   const backup=await r.trackingBackup209(r.trackingPack208(saved,today,lib),{today,library:lib});
+   const restored=r.trackingReadMap208((await r.trackingBackupDecode209(backup,{today,library:lib})).map,today,lib).state;
+   const x=r.trackingHistory203(restored,{today,from:today}).workouts[0].exercises[i];
+   const chart=metric=>r.trackingChart203(restored,{today,from:today,mode:e.mode,name:e.name,metric})[0]?.value;
+   assert(x.mode===e.mode&&x.name===e.name&&chart('timedReps')===8&&chart('timedSeconds')===30,'restore measured timed history '+e.name);
+   const reward=r.trackingReward205(restored,{today});
+   assert(reward.trusted&&reward.totals.Strength===25,'restored workout earns XP once '+e.name);
+   const legacy=structuredClone(s);
+   legacy.v9.trackingModes={...legacy.v9.trackingModes,[key]:'weighted'};
+   let rejected=false;
+   try{r.trackingLayoutApply198(legacy,session.model,op,today,lib)}catch{rejected=true}
+   assert(rejected&&legacy.v9.trackingModes[key]==='weighted','protect existing weighted identity '+e.name)
+  }
+ }
+ {
+  const s=initial(schedule()),existing=r.trackingCatalog195(s,lib);
+  const catalog=r.trackingCatalog195(r.trackingMigration208(r.records9(r.prepareBackup146(r.defaults())),today,lib).state,lib);
+  assert(r.trackingSearch195(existing,{query:'Easy Run',mode:'weighted'})[0].name==='easy run','keep saved run mode');
+  assert(r.trackingSearch195(existing,{query:'Easy Run',mode:'timed'})[0].name==='Easy Run (timed)','also offer duration entry');
+  const timedEntries=catalog.filter(e=>e.mode==='timed-reps');
+  assert(timedEntries.length>=6,'timed exercise coverage');
+  for(const {name,muscle} of timedEntries){
+   const base=name.replace(' (timed-reps)','');
+   for(const query of ['Timed '+base,base+' timed',base+' (timed)',name]){
+    assert(r.guide253(query)===name,'automatic timed illustration '+query);
+    assert(r.guideChoices268(query,muscle)[0]?.title===name,'filtered timed guide '+query);
+    assert(r.muscleFor(query)===muscle,'timed primary group '+query);
+    assert(r.trackingSearch195(catalog,{query})[0]?.name===name,'timed workout search '+query);
+    assert(r.find243(s,query,true).some(x=>x.route?.name===name),'timed account search '+query);
+    assert(!r.trackingSearch195(catalog,{query,mode:'timed'}).some(e=>e.mode==='timed-reps'),'respect duration filter '+query)
+   }
+  }
+  for(const title of r.demos252){
+   const group=r.guideGroup268(title);
+   assert(!!group,'guide muscle '+title);
+   assert(r.guideChoices268(title)[0]?.title===title,'exact guide '+title);
+   assert(r.guideChoices268(title,group)[0]?.title===title,'filtered guide '+title);
+   const first=r.trackingSearch195(catalog,{query:title})[0];
+   assert(first&&first.muscle===group,'matching workout choice '+title)
+  }
+  for(const [query,title] of [['Cable Crunches','Cable Crunch'],['Chin-ups','Chin-up'],['Hanging Knee Tucks','Hanging Knee Tuck'],['Dumbbell Curls','Dumbbell Curl'],['Pullups','Pull-up'],['Pushups','Push-up']]){
+   assert(r.guideChoices268(query)[0]?.title===title,'plural guide '+query);
+   assert(r.trackingSearch195(catalog,{query}).length>0,'plural exercise '+query);
+   assert(r.find243(s,query,true).some(x=>x.route?.kind==='exercise'),'plural global '+query)
+  }
+  assert(r.trackingSearch195(catalog,{query:'Assisted Pull-up'})[0]?.mode==='assisted','assistance preserved');
+  const raw=JSON.stringify(catalog);
+  for(const [name,q] of [['Pull-up','Pullups'],['Pull-up','Pull-ups'],['Push-up','Pushups'],['Barbell Forearm Twist','Barbell Twist']]){
+   s.workouts=[{id:'lookup',date:today,activity:'Strength',exercises:[{name,sets:1,reps:8}]}];
+   assert(r.find243(s,q,true).some(x=>x.route?.id==='lookup'),'history alias '+q);
+   assert(r.trackingSearch195(catalog,{query:q}).some(e=>r.exerciseMatch267(e.name,name.toLowerCase())),'catalog alias '+q);
+  }
+  for(const name of ['Barbell Forearm Twist','Reverse Wrist Curl','Cable Wrist Curl','Reverse Cable Wrist Curl','Military Press']){
+   assert(catalog.filter(e=>e.name===name).length===1,'selectable guide '+name);
+  }
+  assert(r.trackingSearch195(catalog,{query:'Plank'})[0].mode==='timed','hold first');
+  assert(r.trackingSearch195(catalog,{query:'Plank',mode:'weighted'}).some(e=>e.name==='Plank')&&raw===JSON.stringify(catalog),'weighted plank and original catalog retained');
+  const plot=r.plot258({unit:'lb',points:[{date:start,value:140,goal:180},{date:today,value:150,goal:180}]});
+  assert(plot.includes('Logged range 140–150 lb')&&plot.includes('target 180'),'target retained outside measured range');
+ }
+ {
+  const s=initial(schedule()),name='Bench Press';
+  s.goalHistory=[{date:r.shiftDate(today,-9),goals:{...s.goals}}];
+  const week=x=>r.trackingNutritionWeek232(x,today,today);
+  const sample=x=>r.macros246(x,today,{},x.goals).includes('Sample targets');
+  const water=r.trackingBodyChange226(s,{action:'save',date:today,waterUnit:s.units.water,weightUnit:s.units.weight,values:{weight:null,water:'10',sleep:null}},today);
+  const food=r.trackingFoodChange228(s,{date:today,action:'manual',values:{calories:'400',protein:'25',carbs:'50',fat:'10',fiber:'2'}},today);
+  for(const x of [s,water,food]){
+   assert(sample(x)&&week(x).targetDays===0,'no implied goals from logging');
+   x.goalHistory[0].configured189=true;
+   assert(!sample(x)&&week(x).target===16800&&week(x).targetDays===7,'explicit matching goals are personal');
+  }
+   s.workouts=[3,2].map((sets,i)=>({id:'sets'+i,type:'Strength',planId:'plan-'+i,slot:today,activity:'Strength',status124:'complete',date:today,minutes:15,xp:15,notes:'',exercises:[{name,exerciseId:'ex:bench press',weight:100,reps:8,sets,setDetails:Array.from({length:sets},(_,slot135)=>({weight:100,reps:8,slot135}))}]}));
+  {
+   const a=structuredClone(s),from=r.shiftDate(today,-3649),range={today,from,through:today};
+   a.workouts[1].date=a.workouts[1].slot=from;
+   a.days={[from]:{weight:140,rest:true},[today]:{weight:150,water:34,sleep:7,protein:125,calories:2200}};
+   const model=r.trackingResultsModel213(a,{...range,metric:'sets'});
+   assert(model.chart.length===3650&&model.chart[0].value===2&&model.chart.at(-1).value===3,'decade workout range');
+   assert(r.plot258(r.trends258(a,today,from,today,'weight')).includes('145 lb'),'decade weight average');
+   assert(r.trackingWorkoutCSV209(a,{today}).rowCount===5&&r.trackingWorkoutCSV209(a,{today,from:today}).rowCount===3,'all dates and filtered exports');
+   const log=r.diary266(a,range,'lb',model.reward);
+   for(const text of ['Recovery','2200 kcal','125 g protein','34 oz water','7 h sleep','150 lb','Hydration Focus XP'])assert(log.includes(text),'combined log '+text);
+   for(let i=1;i<=30;i++)a.days[r.shiftDate(today,-i)]={sleep:8};
+   assert(r.diary266(a,range,'kg',model.reward,1).includes(from)&&!r.diary266(a,range,'kg',model.reward,0).includes(from),'diary pagination')
+  }
+  const q={today,from:today,name,mode:'weighted',scope:'working',metric:'externalVolumeLbReps',unit:'lb'};
+  const points=r.sessions265(s,q);
+  assert(points.length===2&&points[0].value===2400&&points[1].value===1600,'two separate workout points');
+  assert(r.trackingChart203(s,q)[0].value===4000,'daily total retained');
+  const extra=(activity,rep182)=>({id:activity,date:start,activity,minutes:0,type:'Strength',xp:0,notes:'',rep182});
+  s.workouts.push(extra('Pull-ups',12),extra('Plank',45));
+  for(const [metric,expected] of Object.entries({minutes:30,externalVolumeLbReps:4000,extraReps:12,extraPlankSeconds:45})){
+   const series=r.trends258(s,today,start,today,metric);
+   assert(series.points.filter(x=>x.value!==null).length===1&&r.plot258(series).includes('Average logged day · '+expected+' '),'only measured dates for '+metric)
+  }
+ }
+ {
+  const s=initial(schedule());
+  s.nutrition={start,initial:140,target:150};s.days={[today]:{weight:145}};
+  assert(r.weightReport263(s,today).includes('50% of planned weight change')&&r.weightReport263(s,today).includes('+5 lb'),'weight gain progress');
+  s.nutrition.target=130;s.days[today].weight=135;
+  assert(r.weightReport263(s,today).includes('50% of planned weight change')&&!r.weightReport263(s,start).includes('135 lb'),'loss and historical cutoff');
+  s.nutrition.target=140;
+  assert(r.weightReport263(s,today).includes('Maintenance goal'),'maintenance goal');
+  const run={miles:3,seconds:1470,date:today};
+  assert(r.pace264(run,'mi')==='8:10/mi'&&r.pace264(run,'km')==='5:04/km','running pace units');
+  s.v6.runs=Array.from({length:11},(_,i)=>({...run,date:r.shiftDate(today,-i)}));
+  const page=n=>r.journal264(s,today,{date:today},n,x=>x.date);
+  assert(page(0).includes(today)&&!page(0).includes(s.v6.runs[10].date)&&page(1).includes(s.v6.runs[10].date),'journal pages');
+ }
+ for(const effort of ['7','9']){
+  const seed=initial(schedule('Bench Press',3,8,'Strength'));
+  seed.plan.templates[0].exercises[0].reps=8;
+  seed.plan.carryMode='last';seed.v9.preferences.carryDefault122='last';
+  seed.v7.rules={'bench press':{reps:8,step:2.5}};
+  const db=r.trackingSessionMemory212(seed,today,lib);
+  for(let i=2;i>0;i--)await commit(await open(db,r.shiftDate(today,-i)),100,effort);
+  const c=await open(db),q=c.progression(0,true);
+  assert(c.snapshot().session.model.exercises[0].rows[0].weight===100,'carry offers review before applying');
+  c.change({action:'progress',i:0,proposal:q,confirmed:true});
+  assert(c.snapshot().session.model.exercises[0].rows.every(x=>x.weight===(effort==='7'?102.5:90)&&x.reps===8),'last performance increase and reduction');
+ }
+ {
+  const legacy=r.prepareBackup146(r.defaults());legacy.v7.rules={'bench press':{reps:6,step:2.5}};
+  const migrated=r.trackingMigration208(r.records9(legacy),today,lib).state;
+  const db=r.trackingSessionMemory212(activate(migrated,schedule('Bench Press',3,6,'Strength'),start),today,lib);
+  for(let i=2;i>0;i--)await commit(await open(db,r.shiftDate(today,-i)),100,'7');
+  const c=await open(db);
+  assert(c.progression(0,true).changes[0].changes.weight===102.5,'preserve migrated increment');
+  const root=await r.trackingRootController216(db,{today,library:lib});
+  await root.change242({action:'legacyRule263',name:'bench press',rule:{reps:9,step:2.5}},true);
+  assert((await open(db)).progression(0,true).kind==='reps','earlier rep threshold controls recommendation');
+  await root.change242({action:'legacyRule263',name:'bench press',rule:null},true);
+  assert((await open(db)).progression(0,true).changes[0].changes.weight===105,'remove older rule');
+  const s=structuredClone(migrated);
+  for(const [offset,weight] of [[0,140],[1,138],[7,136],[9,134]])s.days[r.shiftDate(today,-offset)]={weight};
+  const report=r.weightReport263(s,today);
+  assert(report.includes('139 lb')&&report.includes('135 lb')&&report.includes('+4 lb'),'compare recorded weigh-ins across consecutive weeks');
+  assert(r.plot258(r.trends258(s,today,r.shiftDate(today,-13),today,'weight')).includes('137 lb'),'logged-day average skips gaps');
+  s.days[today].water=0;
+  for(const metric of ['overall','Focus','hydrationXP']){
+   const a=r.trends258(s,today,start,today,metric).points;
+   assert(a[0].value===null&&a[1].value===null&&a[2].value===0,'distinguish absent and zero '+metric)
+  }
+  assert(Number(r.portion263('4','oz',100))===113.3980925&&r.portion263('2','serving',100)==='200'&&r.portion263('20','g',100)==='20','custom food mass, servings and grams');
+ }
+ const options262=r.alternatives262('Bench Press',lib);
+ assert(options262.includes('At home — Dumbbell Bench Press')&&options262.includes('No equipment — Push-up'),'guide includes both alternatives');
+ for(const [method,reps,rpe,load,goal] of [['rir',8,9,95,8],['double',10,7,105,5],['fixed',10,7,105,5],['percent',8,7,80,5],['automatic',8,9,90,8]]){
+  const raw=JSON.parse(schedule('Bench Press',3,reps,'Strength'));
+  raw.plan.templates[0].exercises[0].reps=reps;
+  const db=r.trackingSessionMemory212(initial(JSON.stringify(raw)),today,lib);
+  await commit(await open(db,start),100,String(rpe));
+  if(method==='automatic')assert(!(await open(db,r.shiftDate(today,-1))).progression(0,true).actionable,'no deload after one hard day');
+  await commit(await open(db,r.shiftDate(today,-1)),100,String(rpe));
+  const root=await r.trackingRootController216(db,{today,library:lib});
+  if(method!=='automatic')await root.change242({action:'rule',name:'Bench Press',rule:{method,low:5,high:10,rir:2,step:5,percent:65}},true);
+  const c=await open(db),p=c.progression(0,true),before=c.snapshot().session.model.exercises[0];
+  assert(before.rows.every(x=>x.weight===100&&x.reps===reps&&!x.done),method+' waits for approval');
+  assert(p.actionable&&r.target262(p,before,'lb').includes(load+' lb for 3 sets of '+goal+' reps'),method+' exact proposal');
+  let rejected=false;try{c.change({action:'progress',i:0,proposal:p,confirmed:false})}catch{rejected=true}
+  assert(rejected,method+' requires review');
+  c.change({action:'progress',i:0,proposal:p,confirmed:true});
+  const matches=x=>x.snapshot().session.model.exercises[0].rows.every(row=>row.weight===load&&row.reps===goal&&!row.done);
+  assert(matches(c),method+' approved target applied');
+  await c.saveDraft();
+  assert(matches(await open(db)),method+' reviewed target survives resume')
+ }
  for(const [sets,reps,prior,expected,title,effort] of [[2,5,1,true,'Strength','8'],[4,5,1,false,'Strength','8'],[2,5,1,false,'Bench check','8'],[3,6,1,false,'Strength','8'],[3,6,2,true,'Strength','8'],[2,6,2,false,'Strength','9']]){
   const db=r.trackingSessionMemory212(initial(schedule('Bench Press',sets,reps,title)),today,lib);
   for(let j=prior;j>0;j--)await commit(await open(db,r.shiftDate(today,-j)),140,effort);
   const c=await open(db),p=c.progression(0);
   assert(p.actionable===expected,'load '+[sets,reps,prior,title,effort]);
+  const alternative=c.progression(0,true);
+  if(!expected&&sets===3&&reps===6&&prior===1){
+   assert(alternative.kind==='reps'&&c.snapshot().session.model.exercises[0].rows[0].reps===6,'optional rep increase waits for review');
+   c.change({action:'progress',i:0,proposal:alternative,confirmed:true});
+   await c.saveDraft();
+   const resumed=(await open(db)).snapshot().session.model.exercises[0].rows;
+   assert(resumed.every(x=>x.reps===7&&x.weight===140&&!x.done),'approved reps retained in draft')
+  }else if(!expected)assert(!alternative.actionable,'no fallback on incompatible or hard sets');
   if(expected){
    c.change({action:'progress',i:0,proposal:p,confirmed:true});
    const rows=c.snapshot().session.model.exercises[0].rows;
@@ -990,6 +1623,323 @@ let r=harness();await r.boot9();
   await recovered.startScheduled241();
   const activated=recovered.snapshot().state;
   assert(activated.plan.id===staged.v9.scheduled241&&!activated.v9.scheduled241&&activated.v9.archives[s.plan.id],'activate on scheduled date');
+ }
+ {
+  const easy='Easy Run (timed)',tempo='Tempo Run (timed)';
+  const database=names=>{
+   const o=JSON.parse(schedule(names[0],1,180,'Training'));
+   o.plan.trackingModes139=Object.fromEntries(names.map(n=>[n.toLowerCase(),n.endsWith('(timed)')?'timed':'weighted']));
+   for(const t of o.plan.templates)t.exercises=names.map(name=>({name,sets:1,reps:name.endsWith('(timed)')?180:8,weight:0}));
+   return r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib)
+  };
+  const set=(c,i,t)=>c.change({action:'set',i,j:0,unit:'lb',done:true,changes:t?{seconds:String(t)}:{weight:'90'}});
+  const save=async c=>(await c.saveWorkout({id:token(),confirmed:true})).state;
+  const reject=async(c,re)=>{let error;try{await save(c)}catch(e){error=e}assert(re.test(error?.message),'reject '+re)};
+  {
+   const bench='Bench Press',yoga='Yoga (timed)';
+   const restore=async state=>{
+    const backup=await r.trackingBackup209(r.trackingPack208(state,today,lib),{today,library:lib});
+    return r.trackingReadMap208((await r.trackingBackupDecode209(backup,{today,library:lib})).map,today,lib).state
+   };
+   // All tracking modes, every nonempty combination of checked exercises,
+   // and both full and partial minute boundaries.
+   {
+    const names=[bench,'Easy Run','Yoga (timed)','Burpees (timed-reps)','Pull-up (assisted)'];
+    const modes=['weighted','weighted','timed','timed-reps','assisted'];
+    const o=JSON.parse(schedule(bench,1,8,'Mixed'));
+    o.plan.trackingModes139=Object.fromEntries(names.map((n,i)=>[n.toLowerCase(),modes[i]]));
+    for(const t of o.plan.templates)t.exercises=names.map((name,i)=>({name,weight:0,reps:i===1?1:8,sets:1,...(i===3?{seconds:30}:{})}));
+    const seed=initial(JSON.stringify(o));
+    for(const time of [30,60,61])for(let mask=1;mask<32;mask++){
+     const db=r.trackingSessionMemory212(seed,today,lib),c=await open(db);
+     for(let i=0;i<5;i++)if(mask&(1<<i)){
+      const changes=[{weight:'90'},{reps:'1',weight:'0'},{seconds:String(time)},{weight:'0',seconds:String(time),reps:'8'},{weight:'15'}][i];
+      c.change({action:'set',i,j:0,unit:'lb',changes,done:true})
+     }
+     const minutes=10;c.change({action:'meta',values:{minutes}});
+     const p=c.previewCommit().parts123;
+     assert(p.Strength+p.Cardio+p.Focus===minutes&&(mask&25||!p.Strength)&&(mask&2||!p.Cardio)&&(mask&4||!p.Focus),'activity allocation for checked modes '+mask+' at '+time);
+     if(time===60&&[2,6,15,31].includes(mask)){
+      await c.saveDraft();const d=await open(db);
+      const state=await restore((await d.saveWorkout({id:token(),allowPartial:true,confirmed:true})).state);
+      assert(JSON.stringify(p)===JSON.stringify(state.workouts[0].parts123)&&r.trackingReward205(state,{today}).trusted,'restore mixed mode allocation '+mask);
+      if(mask===6)assert(p.Cardio===9&&p.Focus===1,'legacy run gets the unmeasured minutes')
+     }
+    }
+    for(const [name,seconds] of [['Ammo-can lifts (timed-reps)',120],['Burpees (timed-reps)',300]]){
+     const raw=JSON.parse(schedule(name,1,10,'Timed'));
+     raw.plan.trackingModes139[name.toLowerCase()]='timed-reps';
+     for(const t of raw.plan.templates)t.exercises[0].seconds=seconds;
+     const c=await open(r.trackingSessionMemory212(initial(JSON.stringify(raw)),today,lib));
+     c.change({action:'set',i:0,j:0,unit:'lb',done:true,changes:{weight:'0',reps:'10',seconds:String(seconds)}});
+     c.change({action:'meta',values:{minutes:1}});
+     await reject(c,/minutes for completed sets/);
+     c.change({action:'meta',values:{minutes:seconds/60}});
+     assert((await save(c)).workouts[0].minutes===seconds/60,'actual interval covered '+name)
+    }
+   }
+   for(const [name,miles,seconds] of [['Three-mile run (timed)',3,1450],['Half-mile run (timed)',.5,180]]){
+    const c=await open(database([name]));set(c,0,seconds);
+    c.change({action:'meta',values:{minutes:25,run263:{miles:1,seconds}}});
+    await reject(c,/distance does not match/);
+    c.change({action:'meta',values:{run263:{miles,seconds}}});
+    assert(r.trackingPRRecords202(await save(c),today)[0].context.miles===miles,'worded distance '+name)
+   }
+   {
+    const c=await open(database(['Plank (timed)']));set(c,0,300);
+    c.change({action:'meta',values:{minutes:5,type:'Focus'}});
+    assert((await save(c)).workouts[0].parts123.Focus===5,'manual activity with valid elapsed time');
+    const combo=await open(database(['PFT 3-mile run (timed)',tempo]));set(combo,0,1200);set(combo,1,600);
+    combo.change({action:'meta',values:{minutes:30,run263:{miles:3.00001,seconds:1800}}});
+    await reject(combo,/combined run distances/);
+    const db=database([bench,easy]),session=await open(db);
+    set(session,0,null);set(session,1,600);session.change({action:'meta',values:{minutes:30}});
+    await save(session);
+    const editor=await open(db);editor.change({action:'meta',values:{notes:'unfinished'}});await editor.saveDraft();
+    for(const [compat,password] of [[true,null],[true,'fixture-compat-273'],[false,null]]){
+     const decoded=await r.trackingBackupDecode209(await editor.backup(password,compat),{today,library:lib,password});
+     const state=r.trackingReadMap208(decoded.map,today,lib).state;
+     const reopened=await open(r.trackingSessionMemory212(state,today,lib));
+     assert(reopened.snapshot().session.meta.notes==='unfinished'&&state.workouts[0].parts123.Cardio===10&&!!state.workouts[0].snapshot199.meta.auto272===!compat,'editing draft in verified backup '+compat+' '+!!password)
+    }
+   }
+   for(const [names,seconds,minutes,expected] of [
+    [[bench,easy],[null,600],30,[0,30,0]],[[easy,yoga],[600,600],25,[0,15,10]],
+    [[easy,yoga],[30,30],1,[0,1,0]],[[bench,yoga],[null,600],20,[0,0,20]]
+   ]){
+    const db=database(names),c=await open(db);
+    seconds.forEach((v,i)=>{if(v)set(c,i,v)});
+    c.change({action:'meta',values:{minutes}});
+    await c.saveDraft();const resumed=await open(db),preview=resumed.previewCommit();
+    const restored=await restore((await resumed.saveWorkout({id:token(),confirmed:true,allowPartial:true})).state);
+    const reward=r.trackingReward205(restored,{today});
+    for(const parts of [preview.parts123,restored.workouts[0].parts123,reward.totals]){
+     assert(['Strength','Cardio','Focus'].every((k,i)=>parts[k]===expected[i]),'completed activities only '+names.join('/')+' '+minutes)
+    }
+   }
+   for(const manual of [false,true]){
+    const c=await open(database([bench,easy]));
+    set(c,0,null);set(c,1,600);
+    c.change({action:'meta',values:{minutes:30,parts:manual?{Strength:10,Cardio:20,Focus:0}:null}});
+    const restored=await restore(await save(c)),db= r.trackingSessionMemory212(restored,today,lib);
+    const edit=await open(db);set(edit,1,720);await edit.saveDraft();
+    const resumed=await open(db),id=restored.workouts[0].id;
+    const updated=(await resumed.saveWorkout({id,confirmed:true})).state;
+    assert(updated.workouts.length===1&&updated.workouts[0].parts123.Cardio===(manual?20:12),'manual versus automatic minutes after backup and edit '+manual)
+   }
+   const tie=await open(database([easy,tempo]));
+   set(tie,0,600);set(tie,1,600);
+   tie.change({action:'meta',values:{minutes:20,run263:{miles:1,seconds:600}}});
+   await reject(tie,/Multiple runs/);
+   tie.change({action:'meta',values:{runName272:tempo}});
+   const chosen=await restore(await save(tie)),prs=r.trackingPRRecords202(chosen,today);
+   assert(prs.length===1&&prs[0].exerciseId==='ex:tempo run (timed)'&&prs[0].value===600,'tie resolved by explicit exercise after restore');
+   for(const [name,sets,seconds,miles] of [
+    ['1/2 mile run',1,250,.5],['3/4 mile run',1,360,.75],['.5 mi run',1,250,.5],
+    ['½ mile run',1,250,.5],['1 1/2 mile run',1,720,1.5],['Three-quarter mile run',1,360,.75],
+    ['Three quarters of a mile run',1,360,.75],['3 x 1 mile run',1,1440,3],
+    ['4 × 400 m Run',1,480,1600/1609.344],['4x400m Run',4,120,1600/1609.344]
+   ]){
+    const timed=name+' (timed)',o=JSON.parse(schedule(timed,sets,seconds,'Intervals'));
+    o.plan.trackingModes139={[timed.toLowerCase()]:'timed'};
+    const c=await open(r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib));
+    for(let j=0;j<sets;j++)c.change({action:'set',i:0,j,unit:'lb',done:true,changes:{seconds:String(seconds)}});
+    const minutes=Math.ceil(seconds*sets/60);
+    c.change({action:'meta',values:{minutes}});
+    assert(c.previewCommit().parts123.Cardio===minutes,'automatic cardio '+name);
+    c.change({action:'meta',values:{run263:{seconds:seconds*sets,miles:miles/2}}});
+    await reject(c,/distance/);
+    c.change({action:'meta',values:{run263:{seconds:seconds*sets,miles}}});
+    const result=await restore(await save(c)),records=r.trackingPRRecords202(result,today);
+    assert(records.length===1&&records[0].metric==='fixed-distance-time'&&Math.abs(records[0].context.miles-miles)<.00001&&records[0].value===seconds*sets,'timed run record '+name)
+   }
+   for(const [name,count,seconds,distance] of [['400 m Run (timed)',4,120,400/1609.344],['1-mile Run (timed)',3,480,1]]){
+    const o=JSON.parse(schedule(name,count,seconds,'Repeats'));
+    o.plan.trackingModes139={[name.toLowerCase()]:'timed'};
+    const c=await open(r.trackingSessionMemory212(initial(JSON.stringify(o)),today,lib));
+    const complete=j=>c.change({action:'set',i:0,j,unit:'lb',done:true,changes:{seconds:String(seconds)}});
+    const journal=(n,miles)=>c.change({action:'meta',values:{minutes:Math.ceil(n*seconds/60),run263:{seconds:n*seconds,miles}}});
+    complete(0);complete(1);journal(2,2*distance);
+    assert(c.previewCommit().parts123.Cardio===Math.ceil(2*seconds/60),'count only checked run sets '+name);
+    for(let j=2;j<count;j++)complete(j);
+    journal(count,distance);await reject(c,/distance/);
+    journal(count,count*distance);
+    const state=await restore(await save(c)),prs=r.trackingPRRecords202(state,today);
+    assert(prs.length===1&&prs[0].value===count*seconds&&Math.abs(prs[0].context.miles-count*distance)<.00001,'aggregate interval distance and time '+name)
+   }
+   {
+    const c=await open(database(['Plank (timed)',easy]));set(c,0,300);
+    c.change({action:'meta',values:{minutes:5,type:'Focus'}});
+    const id=token();await c.saveWorkout({id,confirmed:true,allowPartial:true});
+    c.change({action:'meta',values:{notes:'pending'}});await c.saveDraft();
+    const backup=await c.backup(),a=r.trackingReadMap208((await r.trackingBackupDecode209(backup,{today,library:lib})).map,today,lib).state;
+    const d=await open(r.trackingSessionMemory212(a,today,lib));
+    assert(!Object.hasOwn(a.workouts[0].snapshot199.meta,'manual274')&&d.snapshot().session.meta.manual274&&d.previewCommit().parts123.Focus===5,'standard backup keeps explicit activity outside old snapshot schema');
+    d.change({action:'meta',values:{type:'Automatic'}});
+    assert(d.previewCommit().parts123.Strength===5,'reset recovered manual activity')
+   }
+   {
+    const c=await open(database(['Plank (timed)',easy]));set(c,0,300);
+    c.change({action:'meta',values:{minutes:5,type:'Focus'}});
+    const id=token(),a=await restore((await c.saveWorkout({id,confirmed:true,allowPartial:true})).state);
+    assert(a.workouts[0].parts123.Focus===5,'explicit activity survives skipped run');
+    const edit=await open(r.trackingSessionMemory212(a,today,lib));
+    edit.change({action:'meta',values:{notes:'updated'}});
+    assert((await edit.saveWorkout({id,confirmed:true,allowPartial:true})).state.workouts[0].parts123.Focus===5,'edited partial retains activity');
+    edit.change({action:'meta',values:{type:'Automatic'}});
+    assert(edit.previewCommit().parts123.Strength===5,'automatic allocation can be restored');
+   }
+   for(const name of ['Two and a half mile run (timed)','2-and-a-half-mile run (timed)']){
+    const c=await open(database([name]));set(c,0,1200);
+    c.change({action:'meta',values:{minutes:20,run263:{seconds:1200,miles:.5}}});
+    await reject(c,/distance/);
+    c.change({action:'meta',values:{run263:{seconds:1200,miles:2.5}}});
+    assert(r.trackingPRRecords202(await save(c),today)[0].context.miles===2.5,'compound distance '+name)
+   }
+   for(const name of ['PFT 3-mile run (timed)',easy]){
+    const db=database([name]);
+    for(const [offset,seconds,miles] of [[-1,1500,3],[0,1450,4.83/1.609344]]){
+     const c=await open(db,r.shiftDate(today,offset));set(c,0,seconds);
+     c.change({action:'meta',values:{minutes:25,run263:{seconds,miles}}});
+     const state=await save(c),records=r.trackingPRRecords202(state,today);
+     assert(records.length===1&&records[0].context.miles===3&&records[0].value===seconds&&state.v6.runs.some(x=>x.miles===miles),'PR conversion keeps diary '+name+offset)
+    }
+   }
+   {
+    const c=await open(r.trackingSessionMemory212(chosen,today,lib));
+    c.change({action:'meta',values:{notes:'unfinished'}});await c.saveDraft();
+    const backup=await c.backup(null,true);
+    const a=r.trackingReadMap208((await r.trackingBackupDecode209(backup,{today,library:lib})).map,today,lib).state;
+    assert(!a.workouts[0].snapshot199.meta.runName272&&r.trackingPRRecords202(a,today)[0].exerciseId===prs[0].exerciseId,'legacy copy keeps selected PR outside session');
+    const d=await open(r.trackingSessionMemory212(a,today,lib));
+    assert(d.snapshot().session.meta.runName272===tempo,'compatibility draft restores selection');
+    const restored=(await d.saveWorkout({id:a.workouts[0].id,confirmed:true})).state;
+    assert(restored.workouts[0].snapshot199.meta.runName272===tempo&&r.trackingPRRecords202(restored,today).length===1,'saving resumed compatibility draft keeps selected record')
+   }
+   const combined=await open(database(['PFT 3-mile run (timed)',tempo]));
+   set(combined,0,1450);set(combined,1,300);
+   combined.change({action:'meta',values:{minutes:30,run263:{miles:1,seconds:1750}}});
+   await reject(combined,/combined run distances/);
+   combined.change({action:'meta',values:{run263:{miles:4,seconds:1750}}});
+   assert(r.trackingPRRecords202(await save(combined),today)[0].context.miles===4,'combined distance covers known segment');
+   const legacy=await open(database(['PFT 3-mile run']));set(legacy,0,null);
+   legacy.change({action:'meta',values:{minutes:25,run263:{miles:1,seconds:1450}}});
+   await reject(legacy,/distance does not match/);
+   legacy.change({action:'meta',values:{run263:{miles:3,seconds:1450}}});
+   assert(!r.trackingPRRecords202(await save(legacy),today).length,'legacy cardio cannot generate lifting records');
+   const plank=await open(database(['Plank (timed)']));set(plank,0,300);
+   plank.change({action:'meta',values:{minutes:1}});await reject(plank,/5 Strength minutes/);
+   plank.change({action:'meta',values:{minutes:5}});
+   assert(r.trackingPRRecords202(await save(plank),today)[0].value===300,'valid hold still earns record')
+  }
+  let now=Date.parse(today+'T12:00:00Z');
+  const clock=await r.trackingSessionController212(database([easy]),{today,date:today,library:lib,token:token(),newToken:token,now:()=>now});
+  clock.change({action:'clock'});now+=1470000;clock.change({action:'clock'});clock.change({action:'clockMinutes',confirmed:true});
+  set(clock,0,1470);assert((await save(clock)).workouts[0].minutes===25,'clock covers partial minute of timed cardio');
+  for(const name of ['CFT Movement to Contact (880 yards) (timed)','3-mile PFT run (timed)']){
+   const c=await open(database([name]));
+   assert(c.snapshot().session.meta.type==='Cardio','military distance '+name);
+   set(c,0,1470);
+   c.change({action:'meta',values:{minutes:25,run263:{miles:1,seconds:1470}}});
+   await reject(c,/distance does not match/);
+   c.change({action:'meta',values:{run263:{miles:name.startsWith('CFT')?.5:3,seconds:1470}}});
+   assert((await save(c)).v6.runs.length===1,'matching military distance saved')
+  }
+  for(const seconds of [1470,1650]){
+   const c=await open(database([easy,tempo]));
+   set(c,0,1470);set(c,1,180);
+   c.change({action:'meta',values:{minutes:28,run263:{miles:3,seconds}}});
+   const saved=await save(c),prs=r.trackingPRRecords202(saved,today);
+   assert(prs.length===1&&prs[0].value===seconds&&prs[0].exerciseId===(seconds===1470?'ex:easy run (timed)':'ex:combined run (timed)'),'one attributed run record '+seconds);
+   assert(r.trackingReward205(saved,{today}).totals.Cardio===28,'one cardio award '+seconds)
+  }
+  const yoga=await open(database(['Yoga (timed)']));
+  set(yoga,0,1800);yoga.change({action:'meta',values:{minutes:1}});
+  await reject(yoga,/30 Focus minutes/);
+  yoga.change({action:'meta',values:{minutes:30}});
+  const focused=await save(yoga);
+  assert(!r.trackingPRRecords202(focused,today).length&&r.trackingReward205(focused,{today}).totals.Focus===30,'Focus duration without a hold record');
+  const mixed=await open(database(['Bench Press',easy]));
+  set(mixed,0,null);set(mixed,1,1470);
+  mixed.change({action:'meta',values:{minutes:40,run263:{miles:3,seconds:1470}}});
+  const preview=mixed.previewCommit(),saved=await save(mixed);
+  const backup=await r.trackingBackup209(r.trackingPack208(saved,today,lib),{today,library:lib});
+  const restored=r.trackingReadMap208((await r.trackingBackupDecode209(backup,{today,library:lib})).map,today,lib).state;
+  assert(preview.parts123.Strength===15&&preview.parts123.Cardio===25&&JSON.stringify(preview.parts123)===JSON.stringify(restored.workouts[0].parts123),'automatic mixed split survives restore');
+  const db=database([easy]);
+  for(const [offset,sec,miles] of [[-1,1470,3],[0,1440,r.runInput263('4.82803','24:00','km').miles]]){
+   const c=await open(db,r.shiftDate(today,offset));set(c,0,sec);
+   c.change({action:'meta',values:{minutes:25,run263:{miles,seconds:sec}}});
+   const state=await save(c),pr=r.trackingPRRecords202(state,today);
+   assert(pr.length===1&&pr[0].value===sec&&pr[0].context.miles===3&&state.v6.runs.some(x=>x.miles===miles),'comparable distances preserve raw units '+sec)
+  }
+ }
+ {
+  const timed270=(name,seconds=180)=>{
+   const raw=JSON.parse(schedule(name,1,seconds,name));
+   raw.plan.trackingModes139[name.toLowerCase()]='timed';
+   for(const t of raw.plan.templates)Object.assign(t.exercises[0],{sets:1,reps:seconds});
+   return JSON.stringify(raw)
+  };
+  for(const name of ['Movement to Contact','CFT Movement to Contact','PFT 3-mile run','Threshold Run','Hill Run','Rucking','Hiking','Run [log run]','Yoga','Walking Lunge','Plank']){
+   const c=await open(r.trackingSessionMemory212(initial(timed270(name+' (timed)')),today,lib));
+   assert(c.snapshot().session.meta.type===(name==='Yoga'?'Focus':['Walking Lunge','Plank'].includes(name)?'Strength':'Cardio'),'activity default '+name)
+  }
+  const name='Easy Run (timed)',s=initial(timed270(name,1470)),db=r.trackingSessionMemory212(s,today,lib);
+  for(const [offset,seconds,best] of [[-2,1470,1470],[-1,1560,1470],[0,1440,1440]]){
+   const c=await open(db,r.shiftDate(today,offset));
+   c.change({action:'set',i:0,j:0,changes:{seconds:String(seconds)},unit:'lb',done:true});
+   if(offset===-2)for(const values of [{minutes:1},{minutes:25,run263:{miles:3,seconds:1200}}]){
+    c.change({action:'meta',values});
+    let failed=false;
+    try{await c.saveWorkout({id:token(),confirmed:true})}catch(err){failed=/Cardio minutes|journal time/.test(err.message)}
+    assert(failed&&!c.snapshot().state.workouts.length,'reject incompatible run time, keep editable draft')
+   }
+   c.change({action:'meta',values:{minutes:Math.ceil(seconds/60),run263:{miles:3,seconds}}});
+   const saved=(await c.saveWorkout({id:token(),confirmed:true})).state;
+   const records=r.trackingPRRecords202(saved,today),pr=records[0];
+   assert(records.length===1&&pr.metric==='fixed-distance-time'&&pr.context.miles===3&&pr.value===best&&pr.direction==='lower','fastest 3 miles after '+seconds);
+   assert(r.trackingRecordTrend203(saved,{key:pr.key,today}).best===best&&r.trackingRecordLabel213(pr,'lb').context.includes('3 mi'),'distance and trend '+seconds)
+  }
+  const raw=r.trackingRoutineExport206(s,{version:2},lib),compat=r.compatible270(s,raw,lib);
+  const e=initial(compat).plan.templates[1].exercises[0];
+  assert(e.sets===3&&e.setDetails.every(row=>row.reps===490)&&JSON.parse(raw).plan.templates[1].exercises[0].reps===1470,'separate compatible routine preserves 24:30');
+  const full=JSON.parse(raw);Object.assign(full.plan.templates[1].exercises[0],{sets:60,reps:501});
+  let refused=false;try{r.compatible270(s,JSON.stringify(full),lib)}catch(err){refused=/exceed 60/.test(err.message)}
+  assert(refused,'never truncate an oversized compatibility export')
+ }
+ for(const replace of [true,false]){
+  const s=initial(schedule('Bench Press',1,8,'Upper')),db=r.trackingSessionMemory212(s,today,lib),c=await open(db);
+  const e=r.trackingCatalog195(s,lib).find(e=>e.name==='Easy Run (timed)'),session=c.snapshot().session,i=replace?0:1;
+  const exercise=replace?r.substitute260(s,session,0,e,today):r.add261(s,session,e,today);
+  c.change({action:'layout',op:{...(replace?{action:'substitute',i:0,confirmed:true}:{action:'addExercise'}),exercise,mode:e.mode}});
+  if(replace)assert(c.snapshot().session.meta.type==='Cardio','timed run defaults to cardio');
+  else c.change({action:'set',i:0,j:0,changes:{weight:'100'},unit:'lb',done:true});
+  const measure=seconds=>c.change({action:'set',i,j:0,changes:{seconds},unit:'lb',done:true});
+  let invalid=false;try{measure('14401')}catch{invalid=true}
+  assert(invalid,'duration ceiling enforced');
+  measure('14400');measure('1470');
+  const strength=replace?0:10,run263=r.runInput263('3','24:30','mi');
+  c.change({action:'meta',values:{minutes:25+strength,run263,parts:replace?null:{Strength:strength,Cardio:25,Focus:0}}});
+  await c.saveDraft();const d=await open(db);
+  const id=token(),saved=(await d.saveWorkout({id,confirmed:true})).state;
+  const restored=await r.trackingBackupDecode209(await r.trackingBackup209(r.trackingPack208(saved,today,lib),{today,library:lib}),{today,library:lib});
+  const state=r.trackingReadMap208(restored.map,today,lib).state,totals=r.trackingReward205(state,{today}).totals;
+  assert(totals.Cardio===25&&totals.Strength===strength&&state.v6.runs.length===1,'linked cardio credited once');
+  assert(r.trackingChart203(state,{today,from:today,name:e.name,mode:e.mode,metric:'holdSeconds'})[0]?.value===1470,'full timed run in restored graph');
+  const edit=await open(r.trackingSessionMemory212(state,today,lib));
+  edit.change({action:'set',i,j:0,unit:'lb',changes:{seconds:'1460'},done:true});
+  edit.change({action:'meta',values:{run263:r.runInput263('3','24:20','mi')}});
+  const updated=(await edit.saveWorkout({id,confirmed:true})).state;
+  assert(updated.workouts.length===1&&updated.workouts[0].exercises[i].reps===1460&&updated.v6.runs.length===1&&updated.v6.runs[0].seconds===1460,'edit long set and linked run without duplication')
+ }
+ {
+  const name='Easy Run (timed)',raw=JSON.parse(schedule(name,1,1470,'Aerobic'));
+  raw.plan.trackingModes139[name.toLowerCase()]='timed';
+  const s=initial(JSON.stringify(raw)),c=await open(r.trackingSessionMemory212(s,today,lib));
+  assert(c.snapshot().session.model.exercises[0].targets[0].reps===1470,'import long timed target');
+  const saved=await commit(c);
+  assert(saved.workouts[0].exercises[0].reps===1470,'preserve imported run duration')
  }
  for(const name of ['Walking','Treadmill Walking','Stationary Bike','Jump Rope','880-yard run','Run 5K','Bike Ride','3-mile run','2 km Jogging','1.5 mi run']){
   const c=await open(r.trackingSessionMemory212(initial(schedule(name)),today,lib));
@@ -1354,7 +2304,7 @@ let r=harness();await r.boot9();
  eq(r.trackingRecordTrend203(state(different),{today,key:speedKey}).count,0,'deleted record context returns empty, not another duration');
  bad(()=>r.trackingRecordTrend203(perfState,{today,key:'invalid'}),'malformed record key refused');
  bad(()=>r.trackingRecordTrend203(perfState,{today,key:speedKey,limit:2}),'invalid chart sample bound');
- bad(()=>r.trackingChart203(a,{today,through:today,from:'2025-01-01',metric:'minutes'}),'excessive daily chart span refused');
+ bad(()=>r.trackingChart203(a,{today,through:today,from:r.shiftDate(today,-3650),metric:'minutes'}),'excessive daily chart span refused');
  bad(()=>chart(a,'minutes',{through:'2026-12-16'}),'future chart range rejected');
  bad(()=>chart(a,'minutes',{from:'2026-12-16'}),'inverted chart range rejected');
  bad(()=>chart(a,'minutes',{unit:'oz'}),'invalid chart conversion unit rejected');
@@ -2260,7 +3210,7 @@ let r=harness();await r.boot9();
  ck(model.military.practice.attempts.every(a=>a.eventPoints===null&&!a.officialResult),'practice never converted to scores');
  ck(r.trackingResultsModel213(saved,{...range,from:r.shiftDate(yesterday,-1),selection,metric:'timedReps'}).chart[0].value===null,'missing day not zero');
  await bad(()=>r.trackingResultsModel213(saved,{...range,selection,metric:'estimated1RMLb'}),'timed reps not eligible for 1RM analytics');
- await bad(()=>r.trackingResultsModel213(saved,{...range,from:r.shiftDate(today,-366)}),'date range bound');
+ await bad(()=>r.trackingResultsModel213(saved,{...range,from:r.shiftDate(today,-3650)}),'date range bound');
  await bad(()=>r.trackingResultsModel213(saved,{...range,selection:'invalid'}),'invalid identity selection refused');
  await bad(()=>r.trackingResultsModel213(saved,{...range,recordKey:'forged'}),'invalid record category refused');
  ck(r.trackingMetricLabel213('externalVolumeLbReps','kg')==='External load volume (kg·reps)','unit label correct');
@@ -4300,7 +5250,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.93</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v1393-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.121</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13121-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -4323,7 +5273,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v1393-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13121-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;
