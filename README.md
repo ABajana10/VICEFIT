@@ -2,7 +2,11 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.127
+**Application version:** v13.128
+
+## Timed draft recovery in v13.128
+
+For imported timed exercises with rep-range memory enabled, a regular set must match the programmed rep range to support a weight carried from a max test. Reopening a draft preserves manual targets and recorded attempts.
 
 ## Zero-rep attempts in v13.127
 

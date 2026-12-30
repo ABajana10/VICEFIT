@@ -1474,9 +1474,12 @@ let r=harness();await r.boot9();
    assert(recovered.snapshot().session.model.exercises[k].rows[0].weight===15,'keep pending attempt on test cleanup');
   }
   // Legacy drafts have no source IDs. Compare a max test with independent training evidence.
-  for(const mode of ['prescribed','last'])for(const [reps,weight,seconds,keep] of [
+  for(const mode of ['prescribed','last'])for(const [reps,weight,seconds,keep,repRange=false] of [
    [0,15,30,false],[12,15,30,true],[12,20,30,false],
-   [12,15,60,false],[0,20,30,false],[1,15,30,true]
+   [12,15,60,false],[0,20,30,false],[1,15,30,true],
+   // Imported timed profiles can have rep-range memory enabled. Ten reps belongs to 7–10.
+   [0,15,30,false,true],[12,15,30,false,true],[10,15,30,true,true],
+   [12,15,60,false,true],[7,15,30,true,true],[1,15,30,false,true]
   ]){
    const names=timedEntries.map(e=>e.name).filter(n=>!/ammo/i.test(n));
    const o=JSON.parse(schedule(names[0],3,10,'Training'));
@@ -1487,12 +1490,18 @@ let r=harness();await r.boot9();
    for(const t of o.plan.templates)t.exercises=names.map(name=>({name,sets:t.id==='b'?3:1,weight:0,reps:10,seconds:t.id==='c'?seconds:30}));
    const state=initial(JSON.stringify(o)),db=r.trackingSessionMemory212(state,today,lib);
    let prev;
-   for(const [date,w,n,s] of [[start,15,12,30],[r.shiftDate(today,-1),weight,reps,seconds]]){
+   for(const [date,w,n,s] of [[start,15,repRange?10:12,30],[r.shiftDate(today,-1),weight,reps,seconds]]){
     prev=await open(db,date);
     names.forEach((_,i)=>prev.change({action:'set',i,j:0,unit:'lb',done:true,changes:{weight:String(w),reps:String(n),seconds:String(s),rpe:'7'}}));
     prev.change({action:'meta',values:{minutes:20}});await prev.saveWorkout({id:token(),confirmed:true})
    }
    const x=r.trackingReadMap208((await r.trackingBackupDecode209(await prev.backup(),{today,library:lib})).map,today,lib).state;
+   if(repRange){
+    x.v9.loadProfiles124=Object.fromEntries(names.map(n=>[r.identity126(x,n),{weight:null,repRange:true}]));
+    const fresh=await open(r.trackingSessionMemory212(x,today,lib));
+    fresh.change({action:'carry',confirmed:true});
+    assert(fresh.snapshot().session.model.exercises.every(e=>e.targets.every(t=>t.weight===(keep?15:0))),'fresh rep-range carry '+[mode,reps,seconds])
+   }
    const session=r.trackingOpen199(x,today,today,token(),lib);
    let m=session.model;
    names.forEach((_,i)=>{
@@ -1505,11 +1514,15 @@ let r=harness();await r.boot9();
    const saved=JSON.parse(r.trackingDraftProposal199(x,m,{...session.meta,minutes:10},session.revision,session.base,today,Date.parse(today+'T12:00:00Z'),lib).next);
    const memory=r.trackingSessionMemory212(saved,today,lib),draft=await open(memory);
    const verify=c=>c.snapshot().session.model.exercises.forEach(({name,targets,rows},i)=>{
-    const label=[name,mode,reps,weight,seconds].join(' ');
+    const label=[name,mode,reps,weight,seconds,repRange].join(' ');
     assert(targets.every((t,j)=>t.weight===(j===2?17:keep?15:0)&&t.reps===10&&t.seconds===30),'legacy training evidence '+label);
     assert(JSON.stringify(rows)===JSON.stringify(m.exercises[i].rows),'retain completed and pending attempts '+label)
    });
-   verify(draft);await draft.saveDraft();verify(await open(memory))
+   verify(draft);await draft.saveDraft();verify(await open(memory));
+   if(repRange){
+    const restored=r.trackingReadMap208((await r.trackingBackupDecode209(await draft.backup(),{today,library:lib})).map,today,lib).state;
+    verify(await open(r.trackingSessionMemory212(restored,today,lib)))
+   }
   }
   // A previous sprint must never replace a programmed two-minute effort.
   for(const mode of ['prescribed','last'])for(const previousSeconds of [30,120]){
@@ -5424,7 +5437,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.127</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13127-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.128</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13128-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -5447,7 +5460,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13127-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13128-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;

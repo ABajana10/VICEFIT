@@ -1,14 +1,14 @@
 // Every core response must match the exact deployed release bytes.
 // Unverified third-party scripts are never persisted by this service worker.
 const CORE=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.127</title>',HTML_SHA256='edf11c936bfc6b686bdb082ac57a89abbbe28cd9cb167c129737db72a19f560d';
+const ROOT=new URL('./',self.location.href),INDEX=new URL('./index.html',ROOT),RELEASE='<title>VICEFIT v13.128</title>',HTML_SHA256='1b0e2e8197053cb2a07f84eaf06195db217561d34be2b7dccf0968132761cc0b';
 const ASSET_SHA256={
  './manifest.webmanifest':'e454248b738ca4437b2818d75f6ac8cce2ab424af54f135510153740f9f9a01a',
  './icon-192.png':'699158492dd4805c1c754c7a195341bf48c4f118ec552bf0bf1b5e49917838c5',
  './icon-512.png':'062c8e124c96efc009bb989a45c19b096368e16f7c49f8fdb9a3f392d5691422'
 };
-const RELEASE_SHA256='fbb9238a07d85e844b7de487a37a21789c552a4f3fd3bf9643679e02ce5b13e7';
-const CACHE='vicefit-v13127-'+RELEASE_SHA256;
+const RELEASE_SHA256='94b5c590c7254b16a1c29b46328bb08dfc5ac15f4d54f2111a26996c7226c838';
+const CACHE='vicefit-v13128-'+RELEASE_SHA256;
 function unavailable(){return new Response('VICEFIT offline files are unavailable or an update is incomplete. Reopen when online.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
 async function matchingCore(r,expected){if(!r?.ok||r.type==='opaque'||r.redirected)return false;try{let bytes=await r.clone().arrayBuffer();if(bytes.byteLength>2000000)return false;let digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')===expected}catch{return false}}
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -48,7 +48,7 @@ self.addEventListener('message',e=>{
    if(!compatible){
     const ready=await Promise.all(peers.map(w=>new Promise(resolve=>{
      const ch=new MessageChannel(),timer=setTimeout(()=>{ch.port1.close();resolve(false)},2400);
-     ch.port1.onmessage=msg=>{clearTimeout(timer);ch.port1.close();resolve(msg.data==='vf-storage-13127')};
+     ch.port1.onmessage=msg=>{clearTimeout(timer);ch.port1.close();resolve(msg.data==='vf-storage-13128')};
      w.postMessage('VICEFIT_SCHEMA255',[ch.port2])
     })));
     if(!ready.every(Boolean))return p.postMessage('busy')
