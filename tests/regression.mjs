@@ -787,8 +787,8 @@ let r=harness();await r.boot9();
 }
 {
  const ck=(v,l)=>check(v,'stage 10 memory '+l),eq=(a,b,l)=>ck(JSON.stringify(a)===JSON.stringify(b),l),bad=(f,l)=>{let b=false;try{f()}catch{b=true}ck(b,l)};
- const today='2026-12-15',base=r.get(),lib=r.exerciseLibrary(),name='Ammo-can lifts (timed-reps)',key=name.toLowerCase(),id='ex:'+key;
- const target={name,sets:3,weight:25,reps:null,seconds:15,setDetails:[{weight:10,reps:4,seconds:10,kind:'warmup'},{weight:25,reps:null,seconds:15},{weight:15,reps:5,seconds:10,kind:'drop'}]};
+ const today='2026-12-15',base=r.get(),lib=r.exerciseLibrary(),name='Burpees (timed-reps)',key=name.toLowerCase(),id='ex:'+key;
+ const target={name,sets:3,weight:0,reps:null,seconds:15,setDetails:[{weight:10,reps:4,seconds:10,kind:'warmup'},{weight:0,reps:null,seconds:15},{weight:15,reps:5,seconds:10,kind:'drop'}]};
  const make=(wid,date,rows,extra={})=>{
    const last=rows.at(-1);return {id:wid,date,planId:'old-campaign',slot:date,activity:'Strength',status124:'complete',minutes:25,type:'Strength',xp:25,notes:'',exercises:[{name,exerciseId:id,sets:rows.length,weight:last.weight,reps:last.reps,seconds:last.seconds,setDetails:rows.map((x,i)=>({...x,slot135:i}))}],...extra};
  };
@@ -814,9 +814,16 @@ let r=harness();await r.boot9();
  let h=history();eq(h.map(x=>x.workoutId),['new120','old15'],'history excludes partial, recovery, future, failure, warmup/drop-only, invalid and duplicate records');
  ck(h[1].rows.length===2&&h[1].rows[0].weight===30&&h[1].rows[1].seconds===15,'only validated working sets remembered');
  const prescribed=carry();
+ const fixed=structuredClone(target);fixed.weight=fixed.setDetails[1].weight=25;
+ for(const policy of ['prescribed','last']){
+  eq(carry(s,fixed,policy).exercise.setDetails,fixed.setDetails,'fixed load survives '+policy);
+  const different=carry({...s,workouts:[latest]},target,policy);
+  eq(different.exercise.setDetails,target.setDetails,'incompatible duration rejected '+policy)
+ }
  ck(prescribed.exercise.weight===30&&prescribed.exercise.reps===null&&prescribed.exercise.seconds===15&&prescribed.exercise.sets===3&&prescribed.sources[0].workoutId==='old15','prescribed duration selects older compatible load; optional reps stay null');
  eq(prescribed.exercise.setDetails[0],target.setDetails[0],'prescribed warmup unchanged');eq(prescribed.exercise.setDetails[2],target.setDetails[2],'prescribed drop unchanged');
- const last=carry(s,target,'last');
+ const open120=structuredClone(target);open120.seconds=open120.setDetails[1].seconds=120;
+ const last=carry(s,open120,'last');
  ck(last.exercise.sets===5&&last.exercise.setDetails[1].seconds===120&&last.exercise.setDetails[1].reps===100&&last.exercise.setDetails[2].reps===98&&last.exercise.setDetails[3].reps===90,'explicit last mode carries actual duration/reps/weight and working-set count');
  ck(last.exercise.setDetails.at(-1).kind==='drop'&&last.exercise.setDetails[0].kind==='warmup'&&last.exercise.seconds===120,'new sets inserted before drop and summary follows last working');
  const noMatch={name,weight:22,reps:15,seconds:45,sets:1};
@@ -825,17 +832,17 @@ let r=harness();await r.boot9();
  const zeroState={...s,workouts:[...s.workouts,zero]};
  ck(history(zeroState)[0].rows[0].reps===0,'zero reps retained as actual historical evidence');
  const zeroLast=carry(zeroState,target,'last'),zeroPrescribed=carry(zeroState);
- ck(zeroLast.exercise.reps===null&&zeroLast.exercise.weight===25&&zeroLast.exercise.seconds===15&&zeroLast.exercise.sets===3,'zero-rep attempt cannot become a planned rep goal or expand count');
- ck(zeroPrescribed.exercise.weight===25&&zeroPrescribed.exercise.reps===null,'recent zero-rep comparable attempt withholds older load');
+ ck(zeroLast.exercise.reps===null&&zeroLast.exercise.weight===0&&zeroLast.exercise.seconds===15&&zeroLast.exercise.sets===3,'zero-rep attempt cannot become a planned rep goal or expand count');
+ ck(zeroPrescribed.exercise.weight===0&&zeroPrescribed.exercise.reps===null,'recent zero-rep comparable attempt withholds older load');
  const recovered=carry(s,target,'last',{recovery:true});eq(recovered.exercise.setDetails,target.setDetails,'recovery plan retains its original targets');ck(recovered.policy==='prescribed'&&recovered.sources.length===0,'recovery excludes memory and count expansion');
  const empty={...s,workouts:[]},none=carry(empty);eq(none.exercise.setDetails,target.setDetails,'no history retains prescribed targets');
  const profileState={...s,v9:{...s.v9,loadProfiles124:{[id]:{weight:18,repRange:true}}}};
- const repGoal={name,weight:20,reps:5,seconds:15,sets:1},profile=carry(profileState,repGoal,'last');
+ const repGoal={name,weight:0,reps:5,seconds:15,sets:1},profile=carry(profileState,repGoal,'last');
  ck(profile.policy==='prescribed'&&profile.exercise.reps===5&&profile.exercise.seconds===15&&profile.exercise.weight===18,'rep-range preference requires matching reps and duration, explicit fallback load');
  const match=carry(profileState,{...repGoal,reps:12},'last');ck(match.exercise.weight===30&&match.exercise.reps===12&&match.exercise.seconds===15,'matching rep range and exact interval selects history');
  const nullGoal=carry(profileState,target,'last');ck(nullGoal.exercise.weight===30&&nullGoal.exercise.reps===null,'optional rep goal does not invent a range');
  const fallback=carry({...empty,v9:{...empty.v9,loadProfiles124:{[id]:{weight:17,repRange:false}}}},target);ck(fallback.exercise.weight===17&&fallback.exercise.reps===null&&fallback.exercise.seconds===15,'manual starting load fallback');
- ck(carry(profileState,target,'last',{recovery:true}).exercise.weight===25,'profile overrides cannot override recovery');
+ ck(carry(profileState,target,'last',{recovery:true}).exercise.weight===0,'profile overrides cannot override recovery');
  bad(()=>carry({...s,v9:{...s.v9,loadProfiles124:{[id]:{weight:2001,repRange:false}}}}),'invalid profile rejected');
  const planned=r.trackingCarryPlan200(s,today,today,lib);
  ck(planned[1].exercise.weight===110&&planned[1].exercise.reps===8&&planned[1].exercise.sets===1,'legacy weighted summary carries known last load, not fabricated set series');
@@ -855,7 +862,7 @@ let r=harness();await r.boot9();
  bad(()=>history(chronology,{editingId:'missing'}),'missing edit identity rejected');
  const corrected=structuredClone(s);corrected.workouts[0].exercises[0].setDetails[1].weight=40;
  ck(carry(corrected).exercise.weight===40,'corrected prior actual reflected in next target');
- const deleted={...s,workouts:s.workouts.filter(w=>w.id!=='old15')};ck(carry(deleted).exercise.weight===25,'deleted historical workout no longer influences memory');
+ const deleted={...s,workouts:s.workouts.filter(w=>w.id!=='old15')};ck(carry(deleted).exercise.weight===0,'deleted historical workout no longer influences memory');
  const settingsState={...s,plan:{...p,carryMode:undefined},v9:{...s.v9,preferences:{carryDefault122:'prescribed'}}};
  ck(r.trackingCarryPlan200(settingsState,today,today,lib)[0].policy==='prescribed','global carry preference applies when plan does not override');
  const newSession=r.trackingSessionStart197(s,today,today,'carry200',lib);
@@ -886,7 +893,7 @@ let r=harness();await r.boot9();
  ck(history(cross)[0].workoutId==='committed200'&&carry(cross).exercise.weight===42,'committed staged record carries across campaigns without active old plan');
  const corrupt=structuredClone(cross);corrupt.workouts.at(-1).snapshot199.model.exercises[0].rows[0].seconds=25;
  ck(history(corrupt)[0].workoutId==='new120'&&carry(corrupt).exercise.weight===30,'inconsistent snapshot cannot influence targets');
- const multi={name,sets:3,weight:20,reps:10,seconds:15,setDetails:[{weight:20,reps:10,seconds:15},{weight:20,reps:10,seconds:120},{weight:20,reps:10,seconds:15}]};
+ const multi={name,sets:3,weight:0,reps:10,seconds:15,setDetails:[{weight:0,reps:10,seconds:15},{weight:0,reps:10,seconds:120},{weight:0,reps:10,seconds:15}]};
  const mult=carry(s,multi);
  eq(mult.exercise.setDetails.map(x=>[x.weight,x.reps,x.seconds]),[[30,10,15],[30,10,120],[35,10,15]],'per-duration ordinal matching retains every distinct planned duration and target');
  const maxHistory=make('max60','2026-12-14',Array.from({length:60},(_,i)=>({weight:30,reps:12+i%3,seconds:15})));
@@ -900,9 +907,9 @@ let r=harness();await r.boot9();
  }
  const todayA=make('today-a',today,[{weight:37,reps:9,seconds:15}],{seq9:1}),todayB=make('today-b',today,[{weight:38,reps:9,seconds:15}],{seq9:2});
  ck(history({...s,workouts:[todayB,todayA,...s.workouts]})[0].workoutId==='today-b','same-day ordering uses known sequence rather than array insertion');
- const noWarm={name,sets:1,weight:10,reps:null,seconds:15},mixedZero=make('mixed-zero','2026-12-14',[{weight:80,reps:0,seconds:15},{weight:20,reps:8,seconds:15}]),mixedCarry=carry({...s,workouts:[mixedZero]},noWarm,'last');
+ const noWarm={name,sets:1,weight:0,reps:null,seconds:15},mixedZero=make('mixed-zero','2026-12-14',[{weight:80,reps:0,seconds:15},{weight:20,reps:8,seconds:15}]),mixedCarry=carry({...s,workouts:[mixedZero]},noWarm,'last');
  ck(mixedCarry.exercise.sets===1&&mixedCarry.exercise.weight===20&&mixedCarry.exercise.reps===8,'zero-rep row does not inflate working count or become target');
- const lastState={...s,plan:{...p,carryMode:'last'}},lastModel=r.trackingSessionStart197(lastState,today,today,'last200',lib),lastApplied=r.trackingCarrySession200(lastState,lastModel,today,true,lib);
+ const lastState={...s,plan:{...p,templates:[{...p.templates[0],exercises:[open120,...p.templates[0].exercises.slice(1)]}],carryMode:'last'}},lastModel=r.trackingSessionStart197(lastState,today,today,'last200',lib),lastApplied=r.trackingCarrySession200(lastState,lastModel,today,true,lib);
  ck(lastApplied.model.exercises[0].targets.length===5&&lastApplied.model.exercises[0].targets[1].seconds===120&&lastApplied.model.exercises[0].rows[1].seconds===null,'last-mode expanded targets apply through replayable layout without actual fabrication');
  eq(JSON.stringify(s),raw,'history and carry do not mutate state or original plan');
 }
@@ -1433,6 +1440,49 @@ let r=harness();await r.boot9();
   assert(normalLoad===30&&normalProposal.changes?.[0].changes.weight===31,'ordinary load increase remains available');
   const timedEntries=catalog.filter(e=>e.mode==='timed-reps');
   assert(timedEntries.length>=6,'timed exercise coverage');
+  // A previous sprint must never replace a programmed two-minute effort.
+  for(const mode of ['prescribed','last'])for(const previousSeconds of [30,120]){
+   const names=timedEntries.map(e=>e.name),o=JSON.parse(schedule(names[0],1,10,'Training'));
+   o.plan.carryMode=mode;o.plan.cycle=['','a','b',''];
+   o.plan.trackingModes139=Object.fromEntries(names.map(n=>[n.toLowerCase(),'timed-reps']));
+   for(const [i,t] of o.plan.templates.entries())t.exercises=names.map(name=>({name,sets:1,weight:i?30:35,reps:i?100:80,seconds:i?120:previousSeconds}));
+   const state=initial(JSON.stringify(o));state.v9.preferences={...state.v9.preferences,carryDefault122:mode};
+   const db=r.trackingSessionMemory212(state,today,lib),prev=await open(db,r.shiftDate(today,-1));
+   names.forEach((_,i)=>prev.change({action:'set',i,j:0,unit:'lb',done:true,changes:{weight:'35',reps:'80',seconds:String(previousSeconds),rpe:'7'}}));
+   prev.change({action:'meta',values:{minutes:30}});await prev.saveWorkout({id:token(),confirmed:true});
+   const current=await open(db);
+   const verify=(c,step)=>c.snapshot().session.model.exercises.forEach(e=>{
+    const [t]=e.targets;
+    assert(e.targets.length===1&&t.weight===30&&t.reps===100&&t.seconds===120,step+' '+e.name+' '+mode+' '+previousSeconds)
+   });
+   verify(current,'new session');
+   current.change({action:'carry',confirmed:true});verify(current,'reviewed memory');
+   await current.saveDraft();verify(await open(db),'reopened draft');
+   const x=r.trackingReadMap208((await r.trackingBackupDecode209(await current.backup(),{today,library:lib})).map,today,lib).state;
+   const restored=await open(r.trackingSessionMemory212(x,today,lib));verify(restored,'backup restore');
+   restored.change({action:'layout',op:{action:'target',i:0,j:0,changes:{weight:25,seconds:90,reps:60},confirmed:true}});
+   const edited=restored.snapshot().session.model.exercises[0].targets[0];
+   assert(edited.weight===25&&edited.seconds===90&&edited.reps===60,'explicit target edits available');
+  }
+  // Draft operations saved by earlier versions may encode a conflicting carry.
+  {
+   const name='Ammo-can lifts (timed-reps)',o=JSON.parse(schedule(name,1,100,'Training'));
+   o.plan.trackingModes139={[name.toLowerCase()]:'timed-reps'};
+   for(const t of o.plan.templates)t.exercises=[{name,sets:3,weight:30,reps:100,seconds:120}];
+   const state=initial(JSON.stringify(o)),session=r.trackingOpen199(state,today,today,token(),lib);
+   let m=r.trackingLayoutApply198(state,session.model,{action:'carry',i:0,policy:'last',targets:Array.from({length:3},()=>({weight:35,reps:80,seconds:30}))},today,lib);
+   m=r.trackingLayoutApply198(state,m,{action:'target',i:0,j:2,unit:'lb',changes:{weight:28,reps:70,seconds:90},confirmed:true},today,lib);
+   for(const j of [0,1])for(const [field,value] of Object.entries({weight:35,reps:80,seconds:30,done:j===0}))m=r.trackingSessionInput197(m,0,j,field,value,today);
+   const saved=JSON.parse(r.trackingDraftProposal199(state,m,{...session.meta,minutes:10},session.revision,session.base,today,Date.parse(today+'T12:00:00Z'),lib).next);
+   const db=r.trackingSessionMemory212(saved,today,lib),draft=await open(db);
+   const verify=c=>{
+    const {targets,rows}=c.snapshot().session.model.exercises[0];
+    assert(targets.slice(0,2).every(t=>t.weight===30&&t.reps===100&&t.seconds===120),'repair old remembered targets');
+    assert(rows[0].done&&!rows[1].done&&rows.slice(0,2).every(t=>t.weight===35&&t.reps===80&&t.seconds===30),'preserve completed and pending actuals');
+    assert(targets[2].weight===28&&targets[2].reps===70&&targets[2].seconds===90,'keep manual target on repair')
+   };
+   verify(draft);await draft.saveDraft();verify(await open(db))
+  }
   for(const {name,muscle} of timedEntries){
    const base=name.replace(' (timed-reps)','');
    for(const query of ['Timed '+base,base+' timed',base+' (timed)',name]){
@@ -5303,7 +5353,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.123</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13123-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.124</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13124-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -5326,7 +5376,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13123-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13124-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;

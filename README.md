@@ -2,7 +2,13 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.123
+**Application version:** v13.124
+
+## Timed-repetition targets in v13.124
+
+- New workouts keep the scheduled timed sets even when the account and program both use last performance. Reviewing remembered targets preserves fixed weights, intervals and programmed repetitions. Ammo-can practice keeps its prescribed load.
+- For other timed repetitions, a reviewed match can fill a zero load from compatible history. Last performance can fill optional repetitions and repeat compatible sets for open targets. To change a fixed target, edit it directly.
+- Reopening older drafts repairs conflicting remembered targets while retaining manual edits and logged measurements.
 
 ## Consistent training and nutrition labels in v13.123
 
