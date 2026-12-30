@@ -2,7 +2,11 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.124
+**Application version:** v13.125
+
+## Test-day history in v13.125
+
+Timed repetitions and weighted lifts now use the same test-day filter when selecting working weights. Max tests remain in workout history and records. Regular timed sets still match by duration.
 
 ## Timed-repetition targets in v13.124
 
