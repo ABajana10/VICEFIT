@@ -2,7 +2,11 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.125
+**Application version:** v13.126
+
+## Draft recovery in v13.126
+
+Older timed drafts now check remembered loads against available test and training records. When only a test supports a remembered target, the programmed target returns. Direct target edits and entered measurements stay in place.
 
 ## Test-day history in v13.125
 

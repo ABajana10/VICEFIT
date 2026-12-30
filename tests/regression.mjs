@@ -1451,6 +1451,7 @@ let r=harness();await r.boot9();
    const db=r.trackingSessionMemory212(state,today,lib),prev=await open(db,r.shiftDate(today,-1));
    names.forEach((_,i)=>prev.change({action:'set',i,j:0,unit:'lb',done:true,changes:{weight:'15',reps:'12',seconds:'30',rpe:'7'}}));
    prev.change({action:'meta',values:{minutes:30}});await prev.saveWorkout({id:token(),confirmed:true});
+   const x=r.trackingReadMap208((await r.trackingBackupDecode209(await prev.backup(),{today,library:lib})).map,today,lib).state;
    const current=await open(db);
    current.change({action:'carry',confirmed:true});
    const verify=c=>c.snapshot().session.model.exercises.forEach(e=>{
@@ -1459,6 +1460,18 @@ let r=harness();await r.boot9();
     assert(e.targets.length===1&&t.weight===expected&&t.reps===10&&t.seconds===30,'timed history '+title+' '+mode+' '+e.name)
    });
    verify(current);await current.saveDraft();verify(await open(db));
+   // Recreate a pre-filter draft, including a pending attempt equal to the test weight.
+   const session=r.trackingOpen199(x,today,today,token(),lib);
+   let m=session.model;
+   names.forEach((name,i)=>{
+    if(!/ammo/i.test(name))m=r.trackingLayoutApply198(x,m,{action:'carry',i,policy:mode,targets:[{weight:15,reps:10,seconds:30}]},today,lib)
+   });
+   const k=names.findIndex(n=>!/ammo/i.test(n));
+   m=r.trackingSessionInput197(m,k,0,'weight',15,today);
+   const saved=JSON.parse(r.trackingDraftProposal199(x,m,session.meta,session.revision,session.base,today,Date.parse(today+'T12:00:00Z'),lib).next);
+   const recovered=await open(r.trackingSessionMemory212(saved,today,lib));
+   verify(recovered);
+   assert(recovered.snapshot().session.model.exercises[k].rows[0].weight===15,'keep pending attempt on test cleanup');
   }
   // A previous sprint must never replace a programmed two-minute effort.
   for(const mode of ['prescribed','last'])for(const previousSeconds of [30,120]){
@@ -5373,7 +5386,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.125</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13125-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.126</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13126-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -5396,7 +5409,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13125-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13126-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;
