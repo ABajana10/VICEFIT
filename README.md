@@ -2,7 +2,11 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.126
+**Application version:** v13.127
+
+## Zero-rep attempts in v13.127
+
+When reopening an older timed draft, a zero-rep training attempt cannot justify keeping a weight carried from a max test. Completed sets, pending inputs and manual targets stay intact.
 
 ## Draft recovery in v13.126
 
