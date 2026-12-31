@@ -2,7 +2,11 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.129
+**Application version:** v13.130
+
+## Scheduled recovery in v13.130
+
+When the active calendar includes templates marked with deload124, those sessions determine recovery timing, including after postponements. Programs without scheduled deload markers retain the four-week fallback. Manual recovery, named recovery sessions and rest-day protections still apply.
 
 ## Lighter sets and draft recovery in v13.129
 
