@@ -2,7 +2,11 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.128
+**Application version:** v13.129
+
+## Lighter sets and draft recovery in v13.129
+
+Lighter sets and load adjusts the selected exercise and marks the workout as recovery. Reopening keeps other exercises’ remembered weights and approved targets when training history still supports them. Choosing a full deload resets generated targets. Recovery blocks new increases.
 
 ## Timed draft recovery in v13.128
 
