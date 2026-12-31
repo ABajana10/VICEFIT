@@ -2,7 +2,11 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.130
+**Application version:** v13.131
+
+## Military scoring in v13.131
+
+Standard three-mile run, movement to contact and maneuver under fire calculations use the detailed rows in [MCO 6100.13A Admin CH-5](https://www.marines.mil/Portals/1/Publications/MCO%206100.13A%20W%20ADMIN%20CH-5%20%28SECURED%29.pdf), tables 2-5, 3-3 and 3-5. The run uses the next slower listed time between rows. The detailed MANUF rows award 100 at 2:54 for women 36–40 and 2:58 for women 41–45. Previously entered official results remain user-attested. Altitude calculations still require verified timed points.
 
 ## Scheduled recovery in v13.130
 
