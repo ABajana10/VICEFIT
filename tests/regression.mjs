@@ -4002,6 +4002,23 @@ let r=harness();await r.boot9();
  // Stage 20E2b2b2b: exact recovery of explicitly complete measured records.
  const ck222=(v,l)=>check(v,'stage 20E2b2b2b legacy workout '+l),eq222=(a,b,l)=>ck222(JSON.stringify(a)===JSON.stringify(b),l),detailId='legacy-detailed222',summaryId='legacy-summary222';
  const seed222=r.trackingLegacyWorkoutFixture222(r.prepareBackup146(r.defaults()),today),legacy222=r.trackingMigration208(r.records9(seed222),today,lib).state;
+ {
+  const records=r.records9(seed222),options={today,library:lib};
+  const formats=[await r.trackingBackup209(records,options),JSON.stringify(Object.fromEntries(records)),await r.trackingBackup209(records,{...options,raw:true})];
+  for(const [i,raw] of formats.entries()){
+   const decoded=await r.trackingBackupDecode209(raw,options);
+   ck222(!r.delta9(records,decoded.map).length,'migration review preserves absent and explicit IDs '+i);
+   const restored=r.trackingMigration208(decoded.map,today,lib).state;
+   eq222(restored,legacy222,'direct and restored legacy migration agree '+i);
+   eq222(r.trackingHistory203(restored,{today}),r.trackingHistory203(legacy222,{today}),'history parity '+i);
+   eq222(r.trackingCharacter205(restored,today).m,r.trackingCharacter205(legacy222,today).m,'mastery parity '+i);
+   eq222(r.trackingPRRecords202(restored,today),r.trackingPRRecords202(legacy222,today),'record parity '+i);
+  }
+  const archive=structuredClone(seed222);
+  archive.v9.archives[archive.plan.id]=archive.plan;archive.plan=null;
+  const archivedRecords=r.records9(archive),decoded=await r.trackingBackupDecode209(await r.trackingBackup209(archivedRecords,options),options);
+  ck222(!r.delta9(archivedRecords,decoded.map).length,'archived legacy template retains missing IDs');
+ }
  const a222=r.trackingSessionMemory212(legacy222,today,lib),root222=await r.trackingRootController216(a222,opts),other222=await r.trackingRootController216(a222,opts),before222=root222.snapshot();
  const detail222=before222.state.workouts.find(w=>w.id===detailId),summary222=before222.state.workouts.find(w=>w.id===summaryId);
  const detailReview222=await root222.reviewLegacyWorkout(detailId),competing222=await other222.reviewLegacyWorkout(detailId);
@@ -5584,7 +5601,7 @@ const seal=(worker,body)=>{const htmlPinned=worker.replace(/HTML_SHA256='[a-f0-9
 new Function('self','caches','fetch','URL','Response','crypto',sw)(self,caches,fetch,U,R,globalThis.crypto);
 check(sw.includes("HTML_SHA256='"+hash(html)+"'"),'SW pins exact application bytes');
 const releaseHash=buildHash(sw,html);check(sw.includes("RELEASE_SHA256='"+releaseHash+"'"),'SW cache identity pins worker and all core asset bytes');
-check(title==='<title>VICEFIT v13.131</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13131-'+RELEASE_SHA256;"),'release title and offline namespace agree');
+check(title==='<title>VICEFIT v13.132</title>'&&html.includes(title)&&sw.includes("const CACHE='vicefit-v13132-'+RELEASE_SHA256;"),'release title and offline namespace agree');
 check(buildHash(sw,html,[hash('changed manifest'),...assetHashes.slice(1)])!==releaseHash,'asset-only build change gets distinct cache identity');
 function life(name){let p;handlers[name]({waitUntil:x=>p=x});return p}
 function request(url,mode='navigate',method='GET'){let p;handlers.fetch({request:{url,method,mode},respondWith:x=>p=x});return p}
@@ -5607,7 +5624,7 @@ const workerOnly=seal(sw+'\n// worker-only test change',html),workerOnlyHash=bui
 check(workerOnlyHash!==releaseHash,'identical HTML with new worker receives distinct cache identity');
 new Function('self','caches','fetch','URL','Response','crypto',workerOnly)({...self,addEventListener:(k,v)=>workerOnlyHandlers[k]=v},caches,fetch,U,R,globalThis.crypto);
 failPut=true;workerOnlyHandlers.install({waitUntil:x=>pending=x});let workerOnlyFailed=false;try{await pending}catch{workerOnlyFailed=true}finally{failPut=false}
-check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13131-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
+check(workerOnlyFailed&&db.has(oldCache)&&db.get(oldCache).size===4&&!db.has('vicefit-v13132-'+workerOnlyHash),'failed worker-only upgrade preserves original cache');
 failPut=true;let sameFailed=false;try{await life('install')}catch{sameFailed=true}finally{failPut=false}
 check(sameFailed&&db.has(oldCache)&&db.get(oldCache).size===4,'failed exact-release reinstall retains existing complete cache');
 offline=true;check((await request('https://example.test/VICEFIT/')).body===html,'old worker remains usable while new build waits');offline=false;

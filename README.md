@@ -2,7 +2,11 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.131
+**Application version:** v13.132
+
+## Legacy migration in v13.132
+
+Backup verification preserves missing exercise IDs on valid legacy workouts, plans and archives. This keeps the backup identical to the original stored records during migration review.
 
 ## Military scoring in v13.131
 
