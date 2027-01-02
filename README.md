@@ -2,7 +2,59 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.121
+**Application version:** v13.133
+
+## Exercise spellings in v13.133
+
+Search and exercise guides recognize plural pulldowns, pushdowns and fly variations. Records and progression match flies, flyes and flys to their specific catalog exercise while retaining the original workout entries.
+
+## Legacy migration in v13.132
+
+Backup verification preserves missing exercise IDs on valid legacy workouts, plans and archives. This keeps the backup identical to the original stored records during migration review.
+
+## Military scoring in v13.131
+
+Standard three-mile run, movement to contact and maneuver under fire calculations use the detailed rows in [MCO 6100.13A Admin CH-5](https://www.marines.mil/Portals/1/Publications/MCO%206100.13A%20W%20ADMIN%20CH-5%20%28SECURED%29.pdf), tables 2-5, 3-3 and 3-5. The run uses the next slower listed time between rows. The detailed MANUF rows award 100 at 2:54 for women 36–40 and 2:58 for women 41–45. Previously entered official results remain user-attested. Altitude calculations still require verified timed points.
+
+## Scheduled recovery in v13.130
+
+When the active calendar includes templates marked with deload124, those sessions determine recovery timing, including after postponements. Programs without scheduled deload markers retain the four-week fallback. Manual recovery, named recovery sessions and rest-day protections still apply.
+
+## Lighter sets and draft recovery in v13.129
+
+Lighter sets and load adjusts the selected exercise and marks the workout as recovery. Reopening keeps other exercises’ remembered weights and approved targets when training history still supports them. Choosing a full deload resets generated targets. Recovery blocks new increases.
+
+## Timed draft recovery in v13.128
+
+For imported timed exercises with rep-range memory enabled, a regular set must match the programmed rep range to support a weight carried from a max test. Reopening a draft preserves manual targets and recorded attempts.
+
+## Zero-rep attempts in v13.127
+
+When reopening an older timed draft, a zero-rep training attempt cannot justify keeping a weight carried from a max test. Completed sets, pending inputs and manual targets stay intact.
+
+## Draft recovery in v13.126
+
+Older timed drafts now check remembered loads against available test and training records. When only a test supports a remembered target, the programmed target returns. Direct target edits and entered measurements stay in place.
+
+## Test-day history in v13.125
+
+Timed repetitions and weighted lifts now use the same test-day filter when selecting working weights. Max tests remain in workout history and records. Regular timed sets still match by duration.
+
+## Timed-repetition targets in v13.124
+
+- New workouts keep the scheduled timed sets even when the account and program both use last performance. Reviewing remembered targets preserves fixed weights, intervals and programmed repetitions. Ammo-can practice keeps its prescribed load.
+- For other timed repetitions, a reviewed match can fill a zero load from compatible history. Last performance can fill optional repetitions and repeat compatible sets for open targets. To change a fixed target, edit it directly.
+- Reopening older drafts repairs conflicting remembered targets while retaining manual edits and logged measurements.
+
+## Consistent training and nutrition labels in v13.123
+
+- Ammo-can lifts with spaces, joined words, periods, slashes and dashes share the same conditioning classification and fixed-load protection.
+- Schedule-matched nutrition and working-weight memory recognize the same 1RM labels, even without an explicit top set. Existing deload overrides and manual nutrition targets still take priority.
+
+## Protected exercise labels in v13.122
+
+- Ammo-can practice retains its prescribed load across joined names, spaces, underscores and dash variants. Search, guides and muscle reports recognize the same spellings.
+- Session names such as Bench 1‑RM exclude preliminary sets as well as single attempts from regular load memory. Saved exercise IDs, tracking units and CFT scoring rules are unchanged.
 
 ## Timed exercise search in v13.121
 
