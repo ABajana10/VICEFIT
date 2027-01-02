@@ -2,7 +2,11 @@
 
 A local-first fitness journal and RPG-style progression web application.
 
-**Application version:** v13.132
+**Application version:** v13.133
+
+## Exercise spellings in v13.133
+
+Search and exercise guides recognize plural pulldowns, pushdowns and fly variations. Records and progression match flies, flyes and flys to their specific catalog exercise while retaining the original workout entries.
 
 ## Legacy migration in v13.132
 
